@@ -1,15 +1,27 @@
 import React from 'react';
-import {BsTwitter, BsInstagram} from 'react-icons/bs';
+import {BsInstagram, BsTwitter} from 'react-icons/bs';
 import {FaFacebook} from 'react-icons/fa';
 
+// TODO(owner): placeholder hrefs — no real Facebook/Instagram/Twitter profile
+// URLs exist anywhere in this codebase (Constants, Footer, backend schemas were
+// all searched). Replace "#" below with the actual profile URLs.
 const SocialMedia = () => {
     return (
         <div className='app__social'>
             <div>
-                <FaFacebook></FaFacebook>
+                <a href="#" target="_blank" rel="noreferrer">
+                    <FaFacebook></FaFacebook>
+                </a>
             </div>
             <div>
-                <BsInstagram></BsInstagram>
+                <a href="#" target="_blank" rel="noreferrer">
+                    <BsInstagram></BsInstagram>
+                </a>
+            </div>
+            <div>
+                <a href="#" target="_blank" rel="noreferrer">
+                    <BsTwitter></BsTwitter>
+                </a>
             </div>
         </div>
     );

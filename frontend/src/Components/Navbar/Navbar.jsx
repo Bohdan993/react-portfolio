@@ -34,7 +34,7 @@ const Navbar = () => {
         {name: t('about'), id: 'about'}, 
         {name: t('portfolio'), id: 'work'}, 
         {name: t('skills'), id: 'skills'}, 
-        {name: t('contacts'), id: 'contacts'}
+        {name: t('contacts'), id: 'footer'}
     ], [t]);
     console.log(menuItems);
     return (
