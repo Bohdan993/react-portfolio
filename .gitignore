@@ -1,0 +1,5 @@
+# Root-level secrets — see .env.example for the template
+.env
+
+# Claude Code tooling scaffold (agents, skills, stack profiles) — not portfolio app code
+.claude/

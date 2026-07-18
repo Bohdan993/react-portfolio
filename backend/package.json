@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "",
   "main": "package.json",
-  "author": "Богдан Труш <bohdan1trush@gmail.com>",
+  "author": "Bohdan Trush <bohdan1trush@gmail.com>",
   "license": "UNLICENSED",
   "scripts": {
     "start": "sanity start",
