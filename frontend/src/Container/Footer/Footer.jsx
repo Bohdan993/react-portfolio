@@ -2,12 +2,10 @@ import React, {useState} from 'react';
 
 import {images} from '../../Constants';
 import {withAppWrap, withMotionWrap} from '../../HOC';
-import { urlFor, client } from '../../Api/sanity';
-
 
 import './Footer.scss';
 
-
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
     const [formData, setFormData] = useState({
@@ -17,6 +15,7 @@ const Footer = () => {
     });
     const [isFormSubmitted, setIsFormSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
     const { email, name, message} = formData;
     const handleChangeInput = (e) => {
         const {name, value} = e.target;
@@ -24,18 +23,48 @@ const Footer = () => {
         setFormData({...formData, [name]: value})
     }
 
-    const handleSubmit = (e) => {
-        setLoading(true);
-
-        const contact = {
-            _type: 'contact',
-            name,
-            email,
-            message
+    const validateForm = () => {
+        if (!name.trim() || !email.trim() || !message.trim()) {
+            return 'Please fill in your name, email, and message.';
         }
 
-        client.create(contact)
-        .then(()=>{setLoading(false);setIsFormSubmitted(true);})
+        if (!EMAIL_REGEX.test(email.trim())) {
+            return 'Please provide a valid email address.';
+        }
+
+        return '';
+    }
+
+    const handleSubmit = (e) => {
+        const validationError = validateForm();
+
+        if (validationError) {
+            setError(validationError);
+            return;
+        }
+
+        setError('');
+        setLoading(true);
+
+        fetch('/api/contact', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({name, email, message})
+        })
+        .then(async (response) => {
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok || !data.success) {
+                throw new Error(data.error || 'Something went wrong. Please try again later.');
+            }
+
+            setLoading(false);
+            setIsFormSubmitted(true);
+        })
+        .catch((submitError) => {
+            setLoading(false);
+            setError(submitError.message || 'Something went wrong. Please try again later.');
+        })
     }
 
     return (
@@ -72,6 +101,9 @@ const Footer = () => {
                             onChange={handleChangeInput}
                         ></textarea>
                     </div>
+                    {error && (
+                        <p className="p-text app__footer-form-error">{error}</p>
+                    )}
                     <button type="button" disabled={loading} className="p-text" onClick={handleSubmit}>
                         {loading ? 'Sending...' : 'Send Message'}
                     </button>
