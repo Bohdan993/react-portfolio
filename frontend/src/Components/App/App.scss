@@ -142,9 +142,17 @@
     justify-content: flex-end;
     align-items: center;
     flex-direction: column;
-  
+
+    // Single, page-wide instance (rendered once in App.jsx) rather than
+    // once per section - pin it to the viewport instead of flowing with
+    // whichever section it used to live inside.
+    position: fixed;
+    left: 0;
+    bottom: 2rem;
+    z-index: 10;
+
     padding: 1rem;
-  
+
     div {
       width: 40px;
       height: 40px;
@@ -193,9 +201,18 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-  
+
+    // Single, page-wide instance (rendered once in App.jsx) rather than
+    // once per section - pin it to the viewport, vertically centered, and
+    // let scroll-spy (see App.jsx) drive which dot is active.
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+
     padding: 1rem;
-  
+
     .app__navigation-dot {
       width: 10px;
       height: 10px;
@@ -216,7 +233,7 @@
     }
   }
   
-  @media screen and (max-width: 500px) {
+  @media screen and (max-width: 900px) {
     .app__navigation,
     .app__social {
       display: none;
