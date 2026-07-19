@@ -3,32 +3,8 @@ import {withAppWrap, withMotionWrap} from '../../HOC';
 import {motion} from 'framer-motion';
 import './About.scss';
 
-import {images} from '../../Constants';
 import { urlFor, client } from '../../Api/sanity';
 
-
-const testData = [
-    {
-        title: 'Web develop',
-        description: 'I am a developer',
-        image: images.about01
-    },
-    {
-        title: 'UI/UX designer',
-        description: 'I am a developer',
-        image: images.about02
-    },
-    {
-        title: 'Analytic',
-        description: 'I am a developer',
-        image: images.about03
-    },
-    {
-        title: 'SEO',
-        description: 'I am a developer',
-        image: images.about04
-    }
-]
 
 const classNames = [
     ['circle-2', 'circle-position-3', 'circle-type-1'],

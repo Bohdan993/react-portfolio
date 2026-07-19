@@ -35,7 +35,7 @@ import nb from '../Assets/nb.png';
 import skype from '../Assets/skype.png';
 import spotify from '../Assets/spotify.png';
 
-export default {
+const images = {
   email,
   mobile,
   api,
@@ -70,3 +70,5 @@ export default {
   skype,
   spotify,
 };
+
+export default images;

@@ -4,24 +4,8 @@ import {withAppWrap} from '../../HOC';
 
 import { motion } from 'framer-motion';
 import { images }  from '../../Constants'
-import { useTranslation } from "react-i18next";
-
 
 import './Header.scss';
-
-
-
-
-const variants = {
-    whileInView: {
-        scale: [0, 1],
-        opacity: [0, 1],
-        transition: {
-            duration: 0.75,
-            ease: "easeInOut"
-        }
-    }
-}
 
 const classNames = [
     ['circle-1', 'circle-position-3', 'circle-type-1'],
@@ -32,7 +16,6 @@ const classNames = [
 ]
 
 const Header = () => {
-      const { t } = useTranslation();
     return (
         <div
             className="app__header app__flex"
@@ -53,7 +36,7 @@ const Header = () => {
                         <li>Highly skilled at progressive enhancement, design systems &amp; UI Engineering.</li>
                         <li>Over a decade of experience building products for clients across several countries.</li>
                     </ul>
-                    <a className="button" href="#">Let's talk</a>
+                    <a className="button" href="#footer">Let's talk</a>
                 </article>
                 {/* <div
                     className="app__header-badge"

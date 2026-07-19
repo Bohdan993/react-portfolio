@@ -2,7 +2,6 @@ import React, {useState, useEffect} from 'react';
 import { motion } from 'framer-motion';
 import {HiChevronLeft, HiChevronRight} from 'react-icons/hi';
 import { withMotionWrap, withAppWrap } from '../../HOC';
-import { useTranslation } from "react-i18next";
 import { urlFor, client } from '../../Api/sanity';
 
 import './Testimonial.scss';

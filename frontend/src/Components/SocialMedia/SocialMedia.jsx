@@ -6,22 +6,26 @@ import {FaFacebook} from 'react-icons/fa';
 // URLs exist anywhere in this codebase (Constants, Footer, backend schemas were
 // all searched). Replace "#" below with the actual profile URLs.
 const SocialMedia = () => {
+    // No real profile URL yet, so these render as inert placeholder buttons
+    // (not fake "#" links) until the owner adds the real profile URLs above.
+    const noop = () => {};
+
     return (
         <div className='app__social'>
             <div>
-                <a href="#" target="_blank" rel="noreferrer">
+                <button type="button" className="app__social-btn" aria-disabled="true" onClick={noop}>
                     <FaFacebook></FaFacebook>
-                </a>
+                </button>
             </div>
             <div>
-                <a href="#" target="_blank" rel="noreferrer">
+                <button type="button" className="app__social-btn" aria-disabled="true" onClick={noop}>
                     <BsInstagram></BsInstagram>
-                </a>
+                </button>
             </div>
             <div>
-                <a href="#" target="_blank" rel="noreferrer">
+                <button type="button" className="app__social-btn" aria-disabled="true" onClick={noop}>
                     <BsTwitter></BsTwitter>
-                </a>
+                </button>
             </div>
         </div>
     );

@@ -1,7 +1,6 @@
 import React, {useState, useEffect, Fragment} from 'react';
 import { motion } from 'framer-motion';
 import withAppWrap from '../../HOC/withAppWrap';
-import { useTranslation } from "react-i18next";
 import ReactTooltip from "react-tooltip";
 
 import { urlFor, client } from '../../Api/sanity';

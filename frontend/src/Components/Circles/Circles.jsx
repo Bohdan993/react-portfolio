@@ -1,5 +1,4 @@
 import React from 'react';
-import { getRandomInt } from '../../Utils/getRandomInt';
 import './Circles.scss';
 
 
