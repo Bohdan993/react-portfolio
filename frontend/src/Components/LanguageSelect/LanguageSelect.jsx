@@ -8,7 +8,7 @@ import Popover from "@material-ui/core/Popover";
 import List from "@material-ui/core/List";
 import ListItem from "@material-ui/core/ListItem";
 import ListSubheader from "@material-ui/core/ListSubheader";
-import { Button, useTheme } from "@material-ui/core";
+import { Button } from "@material-ui/core";
 
 import './LanguageSelect.scss';
 
@@ -22,9 +22,6 @@ const languageMap = {
 const LanguageSelect = () => {
   const selected = localStorage.getItem("i18nextLng") || "en";
   const { t } = useTranslation();
-  const theme = useTheme();
-
-  console.log(theme);
 
   const [menuAnchor, setMenuAnchor] = React.useState(null);
   
@@ -61,7 +58,6 @@ const LanguageSelect = () => {
                   button
                   key={item}
                   onClick={() => {
-                    console.log(item);
                     i18next.changeLanguage(item);
                     setMenuAnchor(null);
                   }}

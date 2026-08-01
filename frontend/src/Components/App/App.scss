@@ -1,3 +1,5 @@
+@import '../../styles/focus';
+
 .app {
     background-color: var(--primary-color);
     font-family: var(--font-base);
@@ -99,7 +101,6 @@
     background-color: var(--secondary-color);
     color: #fff;
     font-weight: 700;
-    outline: none;
     border: none;
     font-size: 1.25rem;
     display: inline-flex;
@@ -107,13 +108,45 @@
     justify-content: center;
 
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
     margin: 0.5rem;
     text-decoration: unset;
 
-    &:hover {
+    &:not(:disabled):not([aria-disabled="true"]):hover {
       background-color: #fff;
       color: var(--black-color);
+    }
+
+    &:not(:disabled):not([aria-disabled="true"]):active {
+      background-color: var(--lightGray-color);
+      color: var(--black-color);
+      transform: translateY(1px);
+    }
+
+    &:focus {
+      @include focus-ring;
+    }
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+      box-shadow: none;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      opacity: 0.5;
+      cursor: not-allowed;
+
+      &:hover,
+      &:active {
+        background-color: var(--secondary-color);
+        color: #fff;
+        transform: none;
+      }
     }
 
     @media screen and (min-width: 2000px) {
@@ -176,6 +209,28 @@
         background: none;
         border: none;
         cursor: pointer;
+
+        &:focus {
+          @include focus-ring;
+        }
+
+        &:focus:not(:focus-visible) {
+          outline: none;
+          box-shadow: none;
+        }
+
+        &:focus-visible {
+          @include focus-ring;
+        }
+
+        &[aria-disabled="true"] {
+          opacity: 0.5;
+          cursor: not-allowed;
+
+          &:hover {
+            background: none;
+          }
+        }
       }
 
       svg {
@@ -184,10 +239,10 @@
         color: var(--gray-color);
       }
   
-      &:hover {
+      &:not(.app__social-icon--disabled):hover {
         background-color: var(--secondary-color);
         border-color: var(--secondary-color);
-  
+
         svg {
           color: var(--white-color);
         }
@@ -236,7 +291,20 @@
       &:hover {
         background-color: var(--secondary-color);
       }
-  
+
+      &:focus {
+        @include focus-ring;
+      }
+
+      &:focus:not(:focus-visible) {
+        outline: none;
+        box-shadow: none;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+
       @media screen and (min-width: 2000px) {
         width: 20px;
         height: 20px;

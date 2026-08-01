@@ -1,0 +1,15 @@
+@mixin focus-ring {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: 0 0 0 var(--focus-ring-offset) var(--focus-ring-halo);
+}
+
+// Usage in any consuming .scss file (CRA compiles each component's .scss independently,
+// so this partial must be @imported wherever the mixin is used):
+//   @import '../../styles/focus';
+//   &:focus            { @include focus-ring; }
+//   &:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+//   &:focus-visible     { @include focus-ring; }
+//
+// Never remove an `outline: none` without invoking this mixin somewhere for that same rule-set —
+// that's the exact regression this fix exists to prevent.

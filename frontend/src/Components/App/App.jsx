@@ -20,7 +20,33 @@ const theme = createTheme({
   typography: {
       fontFamily: ['Futura PT', 'sans-serif'].join(','),
       fontSize: 16
-  }
+  },
+  overrides: {
+      MuiButton: {
+          root: {
+              // ButtonBase.js sets `outline: 0` directly on `.MuiButtonBase-root`
+              // (specificity 0,1,0). A plain `&.Mui-focusVisible` override here only
+              // reaches 0,2,0 (`.MuiButton-root.Mui-focusVisible`), which in practice
+              // still loses to the ButtonBase reset. Chaining `.MuiButtonBase-root`
+              // into the selector pushes this to 0,3,0 so it wins on specificity
+              // alone, regardless of JSS sheet injection order.
+              '&.MuiButtonBase-root.Mui-focusVisible': {
+                  outline: 'var(--focus-ring-width) solid var(--focus-ring-color)',
+                  outlineOffset: 'var(--focus-ring-offset)',
+                  boxShadow: '0 0 0 var(--focus-ring-offset) var(--focus-ring-halo)',
+              },
+          },
+      },
+      MuiListItem: {
+          button: {
+              '&.Mui-focusVisible': {
+                  outline: 'var(--focus-ring-width) solid var(--focus-ring-color)',
+                  outlineOffset: 'var(--focus-ring-offset)',
+                  boxShadow: '0 0 0 var(--focus-ring-offset) var(--focus-ring-halo)',
+              },
+          },
+      },
+  },
 });
 
 function App() {

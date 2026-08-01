@@ -10,6 +10,12 @@
   --gray-color: #6b7688;
   --brown-color: #46364a;
   --white-color: #ffffff;
+
+  --focus-ring-color: var(--brown-color);
+  --focus-ring-halo: #ffffff;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --secondary-color-dark: #0aae3a;
 }
 
 * {

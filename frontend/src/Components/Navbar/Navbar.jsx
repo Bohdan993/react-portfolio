@@ -36,7 +36,6 @@ const Navbar = () => {
         {name: t('skills'), id: 'skills'}, 
         {name: t('contacts'), id: 'footer'}
     ], [t]);
-    console.log(menuItems);
     return (
         <nav
             className="app__navbar"
@@ -72,11 +71,14 @@ const Navbar = () => {
             <div
                 className="app__navbar-menu"
             >
-                <span className="app__navbar-menu-btn_open">
-                    <HiMenuAlt4
-                        onClick={()=>setToggle(true)}
-                    ></HiMenuAlt4>
-                </span>
+                <button
+                    type="button"
+                    className="app__navbar-menu-btn_open"
+                    aria-label="Open menu"
+                    onClick={()=>setToggle(true)}
+                >
+                    <HiMenuAlt4></HiMenuAlt4>
+                </button>
                 <AnimatePresence>
                     {
                         toggle && (
@@ -86,11 +88,14 @@ const Navbar = () => {
                                 exit={{ x: '100%' }}
                                 transition={{duration: 0.75, ease: 'easeOut'}}
                             >
-                                <span className="app__navbar-menu-btn_close">
-                                    <HiX
-                                        onClick={()=>setToggle(false)}
-                                    ></HiX>
-                                </span>
+                                <button
+                                    type="button"
+                                    className="app__navbar-menu-btn_close"
+                                    aria-label="Close menu"
+                                    onClick={()=>setToggle(false)}
+                                >
+                                    <HiX></HiX>
+                                </button>
                                 <ul
                                     className="app__navbar-links"
                                 >

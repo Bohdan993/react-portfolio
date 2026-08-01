@@ -62,13 +62,24 @@ const Work = () => {
             >
                 {t('my')} <span>{t('works')}</span>
             </h2>
-            <div className="app__work-filter">
+            <div className="app__work-filter" role="group" aria-label="Filter works by category">
                 {['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All'].map((cat, i)=>{
                     return (
                         <div key={i}
+                            role="button"
+                            tabIndex={0}
+                            aria-pressed={activeFilter === cat}
                             onClick={()=> onClickHandler(cat)}
+                            onKeyDown={(event)=> {
+                                if (event.key === 'Enter') {
+                                    onClickHandler(cat);
+                                } else if (event.key === ' ') {
+                                    event.preventDefault();
+                                    onClickHandler(cat);
+                                }
+                            }}
                             className={`app__work-filter-item app__flex p-text ${activeFilter === cat ? 'item-active' :  ''}`}
-                        > 
+                        >
                         {cat}
                         </div>
                     )

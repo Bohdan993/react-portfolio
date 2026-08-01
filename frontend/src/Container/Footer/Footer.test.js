@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import Footer from './Footer';
@@ -105,5 +105,50 @@ describe('Footer contact form', () => {
         const button = screen.getByRole('button', { name: /send message/i });
         expect(button).not.toBeDisabled();
         expect(button).toHaveTextContent('Send Message');
+    });
+});
+
+describe('Footer submit button focus-state accessibility', () => {
+    beforeEach(() => {
+        global.fetch = jest.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        jest.clearAllMocks();
+    });
+
+    test('while loading, the submit button uses aria-disabled (not native disabled) and stays focusable', () => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+
+        render(<Footer />);
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        const sendingButton = screen.getByRole('button', { name: /sending/i });
+
+        // aria-disabled communicates the disabled state to assistive tech,
+        // but must not be the native `disabled` attribute (that would pull
+        // the button out of the tab order).
+        expect(sendingButton).toHaveAttribute('aria-disabled', 'true');
+        expect(sendingButton).not.toBeDisabled();
+        expect(sendingButton).not.toHaveAttribute('disabled');
+
+        sendingButton.focus();
+        expect(sendingButton).toHaveFocus();
+    });
+
+    test('clicking submit twice in quick succession while loading only triggers the submit logic once', () => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+
+        render(<Footer />);
+        fillValidForm();
+
+        userEvent.click(getSubmitButton());
+        // Second activation while still "loading" - handleSubmit's `if (loading) return;`
+        // guard should make this a no-op.
+        userEvent.click(screen.getByRole('button', { name: /sending/i }));
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
     });
 });

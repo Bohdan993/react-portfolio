@@ -36,6 +36,10 @@ const Footer = () => {
     }
 
     const handleSubmit = (e) => {
+        if (loading) {
+            return;
+        }
+
         const validationError = validateForm();
 
         if (validationError) {
@@ -104,7 +108,7 @@ const Footer = () => {
                     {error && (
                         <p className="p-text app__footer-form-error">{error}</p>
                     )}
-                    <button type="button" disabled={loading} className="p-text" onClick={handleSubmit}>
+                    <button type="button" aria-disabled={loading} className="p-text" onClick={handleSubmit}>
                         {loading ? 'Sending...' : 'Send Message'}
                     </button>
                 </div>
