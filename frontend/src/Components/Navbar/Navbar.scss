@@ -50,7 +50,7 @@
         width: 5px;
         height: 5px;
         background: transparent;
-        border-radius: 50%;
+        border-radius: var(--radius-full);
   
         margin-bottom: 5px;
       }
@@ -139,7 +139,7 @@
       background-repeat: repeat;
   
       /* top box shadow */
-      box-shadow: 0px 0px 20px rgba(168, 168, 168, 0.15);
+      box-shadow: var(--shadow-overlay);
   
       svg {
         width: 35px;
@@ -210,7 +210,7 @@
     font: inherit;
     width: 35px;
     height: 35px;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
     display: flex;
     justify-content: center;
     align-items: center;

@@ -61,12 +61,13 @@
   }
   
   .head-text {
-    font-size: 2.75rem;
+    font-size: var(--font-size-2xl);
+    letter-spacing: var(--tracking-title);
     font-weight: 800;
     text-align: center;
     color: var(--black-color);
     text-transform: capitalize;
-  
+
     span {
       color: var(--secondary-color);
 
@@ -85,19 +86,19 @@
   }
   
   .p-text {
-    font-size: 1rem;
+    font-size: var(--font-size-base);
     text-align: left;
     color: var(--gray-color);
-    line-height: 1.5;
-  
+    line-height: var(--line-height-body);
+
     @media screen and (min-width: 2000px) {
-      font-size: 1.75rem;
+      font-size: var(--font-size-lg);
     }
   }
 
   .button {
     padding: 0.75rem 1.5rem;
-    border-radius: 0.5rem;
+    border-radius: var(--radius-md);
     background-color: var(--secondary-color);
     color: #fff;
     font-weight: 700;
@@ -151,7 +152,7 @@
 
     @media screen and (min-width: 2000px) {
       padding: 1rem 2rem;
-      border-radius: 0.85rem;
+      border-radius: var(--radius-lg);
     }
   }
   
@@ -160,13 +161,13 @@
     font-weight: 800;
     color: var(--black-color);
     text-align: left;
-  
+
     @media screen and (min-width: 2000px) {
       font-size: 2rem;
     }
-  
+
     @media screen and (max-width: 450px) {
-      font-size: 0.9rem;
+      font-size: var(--font-size-sm);
     }
   }
   
@@ -189,7 +190,7 @@
     div {
       width: 40px;
       height: 40px;
-      border-radius: 50%;
+      border-radius: var(--radius-full);
       background-color: var(--white-color);
       margin: 0.25rem 0;
       border: 1px solid var(--lightGray-color);
@@ -282,7 +283,7 @@
     .app__navigation-dot {
       width: 10px;
       height: 10px;
-      border-radius: 50%;
+      border-radius: var(--radius-full);
       background-color: #cbcbcb;
       margin: 0.5rem;
   

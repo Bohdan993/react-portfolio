@@ -7,7 +7,7 @@
 
 .circle {
     position: absolute;
-    border-radius: 50%;
+    border-radius: var(--radius-full);
 
     &.circle-1 {
         width: 300px;

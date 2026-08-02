@@ -44,16 +44,16 @@
     div {
       width: 90px;
       height: 90px;
-      border-radius: 50%;
+      border-radius: var(--radius-full);
       background-color: #fef4f5;
-  
+
       img {
         width: 50%;
         height: 50%;
       }
-  
+
       &:hover {
-        box-shadow: 0 0 25px #fef4f5;
+        box-shadow: var(--shadow-hover);
       }
   
       @media screen and (min-width: 2000px) {
@@ -141,17 +141,17 @@
   .skills-tooltip {
     max-width: 300px !important;
     background-color: var(--white-color) !important;
-    box-shadow: 0 0 25px rgba(0, 0, 0, 0.1) !important;
-    border-radius: 5px !important;
+    box-shadow: var(--shadow-overlay) !important;
+    border-radius: var(--radius-sm) !important;
     padding: 1rem !important;
     color: var(--gray-color) !important;
     text-align: center !important;
-    line-height: 1.5 !important;
+    line-height: var(--line-height-body) !important;
     opacity: 1 !important;
-  
+
     @media screen and (min-width: 2000px) {
-      font-size: 1.75rem !important;
+      font-size: var(--font-size-lg) !important;
       max-width: 500px !important;
-      line-height: 2 !important;
+      line-height: var(--line-height-body) !important;
     }
   }

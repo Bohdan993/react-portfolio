@@ -29,18 +29,19 @@
   
       margin: 1rem 0;
       padding: 1rem;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       background-color: #fef4f5;
-  
-      transition: all 0.3s ease-in-out;
-  
+      border: 1px solid var(--lightGray-color);
+
+      transition: box-shadow 0.3s ease-in-out;
+
       img {
         width: 40px;
         height: 40px;
         margin: 0 0.7rem;
       }
-  
+
       p {
         font-weight: 500;
       }
@@ -62,7 +63,7 @@
         }
       }
       &:hover {
-        box-shadow: 0 0 25px #fef4f5;
+        box-shadow: var(--shadow-hover);
       }
   
       @media screen and (max-width: 450px) {
@@ -80,7 +81,7 @@
   }
   
   .app__footer-cards .app__footer-card:last-child:hover {
-    box-shadow: 0 0 25px #f2f7fb;
+    box-shadow: var(--shadow-hover);
   }
   
   .app__footer-form {
@@ -92,18 +93,18 @@
       width: 100%;
   
       margin: 0.75rem 0;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       cursor: pointer;
       background-color: var(--primary-color);
-  
-      transition: all 0.3s ease-in-out;
-  
+
+      transition: box-shadow 0.3s ease-in-out;
+
       input,
       textarea {
         width: 100%;
         padding: 0.95rem;
         border: none;
-        border-radius: 7px;
+        border-radius: var(--radius-md);
         background-color: var(--primary-color);
 
         font-family: var(--font-base);
@@ -128,7 +129,7 @@
       }
   
       &:hover {
-        box-shadow: 0 0 25px var(--primary-color);
+        box-shadow: var(--shadow-hover);
       }
     }
   
@@ -140,7 +141,7 @@
 
     button {
       padding: 1rem 2rem;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       border: none;
       background-color: var(--primary-color);
 
