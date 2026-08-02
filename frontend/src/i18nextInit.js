@@ -14,13 +14,9 @@ i18n
   .init({
     fallbackLng,
 
-    detection: {
-      checkWhitelist: true
-    },
-
     debug: false,
 
-    whitelist: availableLanguages,
+    supportedLngs: availableLanguages,
 
     interpolation: {
       escapeValue: false

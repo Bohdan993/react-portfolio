@@ -11,6 +11,7 @@ export default class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info){
+    console.error(error, info);
 
     this.setState({
       hasError: true

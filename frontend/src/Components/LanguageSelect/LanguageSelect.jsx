@@ -1,6 +1,5 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import i18next from "i18next";
 
 import ArrowDropDown from "@material-ui/icons/ArrowDropDown";
 
@@ -20,13 +19,16 @@ const languageMap = {
 
 
 const LanguageSelect = () => {
-  const selected = localStorage.getItem("i18nextLng") || "en";
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+
+  const baseLanguage = (i18n.resolvedLanguage || i18n.language || "en").split("-")[0];
+  const selected = languageMap[baseLanguage] ? baseLanguage : "en";
 
   const [menuAnchor, setMenuAnchor] = React.useState(null);
-  
+
   React.useEffect(() => {
     document.body.dir = languageMap[selected].dir;
+    document.documentElement.lang = selected;
   }, [menuAnchor, selected]);
 
   return (
@@ -58,7 +60,7 @@ const LanguageSelect = () => {
                   button
                   key={item}
                   onClick={() => {
-                    i18next.changeLanguage(item);
+                    i18n.changeLanguage(item);
                     setMenuAnchor(null);
                   }}
                   disableRipple

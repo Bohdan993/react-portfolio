@@ -4,7 +4,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (key) => key }),
+    useTranslation: () => ({
+        t: (key) => key,
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: jest.fn() },
+    }),
 }));
 
 const mockWorks = [
