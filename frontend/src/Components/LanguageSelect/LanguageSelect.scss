@@ -1,6 +1,6 @@
 .language-select-root {
     .MuiButton-root {
-        transition: all 0.3s ease-in-out;
+        transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
     }
     .MuiButton-root:hover {
         background-color: transparent;
