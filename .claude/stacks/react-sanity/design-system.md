@@ -148,9 +148,12 @@ The app has its own thin token layer (7 CSS custom properties in `frontend/src/i
 - Tags aren't pill-shaped in app.
 
 **Compliance rounds completed:**
-- **Round 1 (this commit):** Focus-visible states + button/nav state matrix (Default/Hover/Pressed/Focus/Disabled) implemented. Uses repurposed existing app token (`#46364a`) for focus ring rather than adopting reference's blue, since introducing an unrelated blue into a green-branded app was rejected. Preferred reusing an existing unused token.
+- **Round 1 (commit `7c3e1c7`):** Focus-visible states + button/nav state matrix (Default/Hover/Pressed/Focus/Disabled) implemented. Uses repurposed existing app token (`#46364a`) for focus ring rather than adopting reference's blue. All Round 1 work verified intact post-Round 2 via full keyboard sweep.
+- **Round 2 (commit `8ad3e37`):** Card/radius/shadow consistency + typography scale/tracking/line-height, using new token layer (`--radius-sm/md/lg/full`, `--shadow-hover`/`--shadow-overlay`, font-size/line-height/tracking tokens) in `index.css`. Card elevation model = **Hybrid** (thin `--lightGray-color` border at rest + neutral `--shadow-hover` lift on hover — not full-flat, not shadow-only). Typography: **kept Futura PT**, fixed scale/tracking/line-height only, no font-family swap. Two dead CSS blocks (`.app__header-badge`, `.app__header-circles`) deleted after JSX inspection confirmed no live consumers. Also fixed unrelated production bug: Futura PT `@import` was over plain `http://`, blocked as mixed content on deployed HTTPS site — likely silently falling back to system font in production; fixed to `https://` with fuller fallback stack and preconnect hint. MUI theme font-family synced.
 
-**Out of scope for Round 1 (future rounds):**
-- Color/typography rebrand
-- Card/radius/shadow consistency
-- Tag/nav pattern redesign
+**Remaining gaps (deferred, not compliance scope):**
+- **Color/hue rebrand** (green `#0cd448` vs. reference's blue `#3f81ea`) — explicitly deferred, needs dedicated conversation; distinct from token work.
+- **Nav visual pattern** (pill-shaped nav items) — structural redesign deferred; determined during Round 2 scoping that it orphans existing hover-dot indicator and implies unbuilt active-nav-section feature; not a token-layer fix.
+- **Semantic tag color variants** — deferred; tag content from free-text Sanity CMS data would require either frontend string-mapping or new schema field (content-model work, not CSS).
+- **Hardcoded non-token colors** (`#2430af` stray blue on Footer submit hover, `#cbcbcb`, navbar glass-effect rgba values) — logged for future "color token hygiene" pass, kept distinct from rebrand question.
+- **Minor: two un-narrowed `transition: all`** (`Testimonial.scss`, `Skills.scss`'s `.app__skills-item`) — harmless today (no current animations on those elements) but inconsistent with narrowing pattern applied everywhere else; small cleanup candidate.
