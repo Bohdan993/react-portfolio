@@ -1,7 +1,8 @@
-@import url("https://fonts.cdnfonts.com/css/futura-pt?styles=117663,117664,117662");
-
 :root {
-  --font-base: 'Futura PT', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Self-hosted via @fontsource/inter (400/500/600/700 imported in index.js) -
+     Figma design-system's Family Sans. Replaces the third-party
+     fonts.cdnfonts.com Futura PT mirror (Round 3b-font). */
+  --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   /* Figma Background/Default/Default alignment (was #f0f8ed, a green-tinted
      off-white guess). Pure white per the extracted design-system value. */
