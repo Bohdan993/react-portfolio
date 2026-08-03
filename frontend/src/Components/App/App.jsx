@@ -91,7 +91,7 @@ function App() {
         <div className="app">
           <SocialMedia/>
           <Navigation active={activeSection}/>
-          <Navbar></Navbar>
+          <Navbar active={activeSection}></Navbar>
           <Header></Header>
           <Work></Work>
           <About></About>

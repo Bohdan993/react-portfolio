@@ -26,7 +26,7 @@ const variants = {
 
 
 
-const Navbar = () => {
+const Navbar = ({ active }) => {
     const [toggle, setToggle] = useState(false);
     const { t } = useTranslation();
     const menuItems = useMemo(()=> [
@@ -51,16 +51,16 @@ const Navbar = () => {
             <ul
                 className="app__navbar-links"
             >
-                { menuItems.map(item=>{return (
+                { menuItems.map(item=>{
+                    const isActive = item.id === active;
+                    return (
                     <li
                         key={item.id}
-                        className="app__flex p-text"
+                        className={`app__flex p-text${isActive ? ' active' : ''}`}
                     >
-                        <div>
-
-                        </div>
                         <a
                             href={`#${item.id}`}
+                            aria-current={isActive ? 'page' : undefined}
                         >
                             {item.name}
                         </a>

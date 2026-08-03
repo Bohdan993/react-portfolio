@@ -83,3 +83,61 @@ describe('Navbar mobile menu controls', () => {
         });
     });
 });
+
+describe('Navbar active-section nav pill', () => {
+    // Primary desktop nav links live directly under `.app__navbar-links > li`;
+    // the mobile-menu duplicate list (rendered only while toggled open) does
+    // not carry `aria-current`/`active`, so scoping to the first list avoids
+    // false positives/negatives from that duplicate markup.
+    const getPrimaryLinks = (container) =>
+        Array.from(container.querySelectorAll('.app__navbar-links a'));
+
+    test.each([
+        ['home', 0],
+        ['about', 1],
+        ['work', 2],
+        ['skills', 3],
+        ['footer', 4],
+    ])('marks exactly the %s link as aria-current="page" when active="%s"', (activeId, expectedIndex) => {
+        const { container } = render(<Navbar active={activeId} />);
+
+        const links = getPrimaryLinks(container);
+        const currentLinks = links.filter((link) => link.getAttribute('aria-current') === 'page');
+
+        expect(currentLinks).toHaveLength(1);
+        expect(currentLinks[0]).toBe(links[expectedIndex]);
+    });
+
+    test('applies the "active" class to the matching <li> parent only', () => {
+        const { container } = render(<Navbar active="skills" />);
+
+        const items = Array.from(container.querySelectorAll('.app__navbar-links > li'));
+        const activeItems = items.filter((li) => li.classList.contains('active'));
+
+        expect(activeItems).toHaveLength(1);
+
+        const activeLink = activeItems[0].querySelector('a');
+        expect(activeLink).toHaveAttribute('aria-current', 'page');
+        expect(activeLink).toHaveTextContent('skills');
+    });
+
+    test('renders no aria-current and no active class when the "active" prop is omitted', () => {
+        const { container } = render(<Navbar />);
+
+        const links = getPrimaryLinks(container);
+        expect(links.some((link) => link.hasAttribute('aria-current'))).toBe(false);
+
+        const items = Array.from(container.querySelectorAll('.app__navbar-links > li'));
+        expect(items.some((li) => li.classList.contains('active'))).toBe(false);
+    });
+
+    test('renders no aria-current and no active class when "active" does not match any item id', () => {
+        const { container } = render(<Navbar active="does-not-exist" />);
+
+        const links = getPrimaryLinks(container);
+        expect(links.some((link) => link.hasAttribute('aria-current'))).toBe(false);
+
+        const items = Array.from(container.querySelectorAll('.app__navbar-links > li'));
+        expect(items.some((li) => li.classList.contains('active'))).toBe(false);
+    });
+});

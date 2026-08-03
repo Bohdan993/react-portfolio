@@ -43,30 +43,34 @@
     li {
       margin: 0 1rem;
       cursor: pointer;
-  
-      flex-direction: column;
-  
-      div {
-        width: 5px;
-        height: 5px;
-        background: transparent;
-        border-radius: var(--radius-full);
-  
-        margin-bottom: 5px;
-      }
-  
+
+      // Nav Pill (Figma "Navigation" component family): the active section's
+      // link gets a persistent pill-shaped fill (Round 3c). Replaces the old
+      // 5px hover-dot indicator - the pill itself now carries the
+      // hover/focus affordance the dot used to provide.
       a {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: var(--radius-full);
+
         color: var(--black-color);
         text-decoration: none;
-        flex-direction: column;
 
         text-transform: uppercase;
         font-weight: 500;
 
-        transition: color 0.3s ease-in-out;
+        transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 
+        // Hover fill uses Green/600 (--secondary-color-hover, #009951) rather
+        // than the active pill's Green/500, so a hovered (not-yet-active)
+        // link is visually distinguishable from the current section - same
+        // convention as Work.scss's filter-chip hover/active split.
+        // --text-on-accent (--black-color) on #009951 measures ~4.51:1,
+        // clears the 4.5:1 AA text minimum (matches Work.scss's verified
+        // figure for this same pairing).
         &:hover {
-          color: var(--secondary-color-dark);
+          background-color: var(--secondary-color-hover);
+          color: var(--text-on-accent);
         }
 
         &:focus {
@@ -81,17 +85,27 @@
         &:focus-visible {
           @include focus-ring;
         }
-      }
 
-      &:hover {
-        div {
-          background: var(--secondary-color);
+        @media screen and (min-width: 2000px) {
+          padding: 1rem 2rem;
         }
       }
 
-      &:focus-within {
-        div {
-          background: var(--secondary-color);
+      // Active section indicator. Background is Green/500 (--secondary-color,
+      // #14ae5c); white text here measures ~2.9:1 and fails WCAG AA, so
+      // --text-on-accent (--black-color, #1e1e1e) is used instead, measuring
+      // ~5.75:1 - passes AA for both normal and large text. Same
+      // background/text pairing as Work.scss's `.item-active` filter chip.
+      &.active a {
+        background-color: var(--secondary-color);
+        color: var(--text-on-accent);
+
+        // Keep the persistent active fill on hover too, instead of the
+        // lighter hover-fill above - avoids the active pill flashing to a
+        // different green mid-hover.
+        &:hover {
+          background-color: var(--secondary-color);
+          color: var(--text-on-accent);
         }
       }
     }
