@@ -8,10 +8,10 @@
     align-items: center;
   
     padding: 1rem 2rem;
-    background: rgba(255, 255, 255, 0.25);
+    background: var(--surface-glass);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    border: 1px solid var(--border-glass);
     position: fixed;
     z-index: 2;
   }
@@ -142,8 +142,8 @@
       box-shadow: var(--shadow-overlay);
   
       svg {
-        width: 35px;
-        height: 35px;
+        width: 32px;
+        height: 32px;
         color: var(--secondary-color);
         margin: 0.5rem 1rem;
       }
@@ -166,7 +166,7 @@
           a {
             color: var(--black-color);
             text-decoration: none;
-            font-size: 1rem;
+            font-size: var(--font-size-base);
             text-transform: uppercase;
             font-weight: 500;
 

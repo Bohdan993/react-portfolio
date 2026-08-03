@@ -63,7 +63,7 @@
   .head-text {
     font-size: var(--font-size-2xl);
     letter-spacing: var(--tracking-title);
-    font-weight: 800;
+    font-weight: 700;
     text-align: center;
     color: var(--black-color);
     text-transform: capitalize;
@@ -72,16 +72,16 @@
       color: var(--secondary-color);
 
       &.variant-2 {
-        color: var(--primary-color);
+        color: var(--text-on-accent);
       }
     }
   
     @media screen and (min-width: 2000px) {
-      font-size: 4rem;
+      font-size: var(--font-size-3xl);
     }
-  
+
     @media screen and (max-width: 450px) {
-      font-size: 2rem;
+      font-size: var(--font-size-xl);
     }
   }
   
@@ -100,10 +100,10 @@
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius-md);
     background-color: var(--secondary-color);
-    color: #fff;
+    color: var(--white-color);
     font-weight: 700;
     border: none;
-    font-size: 1.25rem;
+    font-size: var(--font-size-base);
     display: inline-flex;
     text-align: center;
     justify-content: center;
@@ -114,7 +114,7 @@
     text-decoration: unset;
 
     &:not(:disabled):not([aria-disabled="true"]):hover {
-      background-color: #fff;
+      background-color: var(--white-color);
       color: var(--black-color);
     }
 
@@ -145,7 +145,7 @@
       &:hover,
       &:active {
         background-color: var(--secondary-color);
-        color: #fff;
+        color: var(--white-color);
         transform: none;
       }
     }
@@ -157,13 +157,13 @@
   }
   
   .bold-text {
-    font-size: 1rem;
-    font-weight: 800;
+    font-size: var(--font-size-base);
+    font-weight: 700;
     color: var(--black-color);
     text-align: left;
 
     @media screen and (min-width: 2000px) {
-      font-size: 2rem;
+      font-size: var(--font-size-xl);
     }
 
     @media screen and (max-width: 450px) {
@@ -199,7 +199,7 @@
       justify-content: center;
       align-items: center;
 
-      transition: all 0.3s ease-in-out;
+      transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
 
       .app__social-btn {
         display: flex;
@@ -235,8 +235,8 @@
       }
 
       svg {
-        width: 15px;
-        height: 15px;
+        width: 24px;
+        height: 24px;
         color: var(--gray-color);
       }
   
@@ -256,8 +256,8 @@
         margin: 0.5rem 0;
   
         svg {
-          width: 30px;
-          height: 30px;
+          width: 32px;
+          height: 32px;
         }
       }
     }

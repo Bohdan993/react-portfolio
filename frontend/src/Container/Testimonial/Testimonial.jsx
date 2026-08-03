@@ -77,18 +77,22 @@ const Testimonial = () => {
                     <div
                         className="app__testimonial-btns app__flex"
                     >
-                        <div
+                        <button
+                            type="button"
                             className="app__flex"
+                            aria-label="Previous testimonial"
                             onClick={() => onClickHandler(currentIndex === 0 ? testimonials.length - 1 : currentIndex - 1)}
                         >
                             <HiChevronLeft/>
-                        </div>
-                        <div
+                        </button>
+                        <button
+                            type="button"
                             className="app__flex"
+                            aria-label="Next testimonial"
                             onClick={() => onClickHandler(currentIndex === testimonials.length - 1 ? 0 : currentIndex + 1)}
                         >
                             <HiChevronRight/>
-                        </div>
+                        </button>
                     </div>
                 </>
             )}

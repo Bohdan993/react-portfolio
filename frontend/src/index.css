@@ -5,8 +5,10 @@
 
   --primary-color: #f0f8ed;
   --secondary-color: #0cd448;
-  --black-color: #030303;
-  --lightGray-color: #e4e4e4;
+  /* Figma Gray/900 alignment (was #030303). */
+  --black-color: #1e1e1e;
+  /* Figma Gray/200 alignment (was #e4e4e4). */
+  --lightGray-color: #e6e6e6;
   --gray-color: #6b7688;
   --brown-color: #46364a;
   --white-color: #ffffff;
@@ -16,6 +18,26 @@
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
   --secondary-color-dark: #0aae3a;
+  /* No dedicated hover shade exists for the accent yet (that's the deferred
+     brand-color round) - alias the established "dark" step used elsewhere
+     for :active/:pressed so one-off hover cases have a named, non-literal
+     token to reach for instead of an unrelated stray hex. */
+  --secondary-color-hover: var(--secondary-color-dark);
+
+  /* Figma Red/500, replacing the old #e14848 / `red` literals. */
+  --color-danger: #ec221f;
+
+  /* Figma Black/500 primitive (rgba(0,0,0,0.5) overlay) - wraps the raw
+     value used verbatim in Work.scss's work-item hover overlay/icon-chip. */
+  --black-500-color: rgba(0, 0, 0, 0.5);
+
+  /* Extracted from Navbar's glass panel (previously hardcoded rgba pair). */
+  --surface-glass: rgba(255, 255, 255, 0.25);
+  --border-glass: rgba(255, 255, 255, 0.18);
+
+  /* Text color for content sitting on the accent-colored (--secondary-color)
+     background, e.g. Footer's "contacts" heading span. */
+  --text-on-accent: var(--primary-color);
 
   --radius-sm: 4px;
   --radius-md: 8px;
@@ -31,6 +53,9 @@
   --font-size-md: 20px;
   --font-size-lg: 24px;
   --font-size-xl: 32px;
+  /* Figma Scale 07 - reserved, not yet wired to a consumer (likely needed
+     for Round 3b/3c heading work). */
+  --font-size-xxl: 40px;
   --font-size-2xl: 48px;
   --font-size-3xl: 64px;
   --font-size-hero: 72px;

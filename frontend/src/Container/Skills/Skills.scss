@@ -38,9 +38,9 @@
     text-align: center;
   
     margin: 1rem;
-  
-    transition: all 0.3s ease-in-out;
-  
+
+    transition: box-shadow 0.3s ease-in-out;
+
     div {
       width: 90px;
       height: 90px;
@@ -129,7 +129,7 @@
     margin-right: 3rem;
   
     p {
-      font-weight: 800;
+      font-weight: 700;
       color: var(--secondary-color);
     }
   
