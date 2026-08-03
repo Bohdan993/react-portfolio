@@ -30,11 +30,27 @@
       transition: background-color 0.3s ease, color 0.3s ease;
       margin: 0.5rem;
 
-      &:not([aria-disabled="true"]):hover {
-        background-color: var(--secondary-color);
-        color: var(--white-color);
+      // Plain hover (unselected chip only - the already-selected chip is
+      // excluded here so its hover doesn't collide visually with this
+      // state; see .item-active below). Was --secondary-color (500) here,
+      // identical to .item-active's persistent background, making "hover"
+      // and "selected" indistinguishable. --secondary-color-hover (Green/600,
+      // #009951) is now wired up for this case instead.
+      // --text-on-accent (--black-color) on #009951 measures ~4.51:1
+      // (clears the 4.5:1 AA text minimum; --white-color here is only
+      // ~3.70:1 and fails).
+      &:not(.item-active):not([aria-disabled="true"]):hover {
+        background-color: var(--secondary-color-hover);
+        color: var(--text-on-accent);
       }
 
+      // Pressed state - background is Green/700 (#008043), a *darker*
+      // color than the 500/600 steps above. --white-color text here
+      // measures ~5.04:1 (passes AA) - verified independently, not assumed.
+      // --text-on-accent (--black-color) against this same #008043 would
+      // only measure ~3.31:1 (fails 4.5:1 normal-text AA), so white is kept
+      // for this state - swapping it to text-on-accent would be a
+      // regression, not a fix.
       &:not([aria-disabled="true"]):active {
         background-color: var(--secondary-color-dark);
         color: var(--white-color);
@@ -71,8 +87,10 @@
     }
 
     .item-active {
+      // White text on Green/500 (#14ae5c) measures ~2.90:1 - fails WCAG AA.
+      // --text-on-accent (--black-color) measures ~5.75:1 here.
       background-color: var(--secondary-color);
-      color: var(--white-color);
+      color: var(--text-on-accent);
     }
   }
   

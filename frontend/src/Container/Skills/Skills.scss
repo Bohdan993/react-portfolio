@@ -45,7 +45,7 @@
       width: 90px;
       height: 90px;
       border-radius: var(--radius-full);
-      background-color: #fef4f5;
+      background-color: var(--surface-secondary);
 
       img {
         width: 50%;
@@ -130,7 +130,11 @@
   
     p {
       font-weight: 700;
-      color: var(--secondary-color);
+      // 16px text (from .bold-text) - below the 18.66px-bold large-text
+      // threshold, needs the full 4.5:1 AA minimum. Green/500 (#14ae5c) on
+      // the white page background measures ~2.90:1 - fails.
+      // Green/700 (--secondary-color-dark, #008043) measures ~5.04:1 - passes.
+      color: var(--secondary-color-dark);
     }
   
     @media screen and (max-width: 450px) {

@@ -34,28 +34,30 @@
         height: 245px;
     }
 
+    // Figma Green ramp (600 -> 200, saturated -> light), replacing the old
+    // unverified #0cd448-based stops.
     &.circle-type-1 {
-        background-image: linear-gradient(to right top, #0cd448, #49d853, #68dd5e, #80e16a, #94e576);
+        background-image: linear-gradient(to right top, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.53;
     }
 
     &.circle-type-2 {
-        background-image: linear-gradient(to left, #0cd448, #49d853, #68dd5e, #80e16a, #94e576);
+        background-image: linear-gradient(to left, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.28;
     }
 
     &.circle-type-3 {
-        background-image: linear-gradient(to right bottom, #0cd448, #49d853, #68dd5e, #80e16a, #94e576);
+        background-image: linear-gradient(to right bottom, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.35;
     }
 
     &.circle-type-4 {
-        background-image: linear-gradient(to bottom, #0cd448, #49d853, #68dd5e, #80e16a, #94e576);
+        background-image: linear-gradient(to bottom, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.53;
     }
 
     &.circle-type-5 {
-        background-image: linear-gradient(to top, #0cd448, #49d853, #68dd5e, #80e16a, #94e576);
+        background-image: linear-gradient(to top, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.84;
     }
 

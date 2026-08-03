@@ -69,7 +69,12 @@
     text-transform: capitalize;
 
     span {
-      color: var(--secondary-color);
+      // Green/500 (#14ae5c) text on the white page background measures
+      // ~2.90:1 - fails even the relaxed 3:1 large-bold threshold (headline
+      // spans here are >=48px/700 or 72px/700, still short of 3:1).
+      // Green/700 (#008043) measures ~5.04:1 against white - clears both the
+      // 3:1 large-text and 4.5:1 normal-text AA thresholds.
+      color: var(--secondary-color-dark);
 
       &.variant-2 {
         color: var(--text-on-accent);
@@ -100,7 +105,12 @@
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius-md);
     background-color: var(--secondary-color);
-    color: var(--white-color);
+    // White text on Green/500 (#14ae5c) measures ~2.90:1 - fails WCAG AA.
+    // --text-on-accent (--black-color, #1e1e1e) measures ~5.75:1 here.
+    // (hover/active below swap to --white-color/--lightGray-color
+    // backgrounds with --black-color text - already high-contrast, no
+    // change needed there; verified, not just assumed.)
+    color: var(--text-on-accent);
     font-weight: 700;
     border: none;
     font-size: var(--font-size-base);
@@ -241,8 +251,8 @@
       }
   
       &:not(.app__social-icon--disabled):hover {
-        background-color: var(--secondary-color);
-        border-color: var(--secondary-color);
+        background-color: var(--secondary-color-dark);
+        border-color: var(--secondary-color-dark);
 
         svg {
           color: var(--white-color);
@@ -284,7 +294,15 @@
       width: 10px;
       height: 10px;
       border-radius: var(--radius-full);
-      background-color: #cbcbcb;
+      // This nav rail is position: fixed and scroll-spies every section
+      // (see App.jsx), including Footer, whose background is also
+      // --secondary-color green. --gray-color (#6b7688) measures ~4.59:1
+      // against the white page background but only ~1.58:1 against the
+      // Footer's green (#14ae5c) - fails the 3:1 non-text minimum there.
+      // --black-color (#1e1e1e) clears 3:1 against BOTH: ~16.68:1 vs white,
+      // ~5.75:1 vs #14ae5c - one value, no section-conditional theming
+      // needed.
+      background-color: var(--black-color);
       margin: 0.5rem;
   
       transition: background-color 0.2s ease-in-out;

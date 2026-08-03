@@ -68,7 +68,11 @@
   
     h4 {
       font-weight: 600;
-      color: var(--secondary-color);
+      // 16px/600 text - below the 18.66px-bold large-text threshold, so
+      // needs the full 4.5:1 AA minimum. Green/500 (#14ae5c) on the
+      // --white-color card background measures ~2.90:1 - fails.
+      // Green/700 (--secondary-color-dark, #008043) measures ~5.04:1 - passes.
+      color: var(--secondary-color-dark);
       margin-top: 2rem;
     }
   
@@ -121,8 +125,11 @@
       &:hover {
         background-color: var(--secondary-color);
 
+        // White icon on Green/500 (#14ae5c) measures ~2.90:1 - fails the
+        // 3:1 non-text/UI-component minimum. --text-on-accent
+        // (--black-color) measures ~5.75:1 here.
         svg {
-          color: var(--white-color);
+          color: var(--text-on-accent);
         }
       }
 

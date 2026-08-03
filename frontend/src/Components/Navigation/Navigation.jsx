@@ -8,7 +8,7 @@ const Navigation = ({active}) => {
                             href={`#${item}`}
                             key={item + i}
                             className="app__navigation-dot"
-                            style={active===item ? {backgroundColor: '#0cd448'} : {}} 
+                            style={active===item ? {backgroundColor: 'var(--black-color)'} : {}}
                         >
                         </a>
                 ))}

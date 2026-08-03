@@ -31,7 +31,7 @@
       padding: 1rem;
       border-radius: var(--radius-md);
       cursor: pointer;
-      background-color: #fef4f5;
+      background-color: var(--surface-secondary);
       border: 1px solid var(--lightGray-color);
 
       transition: box-shadow 0.3s ease-in-out;
@@ -77,7 +77,7 @@
   }
   
   .app__footer-cards .app__footer-card:last-child {
-    background-color: #f2f7fb;
+    background-color: var(--surface-secondary);
   }
   
   .app__footer-cards .app__footer-card:last-child:hover {
@@ -159,11 +159,12 @@
       &:not([aria-disabled="true"]):hover {
         // Was a stray #2430af blue with no design rationale; derived from
         // the existing accent instead (see --secondary-color-hover in
-        // index.css - aliases the established --secondary-color-dark step).
+        // index.css - now Figma Green/600, its own token in the 3-step
+        // 500/600/700 ladder rather than an alias).
         background-color: var(--secondary-color-hover);
-        // --gray-color text on this dark-green (#0aae3a) hover background is
-        // ~1.56:1 (fails WCAG AA). --black-color measures ~5.66:1 here vs
-        // --white-color's ~2.95:1, so --black-color is the only one of the
+        // --gray-color text on this Green/600 (#009951) hover background is
+        // ~1.24:1 (fails WCAG AA). --black-color measures ~4.51:1 here vs
+        // --white-color's ~3.70:1, so --black-color is the only one of the
         // two that clears the 4.5:1 AA threshold for normal text.
         color: var(--black-color);
       }
