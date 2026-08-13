@@ -31,6 +31,14 @@
 
   .head-subtext {
     font-size: var(--font-size-md);
+    // Was previously unset, falling back to the browser's initial black
+    // (#000000) - a literal that bypassed the token layer and visibly
+    // clashed with the identity line above it (--gray-color) and the
+    // headline (--black-color, #1e1e1e). Descriptive/supporting copy uses
+    // --gray-color throughout the app (p-text, Footer/Testimonial/Skills
+    // body text) - matches that convention here too.
+    color: var(--gray-color);
+    line-height: var(--line-height-body);
     text-align: center;
   }
   
@@ -67,6 +75,12 @@
       margin: 0 2.25rem;
       max-width: 240px;
       text-align: center;
+      // Same fix as .head-subtext above - these bullets previously had zero
+      // typography styling and fell back to the browser's initial black
+      // text/line-height instead of the app's body-text tokens.
+      font-size: var(--font-size-base);
+      color: var(--gray-color);
+      line-height: var(--line-height-body);
     }
   }
   

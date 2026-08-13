@@ -68,7 +68,11 @@
     }
   
     p {
-      font-weight: 500;
+      // Design system's active weight set is Regular(400)/Semibold(600)/
+      // Bold(700) only - 500 was a stray literal outside that set. 600
+      // (Semibold) is the nearest match and preserves the existing "a bit
+      // heavier than plain body text" visual intent for this skill-name label.
+      font-weight: 600;
       margin-top: 0.5rem;
     }
   
@@ -114,7 +118,15 @@
       cursor: pointer;
   
       h4 {
-        font-weight: 500;
+        // Same fix as .app__skills-item p above - 500 isn't one of the
+        // design system's active weights (400/600/700). This h4 carries the
+        // "bold-text" class (700 Bold) elsewhere on this page (Work.jsx's
+        // project title, Testimonial.jsx's name) - this override was
+        // silently downgrading that same class to an off-scale weight here.
+        // 600 (Semibold) is the nearest active weight and keeps this
+        // job-title label visually lighter than a full bold-text heading,
+        // matching the original intent without an off-token value.
+        font-weight: 600;
       }
   
       p {

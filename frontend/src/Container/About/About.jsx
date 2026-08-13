@@ -89,12 +89,22 @@ const About = () => {
                                     alt={t.title}
                                 ></img>
                             )}
-                            <h2
+                            {/* h4, not h2 - matches the sitewide convention for
+                                card/item titles at this semantic level (Work.jsx's
+                                project title, Testimonial.jsx's name, both
+                                h4.bold-text). The section's own heading above
+                                ("I know that Good Design...") is already the page's
+                                h2; giving every card title the same h2 tag produced
+                                multiple same-level headings in the document outline
+                                even though they're visually a smaller, subordinate
+                                heading (bold-text, 16px) than the section title
+                                (head-text, 48px). */}
+                            <h4
                                 className="bold-text"
                                 style={{marginTop: 20}}
                             >
                                 {t.title}
-                            </h2>
+                            </h4>
                             <p
                                 className="p-text"
                                 style={{marginTop: 10}}

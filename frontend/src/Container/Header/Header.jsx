@@ -39,8 +39,19 @@ const Header = () => {
                         <p className="p-text" style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
                             {t('hello_i_am')} <strong>{t('bohdan')}</strong> &mdash; {t('hero_location')}
                         </p>
+                        {/* Only the last line gets the accent-color span, matching
+                            the established heading convention used by Work
+                            ("My <span>works</span>"), About ("Good <span>Design</span>"),
+                            and Skills ("Skills & <span>Experience</span>") - the
+                            surrounding text stays --black-color (.head-text's
+                            default) and a single word/phrase gets
+                            --secondary-color-dark via .head-text span in
+                            App.scss. Previously the *entire* headline was
+                            wrapped in one <span>, so 100% of the hero title
+                            rendered accent-green instead of the black+accent
+                            split used everywhere else on the page. */}
                         <h1 className="head-text h1">
-                            <span>{t('hero_headline_line1')}<br/> {t('hero_headline_line2')}</span>
+                            {t('hero_headline_line1')}<br/> <span>{t('hero_headline_line2')}</span>
                         </h1>
                         <p className="head-subtext">{t('hero_subtext')}</p>
                     </div>
