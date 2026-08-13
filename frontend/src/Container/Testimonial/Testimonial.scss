@@ -16,7 +16,16 @@
     border-radius: var(--radius-lg);
     border: 1px solid var(--lightGray-color);
 
-    transition: box-shadow 0.3s ease-in-out;
+    // Round 2 removed a persistent shadow here (kept only the hairline
+    // border at rest); Round 4b adds a hover-only lift+shadow, matching
+    // Work.scss's card pattern (--shadow-hover + --lift-sm).
+    transition: box-shadow var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard);
+
+    &:hover {
+      box-shadow: var(--shadow-hover);
+      transform: translateY(var(--lift-sm));
+    }
 
     img {
       width: 100px;

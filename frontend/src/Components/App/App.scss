@@ -119,13 +119,21 @@
     justify-content: center;
 
     cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    transition: background-color var(--duration-base) var(--ease-standard),
+      color var(--duration-base) var(--ease-standard),
+      transform var(--duration-base) var(--ease-standard),
+      box-shadow var(--duration-base) var(--ease-standard);
     margin: 0.5rem;
     text-decoration: unset;
 
+    // Elevation + lift (Round 4b) - adds depth on top of the existing
+    // Round 3b-color inversion (white bg / black text) without changing
+    // that contrast-driven behavior.
     &:not(:disabled):not([aria-disabled="true"]):hover {
       background-color: var(--white-color);
       color: var(--black-color);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(var(--lift-sm));
     }
 
     &:not(:disabled):not([aria-disabled="true"]):active {
@@ -294,21 +302,52 @@
       width: 10px;
       height: 10px;
       border-radius: var(--radius-full);
-      // This nav rail is position: fixed and scroll-spies every section
-      // (see App.jsx), including Footer, whose background is also
-      // --secondary-color green. --gray-color (#6b7688) measures ~4.59:1
-      // against the white page background but only ~1.58:1 against the
-      // Footer's green (#14ae5c) - fails the 3:1 non-text minimum there.
-      // --black-color (#1e1e1e) clears 3:1 against BOTH: ~16.68:1 vs white,
-      // ~5.75:1 vs #14ae5c - one value, no section-conditional theming
-      // needed.
+      // Resting/inactive state. This nav rail is position: fixed and
+      // scroll-spies every section (see App.jsx), including Footer, whose
+      // background is also --secondary-color green. --gray-color (#6b7688)
+      // measures ~4.59:1 against the white page background but only ~1.58:1
+      // against the Footer's green (#14ae5c) - fails the 3:1 non-text
+      // minimum there. --black-color (#1e1e1e) clears 3:1 against BOTH:
+      // ~16.68:1 vs white, ~5.75:1 vs #14ae5c - one value, no
+      // section-conditional theming needed.
       background-color: var(--black-color);
       margin: 0.5rem;
-  
-      transition: background-color 0.2s ease-in-out;
-  
+
+      transition: background-color var(--duration-fast) var(--ease-standard),
+        transform var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+
       &:hover {
         background-color: var(--secondary-color);
+      }
+
+      // Active-section indicator (Round 4b fix, F1). Previously set via an
+      // inline style identical to the resting background-color above
+      // (var(--black-color)) - active and inactive dots were visually
+      // indistinguishable. Moved to a CSS class, mirroring Navbar.scss's
+      // `&.active a` active-pill convention.
+      //
+      // Fill alone isn't enough here: --secondary-color-dark (#008043)
+      // measures ~5.04:1 against the white page background (passes the 3:1
+      // non-text minimum easily) but only ~1.74:1 against the Footer's own
+      // green section background (--secondary-color, #14ae5c) - every green
+      // token in this ramp sits too close in luminance to that background to
+      // clear 3:1 there. The added --black-color ring carries the boundary
+      // contrast in that one case (~5.75:1 vs the Footer green, ~16.68:1 vs
+      // white - both already verified above), and the 1.3x scale gives a
+      // non-color signal on top of both.
+      &.app__navigation-dot--active {
+        background-color: var(--secondary-color-dark);
+        box-shadow: 0 0 0 2px var(--black-color);
+        transform: scale(1.3);
+
+        // Keep the persistent active fill on hover too, instead of the
+        // plain hover rule above - same rationale as Navbar.scss's
+        // `&.active a:hover` (avoid the active dot flashing to a different
+        // green mid-hover).
+        &:hover {
+          background-color: var(--secondary-color-dark);
+        }
       }
 
       &:focus {

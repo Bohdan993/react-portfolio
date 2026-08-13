@@ -11,11 +11,16 @@ import { Work } from '../../Container/Work';
 import { Navbar } from '../Navbar';
 import { SocialMedia } from '../SocialMedia';
 import { Navigation } from '../Navigation';
+import { ScrollProgress } from '../ScrollProgress';
 import { createTheme, ThemeProvider } from '@material-ui/core';
 import { MotionConfig } from 'framer-motion';
 
-// Must match the idName passed to each Container's withAppWrap(...) call.
-const SECTION_IDS = ['home', 'about', 'work', 'skills', 'testimonial', 'footer'];
+// Must match the idName passed to each Container's withAppWrap(...) call, AND
+// the actual JSX render order below (Header -> Work -> About -> Skills ->
+// Testimonial -> Footer). Round 4b fix: this previously read
+// 'home, about, work, ...', out of step with the real render order, which fed
+// Navigation.jsx's scroll-spy dots a non-monotonic sequence.
+const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
 
 const theme = createTheme({
   typography: {
@@ -96,6 +101,7 @@ function App() {
             with no per-component matchMedia plumbing needed. */}
         <MotionConfig reducedMotion="user">
           <div className="app">
+            <ScrollProgress/>
             <SocialMedia/>
             <Navigation active={activeSection}/>
             <Navbar active={activeSection}></Navbar>
