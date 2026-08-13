@@ -153,7 +153,12 @@
       margin: 2rem 0 0 0;
       font-family: var(--font-base);
 
-      transition: cubic-bezier(0.55, 0.085, 0.68, 0.53);
+      // Was a bare timing function with no property/duration (invalid CSS -
+      // the declaration was silently dropped). The hover state below changes
+      // background-color and color, so transition those two using the new
+      // Round 4a duration/easing tokens.
+      transition: background-color var(--duration-base) var(--ease-standard),
+        color var(--duration-base) var(--ease-standard);
       cursor: pointer;
 
       &:not([aria-disabled="true"]):hover {

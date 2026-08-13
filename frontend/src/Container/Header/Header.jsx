@@ -2,7 +2,7 @@
 import React from 'react';
 import {withAppWrap} from '../../HOC';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { images }  from '../../Constants'
 
 import './Header.scss';
@@ -16,13 +16,20 @@ const classNames = [
 ]
 
 const Header = () => {
+    // See withMotionWrap.js for why this supplements the app-level
+    // MotionConfig reducedMotion="user" (which only zeroes transform props,
+    // not opacity) - guarantees the hero text is immediately visible with no
+    // animation at all when the user prefers reduced motion.
+    const shouldReduceMotion = useReducedMotion();
     return (
         <div
             className="app__header app__flex"
         >
             <motion.div
-                whileInView={{x: [-100, 0], opacity: [0, 1]}}
-                transition={{duration: 0.75}}
+                initial={{ x: shouldReduceMotion ? 0 : -24, opacity: shouldReduceMotion ? 1 : 0 }}
+                whileInView={{ x: 0, opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
                 className="app__header-info"
             >
                 <article className="app__preview-info">
@@ -79,8 +86,10 @@ const Header = () => {
                 </div> */}
             </motion.div>
             <motion.div
-                whileInView={{opacity: [0, 1]}}
-                transition={{duration: 0.75, delayChildren: 0.5}}
+                initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
                 className="app__header-img"
             >
                 <img

@@ -12,6 +12,7 @@ import { Navbar } from '../Navbar';
 import { SocialMedia } from '../SocialMedia';
 import { Navigation } from '../Navigation';
 import { createTheme, ThemeProvider } from '@material-ui/core';
+import { MotionConfig } from 'framer-motion';
 
 // Must match the idName passed to each Container's withAppWrap(...) call.
 const SECTION_IDS = ['home', 'about', 'work', 'skills', 'testimonial', 'footer'];
@@ -88,17 +89,24 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider theme={theme}>
-        <div className="app">
-          <SocialMedia/>
-          <Navigation active={activeSection}/>
-          <Navbar active={activeSection}></Navbar>
-          <Header></Header>
-          <Work></Work>
-          <About></About>
-          <Skills></Skills>
-          <Testimonial></Testimonial>
-          <Footer></Footer>
-        </div>
+        {/* Round 4a: framer-motion v6 (v6.2.8+) ships MotionConfig's
+            `reducedMotion="user"` - it reads prefers-reduced-motion itself via
+            useReducedMotion(), so every motion/whileInView prop below is
+            automatically neutralized for users who request reduced motion,
+            with no per-component matchMedia plumbing needed. */}
+        <MotionConfig reducedMotion="user">
+          <div className="app">
+            <SocialMedia/>
+            <Navigation active={activeSection}/>
+            <Navbar active={activeSection}></Navbar>
+            <Header></Header>
+            <Work></Work>
+            <About></About>
+            <Skills></Skills>
+            <Testimonial></Testimonial>
+            <Footer></Footer>
+          </div>
+        </MotionConfig>
       </ThemeProvider>
     </ErrorBoundary>
   );

@@ -13,6 +13,9 @@
   --surface-secondary: #f5f5f5;
   /* Figma Green/500 alignment (was #0cd448, a close-but-unverified guess). */
   --secondary-color: #14ae5c;
+  /* Figma Green/100 - extracted but never ported (flagged during Round 3c).
+     Lighter accent tint, needed for Round 4b's CTA option. */
+  --secondary-color-light: #ebffee;
   /* Figma Gray/900 alignment (was #030303). */
   --black-color: #1e1e1e;
   /* Figma Gray/200 alignment (was #e4e4e4). */
@@ -76,15 +79,68 @@
   --tracking-hero: -0.03em;
   --tracking-title: -0.02em;
   --tracking-none: 0;
+
+  /* Round 4a motion foundation - durations/easings codify conventions already
+     in use across the app (Navbar/SocialMedia/Skills/Footer/Testimonial/
+     LanguageSelect use 0.3s; the nav-rail dot uses 0.2s; withMotionWrap used
+     0.5s), plus two new primitives for the Round 4a reveal system. */
+  --duration-fast: 0.2s;
+  --duration-base: 0.3s;
+  --duration-slow: 0.5s;
+  --ease-standard: ease-in-out;
+  /* Decelerate curve for section reveals (fade + rise on scroll-into-view). */
+  --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Card/button hover lift distances (Round 4b consumers). */
+  --lift-sm: -2px;
+  --lift-md: -4px;
+
+  /* Measured rendered height of the fixed/glass Navbar (.app__navbar) at
+     both desktop and mobile viewports via Playwright (Round 4a) - drives
+     scroll-margin-top on section anchor targets so scrolling to a section
+     doesn't clip its heading under the fixed nav. */
+  --navbar-height: 90px;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-  scroll-behavior: smooth;
 }
 
 html, body {
   font-family: var(--font-base);
+}
+
+/* Section anchor targets (each Container's outer .app__container carries the
+   #home/#about/#work/... id via withAppWrap) need scroll-margin-top so the
+   fixed Navbar doesn't clip the section heading on scroll-to-anchor - a bug
+   independently confirmed 3 times across Rounds 3a/3b-color/3b-font QA
+   passes. --navbar-height + a 16px breathing-room gap (Space scale value). */
+.app__container {
+  scroll-margin-top: calc(var(--navbar-height) + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Collapse animation/transition duration to near-zero without disabling
+     the effect outright - keeps focus-visible ring transitions (color-only)
+     intact while removing perceptible motion. Never touches outline/
+     box-shadow visibility (see frontend/src/styles/_focus.scss) - only
+     duration/timing is affected here. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
 }
