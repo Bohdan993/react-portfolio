@@ -131,6 +131,62 @@ Base shadow color is `rgb(12,12,13)` / `#0c0c0d` at varying alpha levels. Six sh
 
 Blur: Overlay, Layer, Glass (all 4px background/layer blur).
 
+## Motion & Micro-interactions
+
+Established conventions for animation + reduced-motion accessibility pattern, developed across Rounds 4a–4b:
+
+### Duration Tokens
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--duration-fast` | 0.2s | Rapid feedback (micro-interactions, quick state changes) |
+| `--duration-base` | 0.3s | Default transition (primary pattern across hover/focus/reveal) |
+| `--duration-slow` | 0.5s | Emphasis animations (section reveals, major transitions) |
+
+### Easing Tokens
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--ease-standard` | `ease-in-out` | Dominant easing for most transitions (button hover, card elevation, general UI motion) |
+| `--ease-emphasis` | `cubic-bezier(0.22, 1, 0.36, 1)` | Decelerate curve for scroll-reveal animations and entrance effects (natural, polished feel) |
+
+### Elevation & Lift Tokens
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--lift-sm` | `-2px` | Card/button hover (standard raise on hover) |
+| `--lift-md` | `-4px` | Medium emphasis lift (used sparingly, e.g., About section framer-motion hover) |
+
+### Reduced-Motion Accessibility Pattern
+
+**Established convention (required for new work):**
+
+The app uses a **two-layer approach** to support `prefers-reduced-motion`:
+
+1. **framer-motion layer:** `MotionConfig reducedMotion="user"` at the app root neutralizes all transform-based motion in framer-motion animations when the OS preference is set
+2. **Explicit opacity-fade layer:** Each reveal/fade animation that uses opacity (not transforms) must include an explicit `useReducedMotion()` check, since framer-motion's built-in `reducedMotion` behavior only covers transform props, not opacity
+
+**Implementation rule:** Any new framer-motion reveal/fade animation added to this codebase must follow this two-layer pattern or it will silently reintroduce the WCAG 2.3.3 accessibility gap. See `frontend/src/components/withMotionWrap.js` and individual opacity-fade patterns in Header, Skills, and Testimonial for reference.
+
+### Standard Card Hover Convention
+
+All card-family surfaces (Work, Testimonial, Footer, About) now use a unified treatment:
+
+```css
+box-shadow: var(--shadow-hover);
+transform: translateY(var(--lift-sm));
+transition: all var(--duration-base) var(--ease-standard);
+```
+
+This is the canonical pattern for any card-like surface in this codebase.
+
+### Additional Conventions
+
+- **Scroll behavior:** `scroll-behavior: smooth` is applied to `html` only (not universal selector), with `scroll-margin-top: var(--navbar-height, 90px)` compensation on section headings to prevent clipping under the fixed navbar
+- **Section reveals:** Fire once per page load (not re-trigger on every scroll pass); use restrained travel distance (24px, down from pre-Round 4a 100px) for subtle, professional appearance
+- **Grid animations:** Staggered cascades (e.g., Skills tiles) are dynamically capped per dataset size to avoid excessive animation time on large lists
+- **Scroll progress indicator:** The fixed top scroll-progress bar (`ScrollProgress` component) tracks absolute scroll position via framer-motion's `useScroll()` hook and is exempt from reduced-motion duration collapse (it's a direct readout, not timed animation)
+
 ## Component Inventory
 
 Present as variant axes × total count. Based on this file's component library pages:
@@ -171,7 +227,7 @@ Every component in this Figma file has **zero Figma Variable/Style bindings** �
 
 ## Current App Compliance Status
 
-*Audit date: post-Round 3c, commit `e1af925`, 2026-08-03. Will go stale.*
+*Audit date: post-Round 4b, commit `84a36ad`, 2026-08-13. Will go stale.*
 
 The app now has a substantially complete token layer (`frontend/src/index.css` + MUI v4 theme) that aligns with this reference system across accent color, typography family, and key component patterns:
 
@@ -194,6 +250,8 @@ The app now has a substantially complete token layer (`frontend/src/index.css` +
 - **Round 3b-color (commit `fa71f6d`):** Rebranded site accent color from ad-hoc green `#0cd448` to true reference Green ramp (`--secondary-color: #14ae5c` / `--secondary-color-hover: #009951` / `--secondary-color-dark: #008043`). Changed page background from green-tinted off-white to pure white `#ffffff` (exact `Background/Default/Default` value). Introduced `--surface-secondary: #f5f5f5` token for card tints (Gray/100). Resolved a cluster of WCAG AA contrast failures the more-saturated new accent exposed: buttons, filter chips, headline accent text, hover states, and scroll-spy nav dots (including a case where the active dot was identical in color to the section background, making it fully invisible). Two review-driven fix cycles completed.
 - **Round 3b-font (commit `16c0e01`):** Swapped typeface from Futura PT (third-party CDN via `fonts.cdnfonts.com`) to self-hosted Inter via `@fontsource/inter` (weights 400/500/600/700), matching Figma design-system's specified typeface. This permanently closes the mixed-content bug class (no external font request). Verified with full 6-section × 3-breakpoint responsive sweep — no structural layout breaks.
 - **Round 3c (commit `e1af925`):** Replaced navbar's small hover-dot indicator with proper pill-shaped active-section highlight, integrating the app's existing scroll-spy state into the navbar for the first time. Wired `aria-current="page"` accessibility signal. Navbar now reflects the active scroll position with a real visual component pattern matching the reference design.
+- **Round 4a — Motion foundation & reveal system (commit `902096a`):** Added the site's first `prefers-reduced-motion` accessibility support (previously entirely absent, a real WCAG 2.3.3 gap) via a two-layer approach — framer-motion's `MotionConfig reducedMotion="user"` at the app root (neutralizes transform-based motion) plus a supplementary `useReducedMotion()` check in each reveal-animation component (since framer-motion's built-in behavior only covers transform props, not opacity fades). Added motion duration/easing design tokens (`--duration-fast/base/slow`, `--ease-standard`, `--ease-emphasis`). Fixed a long-standing bug — independently confirmed 3 separate times across earlier QA passes — where anchor-scrolling to a section clipped its heading under the fixed navbar: added `--navbar-height: 90px` token + `scroll-margin-top` compensation on all section headings, moved `scroll-behavior: smooth` off the universal selector onto `html` only. Fixed an invalid CSS `transition` declaration in the Footer. Rewrote the section-reveal animation to fire once per page load instead of re-triggering on every scroll pass, with more restrained travel distance (100px → 24px). Converted the Skills grid's simultaneous tile fade-ins into a staggered cascade, dynamically capped regardless of dataset size.
+- **Round 4b — Surface interactions & scroll orientation (commit `84a36ad`):** Unified the hover-lift treatment (shadow + subtle upward translate, ~0.3s) across all four card-family surfaces (Work, Testimonial, Footer, About) — previously inconsistent (Testimonial had no hover treatment at all; About used an overly aggressive `scale(1.1)` framer-motion-only effect with different timing). Added the same elevation treatment to the primary CTA button, layered on top of its existing color-inversion hover from Round 3b-color. Fixed two real defects in the scroll-spy side-rail: the active-section dot was previously visually IDENTICAL to inactive dots (both resolved to the same color, a side effect of Round 3b-color's contrast fix) — now the active dot gets a distinct fill (`--secondary-color-dark`) plus a `--black-color` ring (needed because the accent color alone measures only ~1.74:1 against the site's own green Footer background, failing 3:1 — the ring carries the accessible boundary) plus a `scale(1.3)` size increase; and the dot order didn't match the actual top-to-bottom section render order (was `home, about, work, ...`, corrected to `home, work, about, skills, testimonial, footer`). Added a new fixed top scroll-progress bar (`ScrollProgress` component) tracking read position via framer-motion's `useScroll()` hook, exempt from reduced-motion duration collapse since it's a direct scroll-position readout, not a timed animation.
 
 **Remaining gaps (deferred, not compliance scope):**
 - **Semantic tag color variants** — deferred; tag content from free-text Sanity CMS data would require either frontend string-mapping or new schema field (content-model work, not CSS).
@@ -204,3 +262,4 @@ The app now has a substantially complete token layer (`frontend/src/index.css` +
 - **Navbar/Work component CSS pattern inconsistency** — Flagged during Round 3c review: both `Work.scss` and `Navbar.scss` correctly prevent hover/active-state CSS collision for their respective pill/chip components, but via two different mechanisms (`:not(.item-active)` exclusion vs. higher-specificity override). Both are correct; worth unifying convention in a future pass for maintainability.
 - **Green/100 primitive not ported** — The Figma file's `Green/100 #ebffee` primitive was never ported into `index.css` as a CSS custom property. Flagged during Round 3c when a lighter accent tint was considered but not needed. Note as a gap for future use if a lighter accent-tint token is ever needed (e.g., `--secondary-color-light`).
 - **Navbar menu coverage gap** — The navbar has 5 navigation links for 6 page sections (Home, Work, Skills, About, Contact, Testimonials). There is no nav-link for the Testimonial section, so no pill ever highlights while a visitor is scrolled through it. Pre-existing menu design, not a Round 3 regression, but now more visible since Round 3c made "active" a persistent visual state rather than an invisible dot.
+- **Section ID duplication & sync risk** — `SECTION_IDS` currently exists as two independent literal arrays (in `App.jsx` and `Navigation.jsx`) that must be kept manually in sync. This is exactly the failure mode that caused the nav-rail section ordering bug Round 4b just fixed (dots were `home, about, work, ...` while sections were `home, work, about, ...`). A future round should extract this to a single shared source (e.g. `frontend/src/constants` or a dedicated `sectionConfig.js`) to prevent recurrence and make the active-section mapping transparent and maintainable.
