@@ -84,10 +84,12 @@ const Testimonial = () => {
                             exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
                             transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                         >
-                            <img
-                                src={urlFor(testimonials[currentIndex]?.image)}
-                                alt="Testimonial"
-                            />
+                            {testimonials[currentIndex]?.image && (
+                                <img
+                                    src={urlFor(testimonials[currentIndex].image).url()}
+                                    alt="Testimonial"
+                                />
+                            )}
                             <div
                                 className="app__testimonial-content"
                             >
@@ -143,7 +145,7 @@ const Testimonial = () => {
                             transition={{duration: 0.5, type: 'tween'}}
                             key={brand._id}
                         >
-                            <img src={urlFor(brand.image)} alt={brand.name}/>
+                            {brand.image && <img src={urlFor(brand.image).url()} alt={brand.name}/>}
                         </motion.div>
                     )
                 })}
@@ -153,4 +155,3 @@ const Testimonial = () => {
 };
 
 export default withAppWrap(withMotionWrap(Testimonial, 'app__testimonial'), 'testimonial', 'testimonial-container', classNames);
-

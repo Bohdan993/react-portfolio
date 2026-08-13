@@ -86,7 +86,7 @@ const Skills = () => {
                             key={skill._id}
                         >
                         <div className="app__flex" style={{backgroundColor: skill.bgColor}}>
-                            <img src={urlFor(skill.icon)} alt={skill.name}/>
+                            {skill.icon && <img src={urlFor(skill.icon).url()} alt={skill.name}/>}
                         </div>
                         <p className="p-text">{skill.name}</p>
                     </motion.div>
@@ -144,4 +144,3 @@ const Skills = () => {
 };
 
 export default withAppWrap(Skills, 'skills', 'skills-container', classNames);
-

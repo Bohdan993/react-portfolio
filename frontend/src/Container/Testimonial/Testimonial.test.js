@@ -11,11 +11,11 @@ const mockTestimonials = [
 
 jest.mock('../../Api/sanity', () => ({
     client: { fetch: jest.fn() },
-    urlFor: jest.fn(() => 'mock-url'),
+    urlFor: jest.fn(() => ({ url: () => 'mock-url' })),
 }));
 
 // eslint-disable-next-line import/first
-import { client } from '../../Api/sanity';
+import { client, urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
 import Testimonial from './Testimonial';
 
@@ -39,6 +39,12 @@ beforeEach(() => {
         }
         return Promise.resolve([]);
     });
+
+    // CRA's Jest config sets resetMocks: true, which resets urlFor to a
+    // no-op before every test - the jest.mock() factory literal above only
+    // runs once at mock-eval time, so it must be re-armed here every time,
+    // exactly like client.fetch above.
+    urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
 });
 
 afterEach(() => {

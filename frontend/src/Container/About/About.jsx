@@ -22,7 +22,7 @@ const About = () => {
     }
 
     const [data, setData] = useState(initialState);
-    
+
 
     const fetchData = async (client, query) => {
         // setData(initialState);
@@ -46,7 +46,7 @@ const About = () => {
         const query = '*[_type == "abouts"]';
 
         fetchData(client, query);
-        
+
     }, []);
 
     const {error, loading, data: abouts} = data;
@@ -63,10 +63,10 @@ const About = () => {
 
     return (
         <>
-            <h2 
+            <h2
                 className="head-text"
             >
-                I know that 
+                I know that
                 <span> Good Design</span>
                 <br/>
                 means
@@ -83,10 +83,12 @@ const About = () => {
                             transition={{duration: 0.3, type: 'tween'}}
                             className="app__profile-item"
                         >
-                            <img
-                                src={urlFor(t.image)}
-                                alt={t.title}
-                            ></img>
+                            {t.image && (
+                                <img
+                                    src={urlFor(t.image).url()}
+                                    alt={t.title}
+                                ></img>
+                            )}
                             <h2
                                 className="bold-text"
                                 style={{marginTop: 20}}
