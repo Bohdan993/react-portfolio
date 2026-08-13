@@ -3,6 +3,7 @@ import React from 'react';
 import {withAppWrap} from '../../HOC';
 
 import { motion, useReducedMotion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { images }  from '../../Constants'
 
 import './Header.scss';
@@ -21,6 +22,7 @@ const Header = () => {
     // not opacity) - guarantees the hero text is immediately visible with no
     // animation at all when the user prefers reduced motion.
     const shouldReduceMotion = useReducedMotion();
+    const { t } = useTranslation();
     return (
         <div
             className="app__header app__flex"
@@ -34,14 +36,17 @@ const Header = () => {
             >
                 <article className="app__preview-info">
                     <div className="app__preview-text">
+                        <p className="p-text" style={{ textAlign: 'center', marginBottom: '0.75rem' }}>
+                            {t('hello_i_am')} <strong>{t('bohdan')}</strong> &mdash; {t('hero_location')}
+                        </p>
                         <h1 className="head-text h1">
-                            <span>Frontend<br/> Developer</span>
+                            <span>{t('hero_headline_line1')}<br/> {t('hero_headline_line2')}</span>
                         </h1>
-                        <p className="head-subtext">I like to craft solid and scalable frontend products with great user experiences.</p>
+                        <p className="head-subtext">{t('hero_subtext')}</p>
                     </div>
                     <ul>
-                        <li>Highly skilled at progressive enhancement, design systems &amp; UI Engineering.</li>
-                        <li>Over a decade of experience building products for clients across several countries.</li>
+                        <li>{t('hero_bullet_1')}</li>
+                        <li>{t('hero_bullet_2')}</li>
                     </ul>
                     <a className="button" href="#footer">Let's talk</a>
                 </article>

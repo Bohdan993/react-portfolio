@@ -3,13 +3,19 @@
     "hello_welcome_to_react": "Hello, Welcome to React",
     "this_is_an_example": "This is an example",
     "please_enter_name": "Please enter your name",
-    "bohdan": "Богдан",
-    "hello_i_am": "Привіт, я",
+    "bohdan": "Богдан Труш",
+    "hello_i_am": "Привіт, мене звати",
     "home": "Головна",
     "about": "Про мене",
     "portfolio": "Портфоліо",
     "skills": "Навички",
     "contacts": "Контакти",
     "my": "Мої",
-    "works": "роботи"
+    "works": "роботи",
+    "hero_location": "Бердичів, Україна",
+    "hero_headline_line1": "Фронтенд React",
+    "hero_headline_line2": "розробник",
+    "hero_subtext": "Ваш надійний технологічний партнер — понад 7 років досвіду у створенні високопродуктивних, бездоганних у деталях та готових до релізу продуктів, без зривів дедлайнів, технічного боргу чи перевитрати бюджету.",
+    "hero_bullet_1": "Глибока експертиза в прогресивному вдосконаленні (progressive enhancement), дизайн-системах та UI Engineering.",
+    "hero_bullet_2": "Понад 7 років досвіду та 20+ реалізованих проєктів у сферах E-commerce, SaaS, Fintech і корпоративної веброзробки для клієнтів з Європи та інших країн світу."
 }
