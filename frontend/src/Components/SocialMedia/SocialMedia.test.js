@@ -1,39 +1,54 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 
 import SocialMedia from './SocialMedia';
 
-describe('SocialMedia disabled placeholder buttons', () => {
+describe('SocialMedia links', () => {
     test('renders without crashing', () => {
         render(<SocialMedia />);
 
-        expect(screen.getAllByRole('button')).toHaveLength(3);
+        expect(screen.getAllByRole('link')).toHaveLength(2);
     });
 
-    test('all 3 buttons render with aria-disabled="true"', () => {
+    test('GitHub link points to the real profile and opens in a new tab', () => {
         render(<SocialMedia />);
 
-        const buttons = screen.getAllByRole('button');
-        expect(buttons).toHaveLength(3);
-        buttons.forEach((button) => {
-            expect(button).toHaveAttribute('aria-disabled', 'true');
+        const githubLink = screen.getByRole('link', { name: 'GitHub' });
+        expect(githubLink).toHaveAttribute('href', 'https://github.com/bohdan993');
+        expect(githubLink).toHaveAttribute('target', '_blank');
+        expect(githubLink).toHaveAttribute('rel', 'noreferrer');
+    });
+
+    test('LinkedIn link points to the real profile and opens in a new tab', () => {
+        render(<SocialMedia />);
+
+        const linkedinLink = screen.getByRole('link', { name: 'LinkedIn' });
+        expect(linkedinLink).toHaveAttribute(
+            'href',
+            'https://www.linkedin.com/in/bohdan-trush-2a677620a/'
+        );
+        expect(linkedinLink).toHaveAttribute('target', '_blank');
+        expect(linkedinLink).toHaveAttribute('rel', 'noreferrer');
+    });
+
+    test('all links are real, focusable anchors with no disabled state', () => {
+        render(<SocialMedia />);
+
+        const links = screen.getAllByRole('link');
+        links.forEach((link) => {
+            expect(link.tagName).toBe('A');
+            expect(link).not.toHaveAttribute('aria-disabled');
+            expect(link).not.toHaveAttribute('disabled');
+            link.focus();
+            expect(link).toHaveFocus();
         });
     });
 
-    test('each disabled-guard wrapper div wraps exactly one aria-disabled button', () => {
-        const { container } = render(<SocialMedia />);
+    test('clicking a social link does not throw', () => {
+        render(<SocialMedia />);
 
-        // The wrapper div is a purely visual/CSS class hook (App.scss guards
-        // the hover state off it) with no accessible role of its own, so
-        // there is no Testing-Library query that reaches it directly.
-        // eslint-disable-next-line testing-library/no-container, testing-library/no-node-access
-        const wrappers = container.getElementsByClassName('app__social-icon--disabled');
-        expect(wrappers).toHaveLength(3);
-
-        Array.from(wrappers).forEach((wrapper) => {
-            const button = within(wrapper).getByRole('button');
-            expect(button).toHaveAttribute('aria-disabled', 'true');
-        });
+        const githubLink = screen.getByRole('link', { name: 'GitHub' });
+        expect(() => fireEvent.click(githubLink)).not.toThrow();
     });
 });

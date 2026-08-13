@@ -83,7 +83,7 @@ const Footer = () => {
                 </div>
                 <div className="app__footer-card">
                     <img src={images.mobile} alt="mobile"/>
-                    <a href="tel:+38 (097) 414-02-12" className="p-text">
+                    <a href="tel:+380974140212" className="p-text">
                         +38 (097) 414-02-12
                     </a>
                 </div>
