@@ -1,14 +1,46 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-// Skills.jsx renders react-tooltip via ReactTooltip - no special mocking
-// needed for this component (unlike Work.jsx, which mocks react-i18next).
+// Skills.jsx (Round 5) renders each experience's works as a real accordion
+// (button + conditionally-mounted panel) - no react-tooltip mocking needed
+// any more (unlike the pre-Round-5 hover-tooltip version).
 
 const mockSkills = [
     { _id: 's1', name: 'With Icon', bgColor: '#fff', icon: 'icon-ref-1' },
     { _id: 's2', name: 'Undefined Icon', bgColor: '#eee', icon: undefined },
     { _id: 's3', name: 'Null Icon', bgColor: '#ddd', icon: null },
+];
+
+// Mirrors the real live-data shape (see backend/schemas/workExperience.js
+// convention + the actual production `experiences` documents): multi-line
+// `description`, one achievement bullet per line, each prefixed "- ".
+const mockExperiences = [
+    {
+        _id: 'exp1',
+        year: '2025 - Present',
+        works: [
+            {
+                _key: 'work1',
+                name: 'Front End Developer',
+                company: 'Norml Studio',
+                description: '- Built forms.\n- Maintained WordPress sites.',
+            },
+        ],
+    },
+    {
+        _id: 'exp2',
+        year: '2017 - 2020',
+        works: [
+            {
+                _key: 'work2',
+                name: 'Front End Developer',
+                company: 'Agency Dimbrovskyi',
+                description: '- Built landing pages.',
+            },
+        ],
+    },
 ];
 
 jest.mock('../../Api/sanity', () => ({
@@ -30,7 +62,7 @@ beforeEach(() => {
             return Promise.resolve(mockSkills);
         }
         if (query.includes('experiences')) {
-            return Promise.resolve([]);
+            return Promise.resolve(mockExperiences);
         }
         return Promise.resolve([]);
     });
@@ -82,5 +114,107 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
 
         expect(await screen.findByText('Undefined Icon')).toBeInTheDocument();
         expect(await screen.findByText('Null Icon')).toBeInTheDocument();
+    });
+});
+
+// Round 5: the experience list is now a real accordion (button + panel)
+// instead of a hover-only react-tooltip - these tests guard the
+// accessibility contract (aria-expanded/aria-controls, keyboard activation)
+// and the actual visible bullet-list content, none of which the old
+// tooltip-based markup exposed to assertions like these at all.
+describe('Skills - experience accordion', () => {
+    // Not named with a `render`-prefix on purpose - eslint-plugin-testing-library's
+    // render-result-naming-convention rule pattern-matches any variable assigned
+    // from a call to a function named like /^render/ and assumes it's a raw
+    // render() result (which must be destructured as `{ }` or named `view`/`utils`).
+    // This helper returns an array of header elements, not a render result.
+    async function mountSkillsAndGetHeaders() {
+        render(<Skills />);
+        // Both mock roles share the "Front End Developer" job title -
+        // findAllBy avoids the multiple-match error findBy would throw.
+        const headers = await screen.findAllByRole('button', { name: /Front End Developer/ });
+        expect(headers).toHaveLength(2);
+        return headers;
+    }
+
+    test('renders each role header as a button that is closed by default', async () => {
+        const headers = await mountSkillsAndGetHeaders();
+
+        expect(headers).toHaveLength(2);
+        headers.forEach((header) => {
+            expect(header.tagName).toBe('BUTTON');
+            expect(header).toHaveAttribute('type', 'button');
+            expect(header).toHaveAttribute('aria-expanded', 'false');
+        });
+
+        // Panels aren't mounted at all while closed (conditional-mount design).
+        expect(screen.queryByText('Built forms.')).not.toBeInTheDocument();
+        expect(screen.queryByText('Built landing pages.')).not.toBeInTheDocument();
+    });
+
+    test('clicking a header expands its panel and shows the parsed bullet list', async () => {
+        const headers = await mountSkillsAndGetHeaders();
+        const [normlHeader] = headers;
+
+        userEvent.click(normlHeader);
+
+        expect(normlHeader).toHaveAttribute('aria-expanded', 'true');
+
+        // The leading "- " prefix must be stripped from each rendered bullet.
+        expect(await screen.findByText('Built forms.')).toBeInTheDocument();
+        expect(await screen.findByText('Maintained WordPress sites.')).toBeInTheDocument();
+
+        const panelId = normlHeader.getAttribute('aria-controls');
+        expect(panelId).toBeTruthy();
+        const panel = screen.getByRole('region');
+        expect(panel).toHaveAttribute('id', panelId);
+        expect(panel).toContainElement(screen.getByText('Built forms.'));
+
+        // The other role's panel stays closed/unmounted.
+        expect(screen.queryByText('Built landing pages.')).not.toBeInTheDocument();
+    });
+
+    test('activating an open header again collapses it (aria-expanded toggles back)', async () => {
+        const headers = await mountSkillsAndGetHeaders();
+        const [normlHeader] = headers;
+
+        userEvent.click(normlHeader);
+        expect(await screen.findByText('Built forms.')).toBeInTheDocument();
+        expect(normlHeader).toHaveAttribute('aria-expanded', 'true');
+
+        userEvent.click(normlHeader);
+
+        expect(normlHeader).toHaveAttribute('aria-expanded', 'false');
+        // AnimatePresence unmounts the exiting panel asynchronously (after
+        // its exit animation resolves) - same pattern as Work.test.js's
+        // filter-transition assertions.
+        await waitForElementToBeRemoved(() => screen.queryByText('Built forms.'));
+    });
+
+    test('opening a second role closes the first (single-open accordion)', async () => {
+        const headers = await mountSkillsAndGetHeaders();
+        const [normlHeader, agencyHeader] = headers;
+
+        userEvent.click(normlHeader);
+        expect(await screen.findByText('Built forms.')).toBeInTheDocument();
+
+        userEvent.click(agencyHeader);
+
+        expect(await screen.findByText('Built landing pages.')).toBeInTheDocument();
+        // AnimatePresence unmounts the exiting panel asynchronously - same
+        // pattern as Work.test.js's filter-transition assertions.
+        await waitForElementToBeRemoved(() => screen.queryByText('Built forms.'));
+        expect(normlHeader).toHaveAttribute('aria-expanded', 'false');
+        expect(agencyHeader).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test('header buttons are keyboard-reachable and reference their panel via aria-controls', async () => {
+        const headers = await mountSkillsAndGetHeaders();
+
+        headers.forEach((header) => {
+            header.focus();
+            expect(header).toHaveFocus();
+            expect(header).toHaveAttribute('aria-controls', expect.any(String));
+        });
     });
 });

@@ -1,3 +1,5 @@
+@import '../../styles/focus';
+
 .app__skills {
     flex: 1;
     width: 100%;
@@ -108,15 +110,58 @@
   
   .app__skills-exp-works {
     flex: 1;
-  
+    width: 100%;
+
     .app__skills-exp-work {
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
-      align-items: flex-start;
+      align-items: stretch;
       margin-bottom: 1rem;
+      width: 100%;
+    }
+
+    // Round 5: real accordion header, replacing the old hover-only
+    // ReactTooltip trigger. A <button> so it's keyboard-operable
+    // (Enter/Space) and reachable on touch devices, unlike the previous
+    // hover-only div.
+    .app__skills-exp-work-toggle {
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+
+      background: none;
+      border: none;
+      padding: 0;
+      margin: 0;
       cursor: pointer;
-  
+      text-align: left;
+      color: inherit;
+      font: inherit;
+
+      border-radius: var(--radius-sm);
+
+      &:focus {
+        @include focus-ring;
+      }
+
+      &:focus:not(:focus-visible) {
+        outline: none;
+        box-shadow: none;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+
+    .app__skills-exp-work-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+
       h4 {
         // Same fix as .app__skills-item p above - 500 isn't one of the
         // design system's active weights (400/600/700). This h4 carries the
@@ -128,11 +173,51 @@
         // matching the original intent without an off-token value.
         font-weight: 600;
       }
-  
+
       p {
         font-weight: 400;
         color: var(--gray-color);
         margin-top: 5px;
+      }
+    }
+
+    // Simple expand/collapse chevron - rotates 180deg when the panel is
+    // open. Duration/easing reuse the same base tokens as every other
+    // micro-interaction in this codebase (see design-system.md's Motion &
+    // Micro-interactions section).
+    .app__skills-exp-chevron {
+      flex-shrink: 0;
+      margin-left: 1rem;
+      color: var(--gray-color);
+      transition: transform var(--duration-base) var(--ease-standard);
+
+      &.is-open {
+        transform: rotate(180deg);
+      }
+    }
+
+    .app__skills-exp-panel {
+      overflow: hidden;
+    }
+
+    .app__skills-exp-list {
+      list-style: disc;
+      margin: 0.75rem 0 0 1.25rem;
+      padding: 0;
+
+      li {
+        font-weight: 400;
+        color: var(--gray-color);
+        line-height: var(--line-height-body);
+        margin-bottom: 0.5rem;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      @media screen and (min-width: 2000px) {
+        font-size: var(--font-size-lg);
       }
     }
   }
@@ -151,23 +236,5 @@
   
     @media screen and (max-width: 450px) {
       margin-right: 1rem;
-    }
-  }
-  
-  .skills-tooltip {
-    max-width: 300px !important;
-    background-color: var(--white-color) !important;
-    box-shadow: var(--shadow-overlay) !important;
-    border-radius: var(--radius-sm) !important;
-    padding: 1rem !important;
-    color: var(--gray-color) !important;
-    text-align: center !important;
-    line-height: var(--line-height-body) !important;
-    opacity: 1 !important;
-
-    @media screen and (min-width: 2000px) {
-      font-size: var(--font-size-lg) !important;
-      max-width: 500px !important;
-      line-height: var(--line-height-body) !important;
     }
   }
