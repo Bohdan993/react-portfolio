@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 jest.mock('react-i18next', () => ({
@@ -126,5 +126,60 @@ describe('Work filter chips - Enter/Space activation', () => {
 
         expect(screen.getByRole('button', { name: 'Opencart' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
+    });
+});
+
+// Round 4c: the old setTimeout(500) crossfade is gone, replaced by
+// AnimatePresence-driven enter/exit keyed on the Sanity `_id` (the F6
+// prerequisite fix - array-index keys previously broke reconciliation).
+// These tests exercise the actually-rendered content after filtering
+// (not just the aria-pressed bookkeeping covered above) and guard against
+// a regression back to index keys.
+describe('Work filter - AnimatePresence content transitions', () => {
+    test('filtering by a category replaces the rendered grid with only matching items', async () => {
+        await renderWorkAndWaitForData();
+
+        expect(screen.getByText('Work Two')).toBeInTheDocument();
+
+        userEvent.click(screen.getByRole('button', { name: 'React JS' }));
+
+        // findBy retries until AnimatePresence's exit animation for
+        // non-matching items resolves and they actually unmount - a fixed
+        // setTimeout wait would either race this or over-wait it.
+        expect(await screen.findByText('Work One')).toBeInTheDocument();
+        await waitForElementToBeRemoved(() => screen.queryByText('Work Two'));
+    });
+
+    test('switching back to "All" restores every work item', async () => {
+        await renderWorkAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'HTML/CSS' }));
+        await waitForElementToBeRemoved(() => screen.queryByText('Work One'));
+
+        userEvent.click(screen.getByRole('button', { name: 'All' }));
+
+        expect(await screen.findByText('Work One')).toBeInTheDocument();
+        expect(screen.getByText('Work Two')).toBeInTheDocument();
+    });
+
+    test('no React "key" prop warnings fire while rendering and filtering the work grid', async () => {
+        // Regression guard for the F6 fix: array-index keys don't normally
+        // trigger a console warning by themselves, but a *missing* or
+        // *duplicate* key does - this catches an accidental revert or a bad
+        // Sanity `_id` collision.
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        await renderWorkAndWaitForData();
+        userEvent.click(screen.getByRole('button', { name: 'React JS' }));
+        await screen.findByText('Work One');
+        userEvent.click(screen.getByRole('button', { name: 'All' }));
+        await screen.findByText('Work Two');
+
+        const keyWarnings = consoleErrorSpy.mock.calls.filter(([message]) =>
+            typeof message === 'string' && message.includes('key')
+        );
+        expect(keyWarnings).toHaveLength(0);
+
+        consoleErrorSpy.mockRestore();
     });
 });

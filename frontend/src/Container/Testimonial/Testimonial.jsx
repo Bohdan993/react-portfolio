@@ -1,5 +1,5 @@
 import React, {useState, useEffect} from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {HiChevronLeft, HiChevronRight} from 'react-icons/hi';
 import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
@@ -18,6 +18,7 @@ const Testimonial = () => {
     const [brands, setBrands] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(0);
+    const shouldReduceMotion = useReducedMotion();
 
 
     const onClickHandler = (index) => {
@@ -43,37 +44,73 @@ const Testimonial = () => {
     return (
         <>
             <h2 className="head-text">Testimonial</h2>
-            {testimonials.length && (
+            {testimonials.length > 0 && (
                 <>
-                    <div 
-                        className="app__testimonial-item app__flex"
-                    >
-                        <img 
-                            src={urlFor(testimonials[currentIndex]?.image)} 
-                            alt="Testimonial"
-                        />
-                        <div 
-                            className="app__testimonial-content"
+                    {/* Round 4c: crossfade slide transitions. This app is
+                        pinned to framer-motion v6.5.1, whose AnimatePresence
+                        predates the `mode="wait"` API (that string-enum prop
+                        was introduced in a later major version) - v6 instead
+                        exposes the equivalent behavior as the boolean
+                        `exitBeforeEnter` prop. Verified directly against the
+                        installed package (node_modules/framer-motion/dist/cjs/index.js
+                        destructures `exitBeforeEnter`, not `mode`) rather than
+                        assumed - passing `mode="wait"` here is silently
+                        dropped as an unknown DOM-ish prop and AnimatePresence
+                        falls back to its default simultaneous
+                        exit-and-enter, which is exactly the "old slide
+                        replaced instantly (with an added double-fade)"
+                        overlap this task's mode-choice note warns against.
+                        `exitBeforeEnter` is deliberate (vs. the default) -
+                        this is a one-thing-replaces-another carousel, so the
+                        outgoing slide should fully fade out before the
+                        incoming one fades in, rather than the two
+                        testimonials briefly stacking on top of each other.
+                        Keyed by the current testimonial's stable Sanity
+                        `_id` (F8 prerequisite fix above also lives in this
+                        render path) so AnimatePresence treats every
+                        prev/next click as a genuine exit+enter, not an
+                        in-place content mutation. `shouldReduceMotion`
+                        supplements the app-level MotionConfig
+                        reducedMotion="user" (App.jsx), which only neutralizes
+                        transform props, not this opacity fade - without it,
+                        content would still (briefly) animate to/from
+                        invisible under prefers-reduced-motion. */}
+                    <AnimatePresence exitBeforeEnter>
+                        <motion.div
+                            key={testimonials[currentIndex]?._id ?? currentIndex}
+                            className="app__testimonial-item app__flex"
+                            initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                         >
-                            <p
-                                className="p-text"
+                            <img
+                                src={urlFor(testimonials[currentIndex]?.image)}
+                                alt="Testimonial"
+                            />
+                            <div
+                                className="app__testimonial-content"
                             >
-                                {testimonials[currentIndex]?.feedback}
-                            </p>
-                            <div>
-                                <h4 
-                                    className="bold-text"
-                                >
-                                    {testimonials[currentIndex]?.name}
-                                </h4>
-                                <h5 
+                                <p
                                     className="p-text"
                                 >
-                                    {testimonials[currentIndex]?.company}
-                                </h5>
+                                    {testimonials[currentIndex]?.feedback}
+                                </p>
+                                <div>
+                                    <h4
+                                        className="bold-text"
+                                    >
+                                        {testimonials[currentIndex]?.name}
+                                    </h4>
+                                    <h5
+                                        className="p-text"
+                                    >
+                                        {testimonials[currentIndex]?.company}
+                                    </h5>
+                                </div>
                             </div>
-                        </div>
-                    </div>
+                        </motion.div>
+                    </AnimatePresence>
                     <div
                         className="app__testimonial-btns app__flex"
                     >

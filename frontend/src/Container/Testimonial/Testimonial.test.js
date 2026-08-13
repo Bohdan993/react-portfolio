@@ -159,3 +159,59 @@ describe('Testimonial carousel controls - Enter/Space activation', () => {
         expect(await screen.findByText('Feedback three')).toBeInTheDocument();
     });
 });
+
+// F8 prerequisite fix: `testimonials.length && (...)` short-circuited to the
+// literal number 0 (not a boolean) when the array was empty, and React
+// rendered that stray "0" as visible text. `testimonials.length > 0 && (...)`
+// renders nothing instead.
+describe('Testimonial - zero-testimonials edge case (F8 regression guard)', () => {
+    test('renders no stray "0" and no carousel controls when the testimonials dataset is empty', async () => {
+        client.fetch.mockImplementation((query) => {
+            if (query.includes('testimonials')) {
+                return Promise.resolve([]);
+            }
+            if (query.includes('brands')) {
+                return Promise.resolve([]);
+            }
+            return Promise.resolve([]);
+        });
+
+        render(<Testimonial />);
+
+        // The heading always renders, so it's a safe anchor to wait on before
+        // asserting on the (absent) carousel body.
+        await screen.findByText('Testimonial');
+
+        expect(screen.queryByText('0')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Previous testimonial' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Next testimonial' })).not.toBeInTheDocument();
+    });
+});
+
+// Round 4c: the instant currentIndex swap is now an AnimatePresence
+// exitBeforeEnter crossfade keyed on the current testimonial's stable Sanity
+// `_id` (data shape confirmed via mockTestimonials above). exitBeforeEnter means
+// the outgoing slide's text can still be present in the DOM for the brief
+// exit-animation window right after a click - these tests assert on the
+// eventual settled state via findBy, not on an immediate synchronous swap,
+// which is what actually changed vs. the pre-4c behavior.
+describe('Testimonial carousel - AnimatePresence crossfade regression guard', () => {
+    test('no React "key" prop warnings fire while cycling through slides', async () => {
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        await renderTestimonialAndWaitForData();
+        const nextButton = screen.getByRole('button', { name: 'Next testimonial' });
+
+        userEvent.click(nextButton);
+        await screen.findByText('Feedback two');
+        userEvent.click(nextButton);
+        await screen.findByText('Feedback three');
+
+        const keyWarnings = consoleErrorSpy.mock.calls.filter(([message]) =>
+            typeof message === 'string' && message.includes('key')
+        );
+        expect(keyWarnings).toHaveLength(0);
+
+        consoleErrorSpy.mockRestore();
+    });
+});

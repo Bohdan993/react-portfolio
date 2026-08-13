@@ -1,6 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import {AiFillEye, AiFillGithub} from 'react-icons/ai';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {withAppWrap, withMotionWrap} from '../../HOC';
 import { useTranslation } from "react-i18next";
 
@@ -23,26 +23,20 @@ const classNames = [
 const Work = () => {
 
     const { t } = useTranslation();
+    const shouldReduceMotion = useReducedMotion();
     const [activeFilter, setActiveFilter] = useState('All');
-    const [animateCard, setAnimateCard] = useState({opacity: 1});
     const [works, setWorks] = useState([]);
     const [filterWork, setFilterWork] = useState([]);
 
 
     const onClickHandler = (category) => {
         setActiveFilter(category);
-        setAnimateCard([{opacity: 0}]);
 
-        let timeout = setTimeout(()=>{
-            setAnimateCard([{opacity: 1}]);
-            clearTimeout(timeout);
-
-            if(category === "All") {
-                setFilterWork(works);
-            } else {
-                setFilterWork(works.filter(work=>work.tags.includes(category)));
-            }
-        }, 500);
+        if(category === "All") {
+            setFilterWork(works);
+        } else {
+            setFilterWork(works.filter(work=>work.tags.includes(category)));
+        }
     }
 
     useEffect(()=>{
@@ -85,61 +79,79 @@ const Work = () => {
                     )
                 })}
             </div>
-            <motion.div
-                animate={animateCard}
-                transition={{duration: 0.5, delayChildren: 0.5}}
-                className={`app__work-portfolio`}
-            >
-                {filterWork.map((work, i)=>{
-                    return(
-                        <div className='app__work-item app__flex'
-                            key={i}
-                        >
-                            <div className="app__work-img app__flex"
+            <div className="app__work-portfolio">
+                {/* Round 4c: replaced the old setTimeout(500) opacity-swap
+                    crossfade (which blanked the whole grid for ~500ms on every
+                    filter click) with AnimatePresence-driven per-item
+                    enter/exit. Keyed by the Sanity document's stable `_id`
+                    (F6 prerequisite fix - array-index keys broke
+                    reconciliation, so AnimatePresence couldn't tell which
+                    items were actually leaving vs. staying). Duration/ease
+                    hardcode --duration-base (0.3s) / --ease-standard
+                    (ease-in-out), same values used elsewhere in this
+                    codebase (see the hover-reveal transition below) and the
+                    same restrained-style budget as withMotionWrap.js.
+                    `shouldReduceMotion` is a manual supplement to the
+                    app-level MotionConfig reducedMotion="user" (App.jsx):
+                    that wrapper only neutralizes transform props (x/y/scale),
+                    not opacity, so without this check the fade itself would
+                    still animate under prefers-reduced-motion. */}
+                <AnimatePresence>
+                    {filterWork.map((work)=>{
+                        return(
+                            <motion.div className='app__work-item app__flex'
+                                key={work._id}
+                                initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -16 }}
+                                transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                             >
-                                <img src={urlFor(work.image)} alt={work.name}/>
-                                <motion.div
-                                    whileHover={{opacity: [0, 1]}}
-                                    transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
-                                    className="app__work-hover app__flex"
+                                <div className="app__work-img app__flex"
                                 >
-                                    <a href={work.projectLink} target="_blank" rel="noreferrer">
-                                        <motion.div
-                                            whileInView={{scale: [0, 1]}}
-                                            whileHover={{scale: [1, 0.9]}}
-                                            transition={{duration: 0.25}}
-                                            className="app__flex"
-                                        >
-                                            <AiFillEye/>
-                                        </motion.div>
-                                    </a>
-                                    <a href={work.codeLink} target="_blank" rel="noreferrer">
-                                        <motion.div
-                                            whileInView={{scale: [0, 1]}}
-                                            whileHover={{scale: [1, 0.9]}}
-                                            transition={{duration: 0.25}}
-                                            className="app__flex"
-                                        >
-                                            <AiFillGithub/>
-                                        </motion.div>
-                                    </a>
-                                </motion.div>
-                            </div>
-                            <div className="app__work-content app__flex">
-                                <h4 className="bold-text">
-                                    {work.title}
-                                </h4>
-                                <p className="p-text" style={{marginTop: 10}}>{work.description}</p>
-                                <div
-                                    className='app__work-tag app__flex'
-                                >
-                                    <p className="p-text">{work.tags[0]}</p>
+                                    <img src={urlFor(work.image)} alt={work.name}/>
+                                    <motion.div
+                                        whileHover={{opacity: [0, 1]}}
+                                        transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
+                                        className="app__work-hover app__flex"
+                                    >
+                                        <a href={work.projectLink} target="_blank" rel="noreferrer">
+                                            <motion.div
+                                                whileInView={{scale: [0, 1]}}
+                                                whileHover={{scale: [1, 0.9]}}
+                                                transition={{duration: 0.25}}
+                                                className="app__flex"
+                                            >
+                                                <AiFillEye/>
+                                            </motion.div>
+                                        </a>
+                                        <a href={work.codeLink} target="_blank" rel="noreferrer">
+                                            <motion.div
+                                                whileInView={{scale: [0, 1]}}
+                                                whileHover={{scale: [1, 0.9]}}
+                                                transition={{duration: 0.25}}
+                                                className="app__flex"
+                                            >
+                                                <AiFillGithub/>
+                                            </motion.div>
+                                        </a>
+                                    </motion.div>
                                 </div>
-                            </div>
-                        </div>
-                    )
-                })}
-            </motion.div>
+                                <div className="app__work-content app__flex">
+                                    <h4 className="bold-text">
+                                        {work.title}
+                                    </h4>
+                                    <p className="p-text" style={{marginTop: 10}}>{work.description}</p>
+                                    <div
+                                        className='app__work-tag app__flex'
+                                    >
+                                        <p className="p-text">{work.tags[0]}</p>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )
+                    })}
+                </AnimatePresence>
+            </div>
         </>
     );
 };
