@@ -142,6 +142,7 @@ const Testimonial = () => {
                     return(
                         <motion.div
                             whileInView={{opacity: [0,1]}}
+                            viewport={{ once: true }}
                             transition={{duration: 0.5, type: 'tween'}}
                             key={brand._id}
                         >

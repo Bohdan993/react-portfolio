@@ -35,7 +35,11 @@
     }
 
     // Figma Green ramp (600 -> 200, saturated -> light), replacing the old
-    // unverified #0cd448-based stops.
+    // unverified #0cd448-based stops. #009951/#14ae5c match --secondary-color-hover/
+    // --secondary-color in index.css; the remaining 3 lighter stops (#85e0a3,
+    // #aff4c6, #cff7d3) are decorative-only blur-shape gradient stops with no
+    // UI/text usage elsewhere, so they're intentionally left un-tokenized rather
+    // than adding index.css tokens with a single consumer.
     &.circle-type-1 {
         background-image: linear-gradient(to right top, #009951, #14ae5c, #85e0a3, #aff4c6, #cff7d3);
         opacity: 0.53;

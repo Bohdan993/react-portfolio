@@ -217,7 +217,7 @@
       justify-content: center;
       align-items: center;
 
-      transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+      transition: background-color var(--duration-base) var(--ease-standard), border-color var(--duration-base) var(--ease-standard);
 
       .app__social-btn {
         display: flex;

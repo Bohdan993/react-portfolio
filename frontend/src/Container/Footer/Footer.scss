@@ -44,11 +44,11 @@
       }
 
       p {
-        font-weight: 500;
+        font-weight: 600;
       }
       a {
         text-decoration: none;
-        font-weight: 500;
+        font-weight: 600;
 
         &:focus {
           @include focus-ring;
@@ -100,7 +100,7 @@
       cursor: pointer;
       background-color: var(--primary-color);
 
-      transition: box-shadow 0.3s ease-in-out;
+      transition: box-shadow var(--duration-base) var(--ease-standard);
 
       input,
       textarea {
@@ -141,7 +141,7 @@
   
     .app__footer-form-error {
       color: var(--color-danger);
-      font-weight: 500;
+      font-weight: 600;
       margin: 0.5rem 0 0 0;
     }
 
@@ -151,7 +151,7 @@
       border: none;
       background-color: var(--primary-color);
 
-      font-weight: 500;
+      font-weight: 600;
       color: var(--gray-color);
       margin: 2rem 0 0 0;
       font-family: var(--font-base);

@@ -41,7 +41,7 @@
   
     margin: 1rem;
 
-    transition: box-shadow 0.3s ease-in-out;
+    transition: box-shadow var(--duration-base) var(--ease-standard);
 
     div {
       width: 90px;

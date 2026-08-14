@@ -57,9 +57,9 @@
         text-decoration: none;
 
         text-transform: uppercase;
-        font-weight: 500;
+        font-weight: 600;
 
-        transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+        transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
 
         // Hover fill uses Green/600 (--secondary-color-hover, #009951) rather
         // than the active pill's Green/500, so a hovered (not-yet-active)
@@ -182,9 +182,9 @@
             text-decoration: none;
             font-size: var(--font-size-base);
             text-transform: uppercase;
-            font-weight: 500;
+            font-weight: 600;
 
-            transition: color 0.3s ease-in-out;
+            transition: color var(--duration-base) var(--ease-standard);
 
             &:hover {
               color: var(--secondary-color-dark);

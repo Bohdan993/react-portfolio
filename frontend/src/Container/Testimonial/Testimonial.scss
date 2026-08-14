@@ -110,7 +110,7 @@
       cursor: pointer;
 
       margin: 1rem;
-      transition: background-color 0.3s ease-in-out;
+      transition: background-color var(--duration-base) var(--ease-standard);
 
       &:focus {
         @include focus-ring;

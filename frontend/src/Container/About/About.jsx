@@ -1,6 +1,6 @@
 import React, {useState, useEffect} from 'react';
 import {withAppWrap, withMotionWrap} from '../../HOC';
-import {motion} from 'framer-motion';
+import {motion, useReducedMotion} from 'framer-motion';
 import './About.scss';
 
 import { urlFor, client } from '../../Api/sanity';
@@ -12,6 +12,24 @@ const classNames = [
     ['circle-3', 'circle-position-6', 'circle-type-5'],
 ]
 
+// Restrained reveal, matching the pattern established in Skills.jsx's
+// getRevealItemVariants: explicit at-rest hidden state (replaces the old
+// no-op `whileInView={{opacity: 1}}` with no `initial`, which animated to a
+// value identical to the default opacity - i.e. nothing), fade + rise on
+// scroll-into-view, once per page load (`viewport={{ once: true }}`).
+// `shouldReduceMotion` supplements the app-level MotionConfig
+// reducedMotion="user" (App.jsx) - see withMotionWrap.js for why that
+// wrapper alone (transform-only) isn't enough to neutralize this opacity
+// fade under prefers-reduced-motion.
+const getRevealItemVariants = (shouldReduceMotion) => ({
+    hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { duration: shouldReduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] },
+    },
+});
+
 
 const About = () => {
 
@@ -22,6 +40,7 @@ const About = () => {
     }
 
     const [data, setData] = useState(initialState);
+    const shouldReduceMotion = useReducedMotion();
 
 
     const fetchData = async (client, query) => {
@@ -78,7 +97,10 @@ const About = () => {
                     abouts.map((t, i)=>(
                         <motion.div
                             key={t.title}
-                            whileInView={{opacity: 1}}
+                            initial="hidden"
+                            whileInView="visible"
+                            viewport={{ once: true, amount: 0.2 }}
+                            variants={getRevealItemVariants(shouldReduceMotion)}
                             whileHover={{scale: 1.02, y: -4}}
                             transition={{duration: 0.3, type: 'tween'}}
                             className="app__profile-item"
