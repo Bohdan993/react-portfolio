@@ -87,6 +87,10 @@
   --duration-fast: 0.2s;
   --duration-base: 0.3s;
   --duration-slow: 0.5s;
+  /* --duration-base (0.3s) is too slow for a real-time pointer-follow trail
+     (Cursor.jsx's ring lag) - a dedicated, much shorter duration keeps the
+     ring feeling like an ~80ms trail rather than a sluggish catch-up. */
+  --duration-cursor-lag: 0.08s;
   --ease-standard: ease-in-out;
   /* Decelerate curve for section reveals (fade + rise on scroll-into-view). */
   --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);

@@ -1,0 +1,82 @@
+// Fixed-position ring + dot, pinned to the pointer via transform set
+// directly on these nodes through refs (see Cursor.jsx). The JS-set
+// transform is `translate(-50%, -50%) translate(Xpx, Ypx)`: the leading
+// -50%/-50% is resolved against each element's *own* border-box size (per
+// the CSS transform spec, percentage translate is relative to the element,
+// not its container), so it keeps the box centered on the pointer even
+// while width/height are mid-transition on hover (the dot growing 6px ->
+// 80px) - without needing width/height/margin all kept in lockstep by hand.
+//
+// z-index: current max in the stack is 10 (Navigation dot-rail /
+// SocialMedia rail, see App.scss) - 20 clears that with headroom.
+//
+// pointer-events: none is mandatory on both - without it this overlay would
+// swallow every click on the page.
+.app__cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  pointer-events: none;
+  border-radius: var(--radius-full);
+
+  // Shared hover-morph transition (width/height/opacity only) - reuses the
+  // app's existing base duration + easing tokens verbatim. transform is
+  // deliberately never listed here: it's mutated per-frame in Cursor.jsx and
+  // must stay untransitioned by default (see .app__cursor-ring below, which
+  // is the one exception, for the lag effect).
+  transition:
+    width var(--duration-base) var(--ease-standard),
+    height var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard);
+}
+
+.app__cursor-ring {
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--secondary-color);
+  background-color: transparent;
+  opacity: 0.5;
+
+  // Adds transform to the transition list (the base rule above omits it) -
+  // this is what turns the ring's pointer-follow into an ~80ms trailing lag
+  // behind the dot's instant, transition-free tracking. --duration-base
+  // (0.3s) is the app's general-purpose transition speed; it's too slow for
+  // a real-time pointer trail, hence the dedicated --duration-cursor-lag
+  // token (see index.css).
+  transition:
+    width var(--duration-base) var(--ease-standard),
+    height var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-cursor-lag) ease-out;
+
+  &.cursor-hover {
+    opacity: 0;
+  }
+}
+
+.app__cursor-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--secondary-color);
+  opacity: 1;
+  // No transform in the transition list (inherits the base rule, which
+  // never lists it) - stays instant, 1:1 with the pointer.
+
+  &.cursor-hover {
+    width: 80px;
+    height: 80px;
+    opacity: 0.3;
+  }
+}
+
+// Native cursor is hidden only when the JS-computed `enabled` gate (see
+// Cursor.jsx) is actually true AND this fine-pointer media query agrees -
+// scoping both together keeps a single source of truth if the two ever
+// disagree (e.g. a stale class left on body after a device-capability
+// change slips through).
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active {
+    cursor: none;
+  }
+}

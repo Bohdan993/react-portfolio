@@ -12,6 +12,7 @@ import { Navbar } from '../Navbar';
 import { SocialMedia } from '../SocialMedia';
 import { Navigation } from '../Navigation';
 import { ScrollProgress } from '../ScrollProgress';
+import { Cursor } from '../Cursor';
 import { createTheme, ThemeProvider } from '@material-ui/core';
 import { MotionConfig } from 'framer-motion';
 
@@ -102,6 +103,7 @@ function App() {
         <MotionConfig reducedMotion="user">
           <div className="app">
             <ScrollProgress/>
+            <Cursor/>
             <SocialMedia/>
             <Navigation active={activeSection}/>
             <Navbar active={activeSection}></Navbar>
