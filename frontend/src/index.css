@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 :root {
   /* Self-hosted via @fontsource/inter (400/500/600/700 imported in index.js) -
      Figma design-system's Family Sans. Replaces the third-party
