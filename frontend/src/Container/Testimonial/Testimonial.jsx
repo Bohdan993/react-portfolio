@@ -5,6 +5,26 @@ import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
 
 import './Testimonial.scss';
+// Tailwind migration (step 6) - see Testimonial.scss's own header comment for
+// what's left in that file and why (only the prev/next nav buttons'
+// focus-ring, reusing the shared _focus.scss mixin exactly like
+// Header.scss's `.button--split` / Work.scss's `.app__work-filter-item` /
+// Skills.scss's `.app__skills-exp-work-toggle`). Everything else that used
+// to live in Testimonial.scss is now inline Tailwind utility classes below.
+//
+// Two paragraphs below (the feedback quote and the name heading) drop the
+// shared `.p-text`/`.bold-text` App.scss classes entirely rather than
+// combining them with overriding Tailwind utilities - those global classes
+// set font-size/color values that genuinely conflict with this component's
+// own (larger/darker) values, and App.scss's plain CSS rule is emitted after
+// Tailwind's utilities layer in the final bundle (component styles are
+// imported later in the module graph than index.css's `@tailwind` layers),
+// so a same-specificity Tailwind utility class would silently lose that
+// cascade fight. Same fix already applied in Header.jsx's hero greeting/
+// subtext paragraphs. The testimonial company `<h5>` keeps `.p-text` as-is
+// (its overrides in the old SCSS were value-identical redundant rules, not
+// real conflicts - same harmless precedent as Skills.jsx's accordion company
+// line).
 
 
 
@@ -78,7 +98,7 @@ const Testimonial = () => {
                     <AnimatePresence exitBeforeEnter>
                         <motion.div
                             key={testimonials[currentIndex]?._id ?? currentIndex}
-                            className="app__testimonial-item app__flex"
+                            className="app__flex flex-row w-[60%] min-h-[320px] bg-white p-8 rounded-lg border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:min-h-[450px] max-[850px]:w-full max-[600px]:flex-col"
                             initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
@@ -86,26 +106,27 @@ const Testimonial = () => {
                         >
                             {testimonials[currentIndex]?.image && (
                                 <img
+                                    className="w-[100px] h-[100px] rounded-full object-cover min-[2000px]:w-[150px] min-[2000px]:h-[150px]"
                                     src={urlFor(testimonials[currentIndex].image).url()}
                                     alt="Testimonial"
                                 />
                             )}
                             <div
-                                className="app__testimonial-content"
+                                className="flex-1 h-full px-8 text-left flex flex-col justify-around items-start max-[600px]:mt-8 max-[600px]:px-0"
                             >
                                 <p
-                                    className="p-text"
+                                    className="text-md leading-body text-black font-base text-left min-[2000px]:text-xl"
                                 >
                                     {testimonials[currentIndex]?.feedback}
                                 </p>
                                 <div>
                                     <h4
-                                        className="bold-text"
+                                        className="text-base font-semibold text-secondary-dark text-left mt-8 min-[2000px]:text-xl max-[450px]:text-sm"
                                     >
                                         {testimonials[currentIndex]?.name}
                                     </h4>
                                     <h5
-                                        className="p-text"
+                                        className="p-text mt-[5px]"
                                     >
                                         {testimonials[currentIndex]?.company}
                                     </h5>
@@ -114,11 +135,11 @@ const Testimonial = () => {
                         </motion.div>
                     </AnimatePresence>
                     <div
-                        className="app__testimonial-btns app__flex"
+                        className="app__flex flex-row mt-4"
                     >
                         <button
                             type="button"
-                            className="app__flex"
+                            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent min-[2000px]:w-[100px] min-[2000px]:h-[100px] min-[2000px]:[&>svg]:w-10 min-[2000px]:[&>svg]:h-10"
                             aria-label="Previous testimonial"
                             onClick={() => onClickHandler(currentIndex === 0 ? testimonials.length - 1 : currentIndex - 1)}
                         >
@@ -126,7 +147,7 @@ const Testimonial = () => {
                         </button>
                         <button
                             type="button"
-                            className="app__flex"
+                            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent min-[2000px]:w-[100px] min-[2000px]:h-[100px] min-[2000px]:[&>svg]:w-10 min-[2000px]:[&>svg]:h-10"
                             aria-label="Next testimonial"
                             onClick={() => onClickHandler(currentIndex === testimonials.length - 1 ? 0 : currentIndex + 1)}
                         >
@@ -136,7 +157,7 @@ const Testimonial = () => {
                 </>
             )}
             <div
-                className="app__testimonial-brands app__flex"
+                className="app__flex flex-wrap w-4/5 mt-8 max-[800px]:w-full"
             >
                 {brands.map(brand => {
                     return(
@@ -145,8 +166,9 @@ const Testimonial = () => {
                             viewport={{ once: true }}
                             transition={{duration: 0.5, type: 'tween'}}
                             key={brand._id}
+                            className="group w-[150px] m-6 min-[2000px]:w-[210px] min-[2000px]:m-8 max-[450px]:w-[120px] max-[450px]:m-4"
                         >
-                            {brand.image && <img src={urlFor(brand.image).url()} alt={brand.name}/>}
+                            {brand.image && <img className="w-full h-auto object-cover [filter:grayscale(1)] group-hover:[filter:grayscale(0)]" src={urlFor(brand.image).url()} alt={brand.name}/>}
                         </motion.div>
                     )
                 })}
@@ -155,4 +177,4 @@ const Testimonial = () => {
     );
 };
 
-export default withAppWrap(withMotionWrap(Testimonial, 'app__testimonial'), 'testimonial', 'testimonial-container', classNames);
+export default withAppWrap(withMotionWrap(Testimonial, 'flex-1 w-full flex-col'), 'testimonial', 'testimonial-container', classNames);

@@ -1,193 +1,37 @@
+// Tailwind migration (step 6) - almost everything that used to live here is
+// now inline Tailwind utility classes directly in Testimonial.jsx (the
+// carousel card, its photo/content, the prev/next nav buttons, and the
+// brand-logos row + items). What remains is genuinely NOT expressible as a
+// Tailwind className, for the same reason documented in Header.scss/
+// Work.scss/Skills.scss for their own focus-ring residuals.
+
+// The prev/next nav buttons' focus-ring needs the shared _focus.scss mixin's
+// exact 3-rule sequence (:focus / :focus:not(:focus-visible) /
+// :focus-visible) - see _focus.scss's own "Never remove an outline: none
+// without invoking this mixin somewhere for that same rule-set" warning.
+// Reproducing this with Tailwind's focus/focus-visible variants would
+// require depending on Tailwind's internal variant-ordering to guarantee
+// :focus-visible always wins over the :focus:not(:focus-visible) outline
+// removal - not worth the fragility for an accessibility-critical rule. Kept
+// as scoped SCSS reusing the same mixin every other focusable-control usage
+// in the app relies on (Header.scss's `.button--split`, Work.scss's
+// `.app__work-filter-item`/`.app__work-hover-link`, Skills.scss's
+// `.app__skills-exp-work-toggle`); everything else about these buttons
+// (layout/spacing/color/hover/typography) is Tailwind utilities in
+// Testimonial.jsx.
 @import '../../styles/focus';
 
-.app__testimonial {
-    flex: 1;
-    width: 100%;
-    flex-direction: column;
+.app__testimonial-nav-btn {
+  &:focus {
+    @include focus-ring;
   }
-  
-  .app__testimonial-item {
-    width: 60%;
-    min-height: 320px;
-    background-color: var(--white-color);
-    display: flex;
-    flex-direction: row;
-    padding: 2rem;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--lightGray-color);
 
-    // Round 2 removed a persistent shadow here (kept only the hairline
-    // border at rest); Round 4b adds a hover-only lift+shadow, matching
-    // Work.scss's card pattern (--shadow-hover + --lift-sm).
-    transition: box-shadow var(--duration-base) var(--ease-standard),
-      transform var(--duration-base) var(--ease-standard);
-
-    &:hover {
-      box-shadow: var(--shadow-hover);
-      transform: translateY(var(--lift-sm));
-    }
-
-    img {
-      width: 100px;
-      height: 100px;
-      border-radius: var(--radius-full);
-      object-fit: cover;
-    }
-  
-    @media screen and (min-width: 2000px) {
-      min-height: 450px;
-  
-      img {
-        width: 150px;
-        height: 150px;
-      }
-    }
-  
-    @media screen and (max-width: 850px) {
-      width: 100%;
-    }
-  
-    @media screen and (max-width: 600px) {
-      flex-direction: column;
-    }
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
-  
-  .app__testimonial-content {
-    flex: 1;
-    height: 100%;
-    padding: 0 2rem;
-    text-align: left;
-  
-    display: flex;
-    flex-direction: column;
-    justify-content: space-around;
-    align-items: flex-start;
-  
-    p {
-      font-size: var(--font-size-md);
-      line-height: var(--line-height-body);
-      color: var(--black-color);
-      font-family: var(--font-base);
 
-      @media screen and (min-width: 2000px) {
-        font-size: var(--font-size-xl);
-        line-height: var(--line-height-body);
-      }
-    }
-  
-    h4 {
-      font-weight: 600;
-      // 16px/600 text - below the 18.66px-bold large-text threshold, so
-      // needs the full 4.5:1 AA minimum. Green/500 (#14ae5c) on the
-      // --white-color card background measures ~2.90:1 - fails.
-      // Green/700 (--secondary-color-dark, #008043) measures ~5.04:1 - passes.
-      color: var(--secondary-color-dark);
-      margin-top: 2rem;
-    }
-  
-    h5 {
-      font-weight: 400;
-      color: var(--gray-color);
-      margin-top: 5px;
-    }
-  
-    @media screen and (max-width: 600px) {
-      margin-top: 2rem;
-      padding: 0;
-    }
+  &:focus-visible {
+    @include focus-ring;
   }
-  
-  .app__testimonial-btns {
-    flex-direction: row;
-    margin-top: 1rem;
-
-    button {
-      width: 50px;
-      height: 50px;
-      border-radius: var(--radius-full);
-      background-color: var(--white-color);
-      border: none;
-      cursor: pointer;
-
-      margin: 1rem;
-      transition: background-color var(--duration-base) var(--ease-standard);
-
-      &:focus {
-        @include focus-ring;
-      }
-
-      &:focus:not(:focus-visible) {
-        outline: none;
-        box-shadow: none;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-
-      svg {
-        width: 24px;
-        height: 24px;
-        color: var(--secondary-color);
-      }
-
-      &:hover {
-        background-color: var(--secondary-color);
-
-        // White icon on Green/500 (#14ae5c) measures ~2.90:1 - fails the
-        // 3:1 non-text/UI-component minimum. --text-on-accent
-        // (--black-color) measures ~5.75:1 here.
-        svg {
-          color: var(--text-on-accent);
-        }
-      }
-
-      @media screen and (min-width: 2000px) {
-        width: 100px;
-        height: 100px;
-
-        svg {
-          width: 40px;
-          height: 40px;
-        }
-      }
-    }
-  }
-  
-  .app__testimonial-brands {
-    width: 80%;
-    flex-wrap: wrap;
-    margin-top: 2rem;
-  
-    div {
-      width: 150px;
-      margin: 1.5rem;
-  
-      img {
-        width: 100%;
-        height: auto;
-        object-fit: cover;
-        filter: grayscale(1);
-      }
-  
-      &:hover {
-        img {
-          filter: grayscale(0);
-        }
-      }
-  
-      @media screen and (min-width: 2000px) {
-        width: 210px;
-        margin: 2rem;
-      }
-  
-      @media screen and (max-width: 450px) {
-        width: 120px;
-        margin: 1rem;
-      }
-    }
-  
-    @media screen and (max-width: 800px) {
-      width: 100%;
-    }
-  }
+}
