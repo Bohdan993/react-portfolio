@@ -31,9 +31,21 @@ const LanguageSelect = () => {
     document.documentElement.lang = selected;
   }, [menuAnchor, selected]);
 
+  // Tailwind migration (step 8a) - `d-flex`/`justify-content-end`/
+  // `align-items-center` were dead Bootstrap-style class names with no
+  // matching CSS anywhere in this project (no Bootstrap dependency is
+  // installed) - replaced with their real Tailwind equivalents below.
+  // `language-select-root` is kept as-is: it's not a styling class of its
+  // own, it's the scoping selector LanguageSelect.scss's MUI overrides key
+  // off (see that file - kept as scoped SCSS rather than moved to inline
+  // Tailwind classes on the MUI <Button>/<ListItem>, because a
+  // same-specificity Tailwind utility class on those components would tie
+  // with MUI's own JSS-injected default hover rules, and JSS inserts its
+  // <style> tags after the page's compiled CSS bundle - so on a cascade tie
+  // MUI's own style would silently win and the Tailwind override would
+  // never render).
   return (
-
-      <div className="d-flex justify-content-end align-items-center language-select-root">
+      <div className="language-select-root flex justify-end items-center">
         <Button onClick={({ currentTarget }) => setMenuAnchor(currentTarget)} disableRipple>
           {languageMap[selected].label}
           <ArrowDropDown fontSize="small" />

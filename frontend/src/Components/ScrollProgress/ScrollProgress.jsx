@@ -1,6 +1,5 @@
 import React from 'react';
 import { motion, useScroll } from 'framer-motion';
-import './ScrollProgress.scss';
 
 // Round 4b - top scroll-progress bar. useScroll() is the correct,
 // non-deprecated framer-motion v6 API (available since framer-motion 6.x;
@@ -21,8 +20,14 @@ const ScrollProgress = () => {
     const { scrollYProgress } = useScroll();
 
     return (
+        // Fixed to the viewport, above the glass Navbar (z-[2]) but below the
+        // Navigation dot-rail / SocialMedia rail (z-index: 10, both vertically
+        // centered / bottom-pinned so they never overlap this thin top strip
+        // anyway). origin-left (transform-origin: 0% 50%, same as "left")
+        // + scaleX (rather than animating width) keeps this GPU-composited
+        // instead of triggering layout on every scroll frame.
         <motion.div
-            className="app__scroll-progress"
+            className="fixed top-0 left-0 w-full h-[3px] z-[3] bg-secondary-dark origin-left"
             style={{ scaleX: scrollYProgress }}
             aria-hidden="true"
         />
