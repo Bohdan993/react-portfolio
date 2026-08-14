@@ -8,10 +8,21 @@
     // disable the default padding styles
     .app__wrapper {
       padding: 0;
-  
+
       .copyright {
         display: none;
       }
+    }
+
+    // Hero-only uppercase treatment (design refresh). Scoped to #home (this
+    // section's own wrapper id, set by withAppWrap) rather than editing the
+    // shared `.head-text` rule in App.scss, so About/Work/Skills headings
+    // elsewhere keep their existing capitalize default. `#home .head-text`
+    // (id + class) outranks the base `.head-text` (class-only) regardless of
+    // stylesheet import order, and the existing black/accent-span color
+    // split on the headline is untouched - this only adds text-transform.
+    .head-text {
+      text-transform: uppercase;
     }
   }
 
@@ -39,7 +50,19 @@
     // body text) - matches that convention here too.
     color: var(--gray-color);
     line-height: var(--line-height-body);
-    text-align: center;
+    // Desktop default: left-aligned with a quote-rail border (design
+    // refresh). Matches the >1200px breakpoint used everywhere else in this
+    // file - stacked mobile layout below it reverts to centered with no
+    // border (a left border reads oddly against centered text).
+    text-align: left;
+    border-left: 3px solid var(--secondary-color);
+    padding-left: 1rem;
+
+    @media screen and (max-width: 1200px) {
+      text-align: center;
+      border-left: none;
+      padding-left: 0;
+    }
   }
   
   .app__header {
@@ -64,7 +87,10 @@
   }
 
   .app__preview-info {
-    text-align: center;
+    // Desktop default: left-aligned (design refresh); mobile keeps the
+    // original centered layout below, at the same >1200px breakpoint used
+    // throughout this file.
+    text-align: left;
     ul {
       list-style: none;
       display: flex;
@@ -74,13 +100,21 @@
     li{
       margin: 0 2.25rem;
       max-width: 240px;
-      text-align: center;
+      text-align: left;
       // Same fix as .head-subtext above - these bullets previously had zero
       // typography styling and fell back to the browser's initial black
       // text/line-height instead of the app's body-text tokens.
       font-size: var(--font-size-base);
       color: var(--gray-color);
       line-height: var(--line-height-body);
+    }
+
+    @media screen and (max-width: 1200px) {
+      text-align: center;
+
+      li {
+        text-align: center;
+      }
     }
   }
   
@@ -90,14 +124,21 @@
     display: flex;
     flex-direction: column;
     justify-content: center;
-    align-items: center;
+    // Desktop default: flex-start, so the hero text column hugs the left
+    // edge (design refresh) - without this, the text-align: left changes
+    // above would have no visible effect, since this flex column previously
+    // shrink-wrapped + centered the whole text block as one unit. Reverted
+    // to centered at the same >1200px breakpoint the rest of this file uses
+    // for the stacked mobile layout.
+    align-items: flex-start;
     height: 100%;
-  
+
     margin: 0 2rem;
-  
+
     @media screen and (max-width: 1200px) {
       width: 100%;
       margin-right: 0rem;
+      align-items: center;
     }
   }
 
@@ -130,8 +171,74 @@
       width: 100%;
       height: 90%;
     }
-  
+
+    // Static radial glow behind the portrait (design refresh). Sits below
+    // the photo (img is z-index: 1 above) via z-index: 0, and is
+    // deliberately never animated - the column's own fade/slide-in transform
+    // (see Header.jsx's motion.div, which respects useReducedMotion) is the
+    // only motion this element ever inherits, from its parent.
+    .app__header-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 70%;
+      aspect-ratio: 1 / 1;
+      background: radial-gradient(circle, var(--secondary-color) 0%, transparent 70%);
+      opacity: 0.15;
+      filter: blur(60px);
+      z-index: 0;
+      pointer-events: none;
+    }
+
     @media screen and (max-width: 1200px) {
       margin: 2rem 0;
+    }
+  }
+
+  // Split/fused CTA (design refresh). `.button.button--split` (compound
+  // selector, not bare `.button--split`) so every override here reliably
+  // beats the shared single-class `.button` rule in App.scss regardless of
+  // CSS import/bundling order - App.scss itself is untouched, so Footer/Work
+  // etc. keep the plain `.button` look unchanged. Hover/active/focus/disabled
+  // states, the lift+shadow transition, and its timing tokens all come
+  // straight from the existing `.button` rule (still applied alongside this
+  // modifier) - not duplicated here. Those state rules toggle
+  // background-color/color on the outer <a>, which stays invisible under the
+  // two opaque segment spans below; only the shared transform/box-shadow
+  // lift is actually visible, which is the intended reuse.
+  .button.button--split {
+    padding: 0;
+    background-color: transparent;
+  }
+
+  .button--split__label,
+  .button--split__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .button--split__label {
+    padding: 0.75rem 1.5rem;
+    background-color: var(--secondary-color);
+    color: var(--text-on-accent);
+    // Outer (left) corner only - the shared inner edge against the icon
+    // segment stays square, so the two segments read as one fused pill.
+    border-top-left-radius: var(--radius-md);
+    border-bottom-left-radius: var(--radius-md);
+  }
+
+  .button--split__icon {
+    padding: 0.75rem 1rem;
+    background-color: var(--secondary-color-dark);
+    color: var(--white-color);
+    // Outer (right) corner only - mirrors .button--split__label above.
+    border-top-right-radius: var(--radius-md);
+    border-bottom-right-radius: var(--radius-md);
+
+    svg {
+      width: 1em;
+      height: 1em;
     }
   }
