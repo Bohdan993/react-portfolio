@@ -74,31 +74,31 @@ const Footer = () => {
     return (
         <>
             <h2 className="head-text">My <span className="variant-2">contacts</span></h2>
-            <div className="app__footer-cards">
-                <div className="app__footer-card">
-                    <img src={images.email} alt="email"/>
-                    <a href="mailto:bohdan1trush@gmail.com" className="p-text">
+            <div className="flex justify-evenly items-center flex-wrap w-3/5 mt-16 mx-8 mb-8 max-[768px]:w-full">
+                <div className="flex flex-row justify-start items-center min-w-[290px] my-4 p-4 rounded-md cursor-pointer bg-surface-secondary border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm max-[450px]:w-full">
+                    <img className="w-10 h-10 mx-[0.7rem]" src={images.email} alt="email"/>
+                    <a href="mailto:bohdan1trush@gmail.com" className="app__footer-link p-text no-underline font-semibold">
                         bohdan1trush@gmail.com
                     </a>
                 </div>
-                <div className="app__footer-card">
-                    <img src={images.mobile} alt="mobile"/>
-                    <a href="tel:+380974140212" className="p-text">
+                <div className="flex flex-row justify-start items-center min-w-[290px] my-4 p-4 rounded-md cursor-pointer bg-surface-secondary border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm max-[450px]:w-full">
+                    <img className="w-10 h-10 mx-[0.7rem]" src={images.mobile} alt="mobile"/>
+                    <a href="tel:+380974140212" className="app__footer-link p-text no-underline font-semibold">
                         +38 (097) 414-02-12
                     </a>
                 </div>
             </div>
             {!isFormSubmitted ? (
-                <div className="app__footer-form app__flex">
-                    <div className="app__flex">
-                        <input className="p-text" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
+                <div className="app__flex flex-col w-3/5 my-4 mx-8 max-[768px]:w-full max-[768px]:mx-0">
+                    <div className="app__flex w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                        <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
                     </div>
-                    <div className="app__flex">
-                        <input className="p-text" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
+                    <div className="app__flex w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                        <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
                     </div>
-                    <div>
+                    <div className="w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
                         <textarea
-                            className="p-text"
+                            className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
                             placeholder="Your Message"
                             value={message}
                             name="message"
@@ -106,9 +106,14 @@ const Footer = () => {
                         ></textarea>
                     </div>
                     {error && (
-                        <p className="p-text app__footer-form-error">{error}</p>
+                        <p className="p-text text-danger font-semibold mt-2">{error}</p>
                     )}
-                    <button type="button" aria-disabled={loading} className="p-text" onClick={handleSubmit}>
+                    <button
+                        type="button"
+                        aria-disabled={loading}
+                        className="app__footer-submit-btn p-text font-base font-semibold text-gray bg-primary border-none rounded-md py-4 px-8 mt-8 cursor-pointer transition-[background-color,color] duration-base ease-standard hover:bg-secondary-hover hover:text-black aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-primary aria-disabled:hover:text-gray"
+                        onClick={handleSubmit}
+                    >
                         {loading ? 'Sending...' : 'Send Message'}
                     </button>
                 </div>
@@ -124,4 +129,4 @@ const Footer = () => {
     );
 };
 
-export default withAppWrap(withMotionWrap(Footer, 'app__footer'), 'footer', 'footer-container');
+export default withAppWrap(withMotionWrap(Footer, 'flex-1 w-full flex-col'), 'footer', 'bg-secondary');

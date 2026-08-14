@@ -1,203 +1,78 @@
+// Tailwind migration (step 7) - almost everything that used to live here is
+// now inline Tailwind utility classes directly in Footer.jsx (the contact
+// cards, the form fields, and the submit button). What remains is genuinely
+// NOT expressible as a Tailwind className in Footer.jsx, for the same reason
+// documented in Header.scss/Skills.scss/Work.scss/Testimonial.scss for their
+// own focus-ring residuals.
+//
+// The contact-card links, the form inputs/textarea, and the submit button
+// each need the shared _focus.scss mixin's exact 3-rule sequence (:focus /
+// :focus:not(:focus-visible) / :focus-visible) - see _focus.scss's own
+// "Never remove an outline: none without invoking this mixin somewhere for
+// that same rule-set" warning. Reproducing this with Tailwind's
+// focus/focus-visible variants would require depending on Tailwind's internal
+// variant-ordering to guarantee :focus-visible always wins over the
+// :focus:not(:focus-visible) outline removal - not worth the fragility for
+// an accessibility-critical rule. Kept as scoped SCSS reusing the same mixin
+// every other focusable-control usage in the app relies on (Header.scss's
+// `.button--split`, Skills.scss's `.app__skills-exp-work-toggle`, Work.scss's
+// `.app__work-filter-item`/`.app__work-hover-link`, Testimonial.scss's
+// `.app__testimonial-nav-btn`); everything else about these elements
+// (layout/spacing/color/typography/hover) is Tailwind utilities in
+// Footer.jsx.
+//
+// The old `.footer-container { background-color: var(--secondary-color); }`
+// rule (which targeted the shared withAppWrap HOC's outer wrapper element,
+// not anything Footer.jsx renders itself) did NOT need this same treatment -
+// unlike Work.scss's `.work-container .app__wrapper` override, it styled
+// only the element that directly receives the `classNames` string (no
+// descendant selector into a nested HOC-rendered element), so it converts
+// cleanly to a plain `bg-secondary` utility passed straight into the
+// `withAppWrap(...)` call at the bottom of Footer.jsx instead of staying
+// here.
 @import '../../styles/focus';
 
-.app__footer {
-    flex: 1;
-    width: 100%;
-    flex-direction: column;
-  
-    @media screen and (max-width: 768px) {
-      flex-direction: column;
-    }
+.app__footer-link {
+  &:focus {
+    @include focus-ring;
   }
-.footer-container {
-    background-color: var(--secondary-color);
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
-  .app__footer-cards {
-    width: 60%;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
-    flex-wrap: wrap;
-    margin: 4em 2rem 2rem;
-  
-    .app__footer-card {
-      min-width: 290px;
-      display: flex;
-      flex-direction: row;
-      justify-content: flex-start;
-      align-items: center;
-  
-      margin: 1rem 0;
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      background-color: var(--surface-secondary);
-      border: 1px solid var(--lightGray-color);
 
-      transition: box-shadow var(--duration-base) var(--ease-standard),
-        transform var(--duration-base) var(--ease-standard);
-
-      img {
-        width: 40px;
-        height: 40px;
-        margin: 0 0.7rem;
-      }
-
-      p {
-        font-weight: 600;
-      }
-      a {
-        text-decoration: none;
-        font-weight: 600;
-
-        &:focus {
-          @include focus-ring;
-        }
-
-        &:focus:not(:focus-visible) {
-          outline: none;
-          box-shadow: none;
-        }
-
-        &:focus-visible {
-          @include focus-ring;
-        }
-      }
-      &:hover {
-        box-shadow: var(--shadow-hover);
-        transform: translateY(var(--lift-sm));
-      }
-
-      @media screen and (max-width: 450px) {
-        width: 100%;
-      }
-    }
-
-    @media screen and (max-width: 768px) {
-      width: 100%;
-    }
+.app__footer-input {
+  &:focus {
+    @include focus-ring;
   }
 
-  .app__footer-cards .app__footer-card:last-child {
-    background-color: var(--surface-secondary);
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
 
-  .app__footer-cards .app__footer-card:last-child:hover {
-    box-shadow: var(--shadow-hover);
-    transform: translateY(var(--lift-sm));
+  &:focus-visible {
+    @include focus-ring;
   }
-  
-  .app__footer-form {
-    width: 60%;
-    flex-direction: column;
-    margin: 1rem 2rem;
-  
-    div {
-      width: 100%;
-  
-      margin: 0.75rem 0;
-      border-radius: var(--radius-md);
-      cursor: pointer;
-      background-color: var(--primary-color);
+}
 
-      transition: box-shadow var(--duration-base) var(--ease-standard);
-
-      input,
-      textarea {
-        width: 100%;
-        padding: 0.95rem;
-        border: none;
-        border-radius: var(--radius-md);
-        background-color: var(--primary-color);
-
-        font-family: var(--font-base);
-        // Was --secondary-color (green) on --primary-color background (~1.9:1
-        // contrast, fails WCAG AA 4.5:1). Dark text on the light input
-        // background restores accessible contrast.
-        color: var(--black-color);
-
-        &:focus {
-          @include focus-ring;
-        }
-
-        &:focus:not(:focus-visible) {
-          outline: none;
-          box-shadow: none;
-        }
-
-        &:focus-visible {
-          @include focus-ring;
-        }
-      }
-  
-      textarea {
-        height: 170px;
-      }
-  
-      &:hover {
-        box-shadow: var(--shadow-hover);
-      }
-    }
-  
-    .app__footer-form-error {
-      color: var(--color-danger);
-      font-weight: 600;
-      margin: 0.5rem 0 0 0;
-    }
-
-    button {
-      padding: 1rem 2rem;
-      border-radius: var(--radius-md);
-      border: none;
-      background-color: var(--primary-color);
-
-      font-weight: 600;
-      color: var(--gray-color);
-      margin: 2rem 0 0 0;
-      font-family: var(--font-base);
-
-      // Was a bare timing function with no property/duration (invalid CSS -
-      // the declaration was silently dropped). The hover state below changes
-      // background-color and color, so transition those two using the new
-      // Round 4a duration/easing tokens.
-      transition: background-color var(--duration-base) var(--ease-standard),
-        color var(--duration-base) var(--ease-standard);
-      cursor: pointer;
-
-      &:not([aria-disabled="true"]):hover {
-        // Was a stray #2430af blue with no design rationale; derived from
-        // the existing accent instead (see --secondary-color-hover in
-        // index.css - now Figma Green/600, its own token in the 3-step
-        // 500/600/700 ladder rather than an alias).
-        background-color: var(--secondary-color-hover);
-        // --gray-color text on this Green/600 (#009951) hover background is
-        // ~1.24:1 (fails WCAG AA). --black-color measures ~4.51:1 here vs
-        // --white-color's ~3.70:1, so --black-color is the only one of the
-        // two that clears the 4.5:1 AA threshold for normal text.
-        color: var(--black-color);
-      }
-
-      &:focus {
-        @include focus-ring;
-      }
-
-      &:focus:not(:focus-visible) {
-        outline: none;
-        box-shadow: none;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-
-      &[aria-disabled="true"] {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-    }
-  
-    @media screen and (max-width: 768px) {
-      width: 100%;
-      margin: 1rem 0;
-    }
+.app__footer-submit-btn {
+  &:focus {
+    @include focus-ring;
   }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
