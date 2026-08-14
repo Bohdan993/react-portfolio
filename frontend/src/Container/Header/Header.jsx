@@ -37,7 +37,7 @@ const Header = () => {
   // translated copy, so EN/UK are allowed to differ in structure here.
   const isUkrainian = i18n.language && i18n.language.startsWith("uk");
   return (
-    <div className="app__header app__flex">
+    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 px-8 min-[2000px]:pt-32 max-[1200px]:flex-col max-[450px]:px-4 max-[450px]:pb-8">
       <motion.div
         initial={{
           x: shouldReduceMotion ? 0 : -24,
@@ -49,30 +49,36 @@ const Header = () => {
           duration: shouldReduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="app__header-info"
+        className="flex-[0.5] flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mr-0 max-[1200px]:items-center"
       >
-        <article className="app__preview-info">
-          <div className="app__preview-text">
-            {/* Small greeting line - existing .p-text style, unchanged. */}
-            <p className="p-text hero-greeting">{t("hello_i_am")}</p>
+        <article className="text-left max-[1200px]:text-center">
+          <div className="mb-6">
+            {/* Small greeting line - was the shared .p-text style (App.scss)
+                            plus a scoped .hero-greeting margin; both replicated inline
+                            here as Tailwind utilities (font-size/color/line-height/the
+                            >=2000px font bump, then the 0.5rem bottom margin). */}
+            <p className="text-base text-left text-gray leading-body min-[2000px]:text-lg mb-2">
+              {t("hello_i_am")}
+            </p>
             {/* Big headline is now the person's NAME (not the job title) -
                             matches the reference screenshot's hierarchy: greeting ->
                             name (dominant) -> colored role/location subline. Uppercase
-                            is intentionally dropped for this element (see the scoped
-                            #home .head-text override in Header.scss) - names read
+                            is intentionally dropped for this element - names read
                             better un-shouted; About/Work keep their own capitalize
-                            default untouched since that override only targets #home. */}
-            <h1 className="head-text h1">{t("bohdan")}</h1>
+                            default untouched since their own .head-text/h1 usages are
+                            unaffected by this component-scoped Tailwind conversion. */}
+            <h1 className="text-hero tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center">
+              {t("bohdan")}
+            </h1>
             {/* Colored "role + location" subline (replaces the old stacked
                             hero_headline_line1/hero_headline_line2 headline lines).
                             Role phrase in accent green, connecting words/location in
-                            body gray - see .hero-subline / .hero-subline__accent in
-                            Header.scss. EN/UK compositions intentionally differ in
-                            word order (see the isUkrainian comment above). */}
-            <p className="hero-subline">
+                            body gray. EN/UK compositions intentionally differ in word
+                            order (see the isUkrainian comment above). */}
+            <p className="text-xl leading-tight text-gray mb-4 max-[450px]:text-md">
               {isUkrainian ? (
                 <>
-                  <span className="hero-subline__accent">
+                  <span className="text-secondary-dark font-bold">
                     {t("hero_headline_line1")} {t("hero_headline_line2")}
                   </span>{" "}
                   · {t("hero_location")}
@@ -80,29 +86,43 @@ const Header = () => {
               ) : (
                 <>
                   A{" "}
-                  <span className="hero-subline__accent">
+                  <span className="text-secondary-dark font-bold">
                     {t("hero_headline_line1")} {t("hero_headline_line2")}
                   </span>{" "}
                   from {t("hero_location")}
                 </>
               )}
             </p>
-            <p className="head-subtext">{t("hero_subtext")}</p>
+            <p className="text-md text-gray leading-body text-left border-l-[3px] border-secondary pl-4 max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
+              {t("hero_subtext")}
+            </p>
           </div>
           {/* <ul>
             <li>{t("hero_bullet_1")}</li>
             <li>{t("hero_bullet_2")}</li>
           </ul> */}
-          {/* Split/fused CTA (design refresh) - label + trailing-icon
-                        segments styled via the `.button--split` modifier in
-                        Header.scss, layered on top of the shared `.button`
-                        class (untouched) rather than replacing it, so
-                        Footer/Work's plain `.button` usages are unaffected.
-                        Icon is decorative only - the link's accessible name
-                        still comes from the visible label text. */}
-          <a className="button button--split" href="#footer">
-            <span className="button--split__label">Let's talk</span>
-            <span className="button--split__icon" aria-hidden="true">
+          {/* Split/fused CTA (design refresh) - label + trailing-icon segments
+                        as Tailwind utilities. The outer <a> keeps only the bare
+                        `button--split` marker class (residual Header.scss) for the
+                        shared 3-rule :focus/:focus:not(:focus-visible)/:focus-visible
+                        focus-ring pattern (see Header.scss for why); every other
+                        `.button` + `.button--split` declaration (layout, hover/active
+                        lift+shadow, spacing) is now inline Tailwind. The shared
+                        `.button` class itself (App.scss) is untouched, so Footer/Work's
+                        plain `.button` usages are unaffected. Icon is decorative only -
+                        the link's accessible name still comes from the visible label
+                        text. */}
+          <a
+            className="button--split inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px"
+            href="#footer"
+          >
+            <span className="inline-flex items-center justify-center text-md py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+              Let's talk
+            </span>
+            <span
+              className="inline-flex items-center justify-center text-md py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+              aria-hidden="true"
+            >
               <FaArrowRight />
             </span>
           </a>
@@ -152,15 +172,22 @@ const Header = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
-        className="app__header-img"
+        className="flex-[0.85] h-full flex justify-start items-end relative max-[1200px]:my-8"
       >
         {/* Static decorative glow behind the portrait (design refresh) -
                     intentionally not a motion element: no animation, so it
                     can't interfere with the reduced-motion-aware fade above
                     on this same column. Sits behind the photo via z-index
-                    (photo is z-index: 1, see Header.scss). */}
-        <div className="app__header-glow" aria-hidden="true"></div>
-        <img src={images.profile} alt="Profile"></img>
+                    (photo is z-[1] below). */}
+        <div
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70%] aspect-square bg-[radial-gradient(circle,var(--secondary-color)_0%,transparent_70%)] opacity-15 blur-[60px] z-0 pointer-events-none"
+          aria-hidden="true"
+        ></div>
+        <img
+          className="w-full object-contain z-[1] max-w-[576px]"
+          src={images.profile}
+          alt="Profile"
+        ></img>
 
         {/* <motion.img
                     whileInView={{scale: [0, 1]}}

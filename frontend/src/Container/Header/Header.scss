@@ -1,3 +1,19 @@
+// Tailwind migration (Round 5b) - almost everything that used to live here
+// is now inline Tailwind utility classes directly in Header.jsx. What
+// remains is genuinely NOT expressible as a Tailwind className in Header.jsx,
+// for two distinct reasons documented per-block below. Nothing here should
+// be treated as "Header's general styling" anymore - each rule exists only
+// because of a specific mechanical constraint.
+
+// `#home` / `.app__wrapper` / `.copyright` are NOT rendered by Header.jsx -
+// they're rendered by the shared `withAppWrap` HOC (see HOC/withAppWrap.js),
+// which wraps every page section identically and is out of scope for this
+// component-by-component migration (touching it would affect
+// About/Work/Skills/Testimonial/Footer too). `idName="home"` and
+// classNames="home-container" are the two hook strings withAppWrap accepts
+// specifically for Header's call site, so scoping overrides through them
+// here is the correct (and only) way to reach those shared elements from
+// this component's own stylesheet.
 #home {
   position: relative;
   // background: url("../../Assets/bgIMG.png");
@@ -5,52 +21,14 @@
   background-position: center;
   background-repeat: repeat;
 
-  // disable the default padding styles
+  // Disable the shared .app__wrapper's default page padding/copyright for
+  // the hero section only - Header supplies its own padding via the
+  // `.app__header` Tailwind classes in Header.jsx instead.
   .app__wrapper {
     padding: 0;
 
     .copyright {
       display: none;
-    }
-  }
-
-  // Hero headline overrides. Scoped to #home (this section's own wrapper
-  // id, set by withAppWrap) rather than editing the shared `.head-text`
-  // rule in App.scss, so About/Work/Skills headings elsewhere keep their
-  // existing capitalize default and centered text-align. `#home .head-text`
-  // (id + class, specificity 0,1,1,0) always outranks the base `.head-text`
-  // (class-only, 0,0,1,0) regardless of stylesheet import order - ids beat
-  // classes at the same position in the selector, independent of source
-  // order, so this is safe no matter which file Sass/webpack concatenates
-  // first.
-  //
-  // The headline now renders the person's NAME (see Header.jsx), not a
-  // shouted job title - names read better un-shouted, so the previous
-  // `text-transform: uppercase` is dropped here (back to App.scss's base
-  // `capitalize`, which is a no-op on an already-Title-Case name).
-  //
-  // text-align fix (real bug, not cosmetic): App.scss's base `.head-text`
-  // rule sets `text-align: center` unconditionally - that's a property set
-  // directly on the element itself, which always wins over an *inherited*
-  // value from an ancestor's `text-align` (inheritance carries zero
-  // specificity/wins-nothing against any rule that matches the element
-  // directly), so `.app__preview-info`'s `text-align: left` a few rules
-  // down in this same file never reached the headline. Because
-  // `.app__header-info`'s `align-items: flex-start` (also this file) makes
-  // the info column shrink-to-fit rather than stretch, the h1's rendered
-  // box ends up as wide as its widest sibling (the long `.head-subtext`
-  // paragraph) - so centering the *text* inside that full-width box made
-  // the short headline visibly start to the right of the subtext/button,
-  // even though the box's own left edge was already correct. Overriding
-  // text-align here (not a width/margin hack) fixes the actual cause.
-  .head-text {
-    text-align: left;
-
-    @media screen and (max-width: 1200px) {
-      // Matches the stacked/centered mobile layout used by
-      // .app__header-info, .app__preview-info and .head-subtext at this
-      // same breakpoint throughout this file.
-      text-align: center;
     }
   }
 }
@@ -63,293 +41,30 @@
   }
 }
 
-.h1 {
-  font-size: var(--font-size-hero);
-  letter-spacing: var(--tracking-hero);
-  margin-bottom: 1.25rem;
-}
+// The CTA `<a>`'s focus-ring needs the shared _focus.scss mixin's exact
+// 3-rule sequence (:focus / :focus:not(:focus-visible) / :focus-visible) -
+// see _focus.scss's own "Never remove an outline: none without invoking
+// this mixin somewhere for that same rule-set" warning. Reproducing this
+// with Tailwind's `focus`/`focus-visible` variants would require depending
+// on Tailwind's internal variant-ordering to guarantee `:focus-visible`
+// always wins over the `:focus:not(:focus-visible)` outline removal - not
+// worth the fragility for an accessibility-critical rule. Kept as scoped
+// SCSS reusing the same mixin every other `.button` usage in the app relies
+// on; everything else about this button (layout/spacing/hover lift/shadow)
+// is Tailwind utilities on the `button--split` element in Header.jsx.
+@import "../../styles/focus";
 
-// Spacing between the small greeting line and the name headline below it -
-// scoped to this hero usage (not added to the shared .p-text rule in
-// App.scss, which is reused unstyled-for-margin elsewhere: Footer,
-// Skills, etc.).
-.hero-greeting {
-  margin-bottom: 0.5rem;
-}
-
-// Colored "A {role} from {location}" subline (Fix 3) - sits between the
-// big name headline and the quote-rail .head-subtext paragraph below, so
-// its size is deliberately between the two: bigger than the body copy
-// (--font-size-md, 20px) but nowhere near the 72px hero headline.
-.hero-subline {
-  font-size: var(--font-size-xl);
-  line-height: var(--line-height-tight);
-  color: var(--gray-color);
-  margin-bottom: 1rem;
-
-  @media screen and (max-width: 450px) {
-    font-size: var(--font-size-md);
-  }
-}
-
-.hero-subline__accent {
-  // Reuses --secondary-color-dark rather than the plain --secondary-color
-  // the reference screenshot suggests, for the same documented reason as
-  // .head-text span in App.scss: Green/500 (#14ae5c) measures ~2.90:1 on
-  // white, which fails even the relaxed 3:1 large-text WCAG AA threshold
-  // this 32px/400-weight span still qualifies for. Green/700 (#008043)
-  // clears both the 3:1 large-text and 4.5:1 normal-text minimums.
-  color: var(--secondary-color-dark);
-  font-weight: 700;
-}
-
-.head-subtext {
-  font-size: var(--font-size-md);
-  // Was previously unset, falling back to the browser's initial black
-  // (#000000) - a literal that bypassed the token layer and visibly
-  // clashed with the identity line above it (--gray-color) and the
-  // headline (--black-color, #1e1e1e). Descriptive/supporting copy uses
-  // --gray-color throughout the app (p-text, Footer/Testimonial/Skills
-  // body text) - matches that convention here too.
-  color: var(--gray-color);
-  line-height: var(--line-height-body);
-  // Desktop default: left-aligned with a quote-rail border (design
-  // refresh). Matches the >1200px breakpoint used everywhere else in this
-  // file - stacked mobile layout below it reverts to centered with no
-  // border (a left border reads oddly against centered text).
-  text-align: left;
-  border-left: 3px solid var(--secondary-color);
-  padding-left: 1rem;
-
-  @media screen and (max-width: 1200px) {
-    text-align: center;
-    border-left: none;
-    padding-left: 0;
-  }
-}
-
-.app__header {
-  flex: 1;
-  width: 100%;
-  height: 100%;
-  flex-direction: row;
-
-  padding: 6rem 2rem 0rem;
-
-  @media screen and (min-width: 2000px) {
-    padding-top: 8rem;
+.button--split {
+  &:focus {
+    @include focus-ring;
   }
 
-  @media screen and (max-width: 1200px) {
-    flex-direction: column;
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
 
-  @media screen and (max-width: 450px) {
-    padding: 6rem 1rem 2rem;
-  }
-}
-
-.app__preview-info {
-  // Desktop default: left-aligned (design refresh); mobile keeps the
-  // original centered layout below, at the same >1200px breakpoint used
-  // throughout this file.
-  text-align: left;
-  ul {
-    list-style: none;
-    display: flex;
-    margin-bottom: 2rem;
-  }
-
-  li {
-    margin: 0 2.25rem;
-    max-width: 240px;
-    text-align: left;
-    // Same fix as .head-subtext above - these bullets previously had zero
-    // typography styling and fell back to the browser's initial black
-    // text/line-height instead of the app's body-text tokens.
-    font-size: var(--font-size-base);
-    color: var(--gray-color);
-    line-height: var(--line-height-body);
-  }
-
-  @media screen and (max-width: 1200px) {
-    text-align: center;
-
-    li {
-      text-align: center;
-    }
-  }
-}
-
-.app__header-info {
-  // Was flex: 1 (paired with .app__header-img's flex: 0.85 below). With both
-  // items using the flex-shorthand default flex-basis: 0%, flex-grow alone
-  // decided each column's rendered width - at a 1920px viewport this gave
-  // the text column a ~969px-wide box (measured via Playwright), even
-  // though its actual content (short greeting/headline/subline lines, and
-  // even the longest subtext line) only ever used ~500-985px of that width.
-  // Because .app__header-img sits immediately after this flex item with no
-  // separate gap, that oversized invisible box - not any margin/padding -
-  // was the actual cause of the "photo is far from the text" gap: the photo
-  // starts wherever this box ends, not wherever the text glyphs end.
-  // Lowering the ratio (0.5 : 0.85, from 1 : 0.85) shrinks the text column's
-  // box by ~300px, moving the image column's left edge that much closer to
-  // the text without touching any margin (verified via Playwright: header
-  // padding/margin values are unchanged - only this ratio moved). Doesn't
-  // affect the >1200px breakpoint below, which already overrides this to an
-  // explicit width: 100% for the stacked mobile layout.
-  flex: 0.5;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  // Desktop default: flex-start, so the hero text column hugs the left
-  // edge (design refresh) - without this, the text-align: left changes
-  // above would have no visible effect, since this flex column previously
-  // shrink-wrapped + centered the whole text block as one unit. Reverted
-  // to centered at the same >1200px breakpoint the rest of this file uses
-  // for the stacked mobile layout.
-  align-items: flex-start;
-  height: 100%;
-
-  margin: 0 2rem;
-
-  @media screen and (max-width: 1200px) {
-    width: 100%;
-    margin-right: 0rem;
-    align-items: center;
-  }
-}
-
-.app__preview-text {
-  // Was 4rem (64px) - by far the largest single gap in the whole hero stack
-  // (the greeting/headline/subline/subtext gaps above are 0.5rem/1.25rem/
-  // 1rem = 8/20/16px). That 3-4x jump right before the CTA, measured via
-  // Playwright as a 72px visual gap (64px margin + the shared .button
-  // class's own 0.5rem/8px top margin from App.scss), was the main
-  // contributor to the "stretched out"/disconnected feel - not any of the
-  // smaller inter-line margins above, which were already tight. 1.5rem
-  // keeps a clearly larger break before the button (it's a different kind
-  // of element, not just another text line) while staying in the same
-  // rhythm as the 8/20/16px gaps above it, instead of jumping 3-4x past
-  // them. No responsive override existed at either breakpoint before this
-  // change, so this tightens both desktop and the stacked mobile layout
-  // identically.
-  margin-bottom: 1.5rem;
-}
-
-.app__header-img {
-  flex: 0.85;
-  height: 100%;
-
-  display: flex;
-  justify-content: left;
-  align-items: flex-end;
-  position: relative;
-
-  img {
-    width: 100%;
-    object-fit: contain;
-    z-index: 1;
-    max-width: 576px;
-  }
-
-  .overlay_circle {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 0;
-    width: 100%;
-    height: 90%;
-  }
-
-  // Static radial glow behind the portrait (design refresh). Sits below
-  // the photo (img is z-index: 1 above) via z-index: 0, and is
-  // deliberately never animated - the column's own fade/slide-in transform
-  // (see Header.jsx's motion.div, which respects useReducedMotion) is the
-  // only motion this element ever inherits, from its parent.
-  .app__header-glow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 70%;
-    aspect-ratio: 1 / 1;
-    background: radial-gradient(
-      circle,
-      var(--secondary-color) 0%,
-      transparent 70%
-    );
-    opacity: 0.15;
-    filter: blur(60px);
-    z-index: 0;
-    pointer-events: none;
-  }
-
-  @media screen and (max-width: 1200px) {
-    margin: 2rem 0;
-  }
-}
-
-// Split/fused CTA (design refresh). `.button.button--split` (compound
-// selector, not bare `.button--split`) so every override here reliably
-// beats the shared single-class `.button` rule in App.scss regardless of
-// CSS import/bundling order - App.scss itself is untouched, so Footer/Work
-// etc. keep the plain `.button` look unchanged. Hover/active/focus/disabled
-// states, the lift+shadow transition, and its timing tokens all come
-// straight from the existing `.button` rule (still applied alongside this
-// modifier) - not duplicated here. Those state rules toggle
-// background-color/color on the outer <a>, which stays invisible under the
-// two opaque segment spans below; only the shared transform/box-shadow
-// lift is actually visible, which is the intended reuse.
-.button.button--split {
-  padding: 0;
-  background-color: transparent;
-}
-
-.button--split__label,
-.button--split__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  // Sized up from the inherited --font-size-base (16px, same as the
-  // Navbar's pill links) to --font-size-md (20px) - the hero CTA is the
-  // page's one primary action and read visually smaller/equal to a plain
-  // nav link before this. Set on both segments (rather than relying on the
-  // icon's own 1em sizing to inherit it) so the icon glyph and the label's
-  // vertical rhythm scale up together, in step, instead of the icon
-  // segment staying a proportionally tiny sliver.
-  font-size: var(--font-size-md);
-}
-
-.button--split__label {
-  // No existing --space-* token ladder in index.css to reuse (only
-  // font-size/radius/duration/tracking tokens are defined there) - these
-  // are plain rem values, matching how every other padding value in this
-  // file and App.scss's own `.button` are already hand-written rems.
-  padding: 0.9rem 1.75rem;
-  background-color: var(--secondary-color);
-  color: var(--text-on-accent);
-  // Outer (left) corner only - the shared inner edge against the icon
-  // segment stays square, so the two segments read as one fused pill.
-  border-top-left-radius: var(--radius-md);
-  border-bottom-left-radius: var(--radius-md);
-}
-
-.button--split__icon {
-  // Vertical padding matches the label segment above (keeps both segments
-  // the same height); horizontal padding stays proportionally tighter so
-  // the icon segment reads as roughly square around the (now-larger) 1em
-  // arrow glyph, instead of stretching into its own wide pill.
-  padding: 0.9rem 1rem;
-  background-color: var(--secondary-color-dark);
-  color: var(--white-color);
-  // Outer (right) corner only - mirrors .button--split__label above.
-  border-top-right-radius: var(--radius-md);
-  border-bottom-right-radius: var(--radius-md);
-
-  svg {
-    width: 1em;
-    height: 1em;
+  &:focus-visible {
+    @include focus-ring;
   }
 }
