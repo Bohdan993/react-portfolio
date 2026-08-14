@@ -1,266 +1,35 @@
+// Tailwind migration (Round 6 - Navbar) - almost everything that used to
+// live here is now inline Tailwind utility classes directly in Navbar.jsx.
+// What remains is genuinely NOT expressible as a Tailwind className: the
+// shared 3-rule :focus / :focus:not(:focus-visible) / :focus-visible
+// focus-ring pattern (see src/styles/_focus.scss). Reproducing this exact
+// rule ordering with Tailwind's `focus`/`focus-visible` variants would
+// depend on Tailwind's internal variant-ordering to guarantee
+// `:focus-visible` always wins over the `:focus:not(:focus-visible)`
+// outline removal - not worth the fragility for an accessibility-critical
+// rule (same reasoning as Header.scss's residual `.button--split` block).
+//
+// The four marker classes below exist purely as scoping hooks for this
+// rule - none of them carry any other styling anymore. Everything else
+// about these elements (layout, color, background, spacing, backdrop-blur,
+// the glass panel, the mobile-drawer background image, hover states, the
+// active-pill fill, etc.) is Tailwind utilities in Navbar.jsx.
 @import '../../styles/focus';
 
-.app__navbar {
-    width: 100%;
-  
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  
-    padding: 1rem 2rem;
-    background: var(--surface-glass);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    border: 1px solid var(--border-glass);
-    position: fixed;
-    z-index: 2;
-  }
-  
-  .app__navbar-logo {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-  
-    img {
-      width: 90px;
-      // height: 20px;
-  
-      @media screen and (min-width: 2000px) {
-        width: 180px;
-        height: 40px;
-      }
-    }
-  }
-  
-  .app__navbar-links {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  
-    list-style: none;
-  
-    li {
-      margin: 0 1rem;
-      cursor: pointer;
-
-      // Nav Pill (Figma "Navigation" component family): the active section's
-      // link gets a persistent pill-shaped fill (Round 3c). Replaces the old
-      // 5px hover-dot indicator - the pill itself now carries the
-      // hover/focus affordance the dot used to provide.
-      a {
-        display: inline-block;
-        padding: 0.5rem 1rem;
-        border-radius: var(--radius-full);
-
-        color: var(--black-color);
-        text-decoration: none;
-
-        text-transform: uppercase;
-        font-weight: 600;
-
-        transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
-
-        // Hover fill uses Green/600 (--secondary-color-hover, #009951) rather
-        // than the active pill's Green/500, so a hovered (not-yet-active)
-        // link is visually distinguishable from the current section - same
-        // convention as Work.scss's filter-chip hover/active split.
-        // --text-on-accent (--black-color) on #009951 measures ~4.51:1,
-        // clears the 4.5:1 AA text minimum (matches Work.scss's verified
-        // figure for this same pairing).
-        &:hover {
-          background-color: var(--secondary-color-hover);
-          color: var(--text-on-accent);
-        }
-
-        &:focus {
-          @include focus-ring;
-        }
-
-        &:focus:not(:focus-visible) {
-          outline: none;
-          box-shadow: none;
-        }
-
-        &:focus-visible {
-          @include focus-ring;
-        }
-
-        @media screen and (min-width: 2000px) {
-          padding: 1rem 2rem;
-        }
-      }
-
-      // Active section indicator. Background is Green/500 (--secondary-color,
-      // #14ae5c); white text here measures ~2.9:1 and fails WCAG AA, so
-      // --text-on-accent (--black-color, #1e1e1e) is used instead, measuring
-      // ~5.75:1 - passes AA for both normal and large text. Same
-      // background/text pairing as Work.scss's `.item-active` filter chip.
-      &.active a {
-        background-color: var(--secondary-color);
-        color: var(--text-on-accent);
-
-        // Keep the persistent active fill on hover too, instead of the
-        // lighter hover-fill above - avoids the active pill flashing to a
-        // different green mid-hover.
-        &:hover {
-          background-color: var(--secondary-color);
-          color: var(--text-on-accent);
-        }
-      }
-    }
-  
-    @media screen and (max-width: 900px) {
-      display: none;
-    }
-  }
-  
-  .app__navbar-menu {
-
-    position: relative;
-  
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  
-  
-    svg {
-      width: 70%;
-      height: 70%;
-      color: var(--white-color);
-    }
-  
-    div {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      z-index: 5;
-  
-      padding: 1rem;
-  
-      width: 80%;
-      height: 100vh;
-      
-      display: flex;
-      justify-content: flex-end;
-      align-items: flex-end;
-      flex-direction: column;
-      
-      background: url('../../Assets/bgWhite.png');
-      background-color: var(--white-color);
-      background-size: cover;
-      background-repeat: repeat;
-  
-      /* top box shadow */
-      box-shadow: var(--shadow-overlay);
-  
-      svg {
-        width: 32px;
-        height: 32px;
-        color: var(--secondary-color);
-        margin: 0.5rem 1rem;
-      }
-  
-      ul {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        height: 100%;
-        width: 100%;
-  
-        display: flex;
-        justify-content: flex-start;
-        align-items: flex-start;
-        flex-direction: column;
-  
-        li {
-          margin: 1rem;
-  
-          a {
-            color: var(--black-color);
-            text-decoration: none;
-            font-size: var(--font-size-base);
-            text-transform: uppercase;
-            font-weight: 600;
-
-            transition: color var(--duration-base) var(--ease-standard);
-
-            &:hover {
-              color: var(--secondary-color-dark);
-            }
-
-            &:focus {
-              @include focus-ring;
-            }
-
-            &:focus:not(:focus-visible) {
-              outline: none;
-              box-shadow: none;
-            }
-
-            &:focus-visible {
-              @include focus-ring;
-            }
-          }
-        }
-      }
-  
-      @media screen and (min-width: 900px) {
-        display: none;
-      }
-    }
-  
-    @media screen and (min-width: 900px) {
-      display: none;
-    }
+.app__navbar-link,
+.app__navbar-link-mobile,
+.app__navbar-menu-btn_open,
+.app__navbar-menu-btn_close {
+  &:focus {
+    @include focus-ring;
   }
 
-
-  .app__navbar-menu-btn_open {
-    background-color: var(--secondary-color);
-    border: none;
-    padding: 0;
-    font: inherit;
-    width: 35px;
-    height: 35px;
-    border-radius: var(--radius-full);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;
-
-    &:focus {
-      @include focus-ring;
-    }
-
-    &:focus:not(:focus-visible) {
-      outline: none;
-      box-shadow: none;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
 
-  .app__navbar-menu-btn_close {
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    cursor: pointer;
-
-    &:focus {
-      @include focus-ring;
-    }
-
-    &:focus:not(:focus-visible) {
-      outline: none;
-      box-shadow: none;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
+  &:focus-visible {
+    @include focus-ring;
   }
+}
