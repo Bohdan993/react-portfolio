@@ -6,6 +6,11 @@ import withAppWrap from '../../HOC/withAppWrap';
 import { urlFor, client } from '../../Api/sanity';
 
 import './Skills.scss';
+// Tailwind migration (Round 5b) - see Skills.scss's own header comment for
+// what's left in that file and why (only the accordion toggle button's
+// focus-ring, reusing the shared _focus.scss mixin exactly like
+// Header.scss's `.button--split`). Everything else that used to live in
+// Skills.scss is now inline Tailwind utility classes below.
 
 
 const classNames = [
@@ -109,9 +114,9 @@ const Skills = () => {
     return (
         <>
            <h2 className="head-text">Skills & <span>Experience</span></h2>
-           <div className="app__skills-container">
+           <div className="flex flex-row w-4/5 mt-12 max-[900px]:w-full max-[900px]:flex-col">
             <motion.div
-                className="app__skills-list"
+                className="flex-1 flex flex-wrap justify-start items-start mr-20 max-[900px]:mr-0 max-[900px]:justify-center max-[900px]:items-center"
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.2 }}
@@ -121,26 +126,29 @@ const Skills = () => {
                     return (
                         <motion.div
                             variants={getRevealItemVariants(shouldReduceMotion)}
-                            className="app__skills-item app__flex"
+                            className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard min-[2000px]:mx-8"
                             key={skill._id}
                         >
-                        <div className="app__flex" style={{backgroundColor: skill.bgColor}}>
-                            {skill.icon && <img src={urlFor(skill.icon).url()} alt={skill.name}/>}
+                        <div
+                            className="app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover min-[2000px]:w-[150px] min-[2000px]:h-[150px] max-[450px]:w-[70px] max-[450px]:h-[70px]"
+                            style={{backgroundColor: skill.bgColor}}
+                        >
+                            {skill.icon && <img className="w-1/2 h-1/2" src={urlFor(skill.icon).url()} alt={skill.name}/>}
                         </div>
-                        <p className="p-text">{skill.name}</p>
+                        <p className="p-text font-semibold mt-2 min-[2000px]:mt-4">{skill.name}</p>
                     </motion.div>
                     )
                 })}
             </motion.div>
-            <motion.div className='app__skills-exp'>
+            <motion.div className="flex-1 flex justify-start items-start flex-col max-[900px]:mt-8">
                 {experiences?.map((experience)=>{
                     return (
                             <motion.div
-                                className="app__skills-exp-item"
+                                className="w-full flex flex-row justify-start items-start my-4"
                                 key={experience._id}
                             >
-                                <div className="app__skills-exp-year">
-                                    <p className="bold-text">{experience.year}</p>
+                                <div className="mr-12 max-[450px]:mr-4">
+                                    <p className="bold-text text-secondary-dark">{experience.year}</p>
                                 </div>
                                 <motion.div
                                     // Round 5 fix: this className was a pre-existing typo
@@ -151,7 +159,16 @@ const Skills = () => {
                                     // focus-visible ring) was silently never matching. Confirmed
                                     // via a live focus-ring check that no custom style applied to
                                     // the accordion header until this was corrected.
-                                    className="app__skills-exp-works"
+                                    //
+                                    // Tailwind migration (Round 5b): this wrapper class carried
+                                    // zero of its own styling once the typo was fixed - only the
+                                    // *nested* .app__skills-exp-work-toggle focus-ring depended on
+                                    // it being spelled correctly. Now that the toggle button's
+                                    // focus-ring is scoped directly on its own
+                                    // `.app__skills-exp-work-toggle` class (Skills.scss), this
+                                    // wrapper no longer needs a className at all for CSS purposes
+                                    // - kept only as inline Tailwind utilities (flex-1/w-full).
+                                    className="flex-1 w-full"
                                     initial="hidden"
                                     whileInView="visible"
                                     viewport={{ once: true, amount: 0.2 }}
@@ -168,7 +185,7 @@ const Skills = () => {
                                             <Fragment key={work._key}>
                                                 <motion.div
                                                     variants={getRevealItemVariants(shouldReduceMotion)}
-                                                    className="app__skills-exp-work"
+                                                    className="flex flex-col justify-start items-stretch mb-4 w-full"
                                                 >
                                                     {/* Round 5: replaces the old hover-only ReactTooltip
                                                         (invisible on touch devices, unreachable via
@@ -177,20 +194,27 @@ const Skills = () => {
                                                         activation for free; aria-expanded/aria-controls
                                                         wire the disclosure relationship to the panel
                                                         below by its `id`. */}
+                                                    {/* `app__skills-exp-work-toggle` is a bare marker
+                                                        class (Skills.scss) for the shared 3-rule
+                                                        :focus/:focus:not(:focus-visible)/:focus-visible
+                                                        focus-ring pattern only - see Skills.scss and
+                                                        Header.scss's `.button--split` for the same
+                                                        convention. Every other rule (layout/spacing/
+                                                        cursor/typography reset) is inline Tailwind. */}
                                                     <button
                                                         type="button"
-                                                        className="app__skills-exp-work-toggle"
+                                                        className="app__skills-exp-work-toggle flex flex-row justify-between items-center w-full bg-transparent border-none p-0 m-0 cursor-pointer text-left text-inherit [font:inherit] rounded-sm"
                                                         aria-expanded={isOpen}
                                                         aria-controls={panelId}
                                                         onClick={() => toggleWorkPanel(panelId)}
                                                     >
-                                                        <span className="app__skills-exp-work-heading">
-                                                            <h4 className="bold-text">{work.name}</h4>
-                                                            <p className="p-text">{work.company}</p>
+                                                        <span className="flex flex-col items-start">
+                                                            <h4 className="bold-text font-semibold">{work.name}</h4>
+                                                            <p className="p-text font-normal text-gray mt-[5px]">{work.company}</p>
                                                         </span>
                                                         <HiChevronDown
                                                             aria-hidden="true"
-                                                            className={`app__skills-exp-chevron${isOpen ? ' is-open' : ''}`}
+                                                            className={`flex-shrink-0 ml-4 text-gray transition-transform duration-base ease-standard${isOpen ? ' rotate-180' : ''}`}
                                                         />
                                                     </button>
                                                     {/* Conditionally-mounted (vs. always-rendered +
@@ -209,16 +233,16 @@ const Skills = () => {
                                                                 id={panelId}
                                                                 role="region"
                                                                 aria-label={`${work.name} achievements`}
-                                                                className="app__skills-exp-panel"
+                                                                className="overflow-hidden"
                                                                 initial={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
                                                                 animate={{ height: 'auto', opacity: 1 }}
                                                                 exit={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
                                                                 transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                                                             >
-                                                                <ul className="app__skills-exp-list">
+                                                                <ul className="list-disc mt-3 ml-5 p-0 min-[2000px]:text-lg">
                                                                     {bullets.map((bullet, bulletIndex) => (
                                                                         // eslint-disable-next-line react/no-array-index-key
-                                                                        <li key={bulletIndex}>{bullet}</li>
+                                                                        <li key={bulletIndex} className="font-normal text-gray leading-body mb-2 last:mb-0">{bullet}</li>
                                                                     ))}
                                                                 </ul>
                                                             </motion.div>
