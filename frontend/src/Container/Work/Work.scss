@@ -1,231 +1,64 @@
+// Tailwind migration (step 5) - almost everything that used to live here is
+// now inline Tailwind utility classes directly in Work.jsx (filter chips,
+// portfolio grid, work-item cards, hover overlay, content/tag block). What
+// remains is genuinely NOT expressible as a Tailwind className in Work.jsx,
+// for two distinct reasons documented per-block below - the same two
+// categories of exception already established in Header.scss/Skills.scss.
+
+// `.app__wrapper` is NOT rendered by Work.jsx - it's rendered by the shared
+// `withAppWrap` HOC (see HOC/withAppWrap.js), which wraps every page section
+// identically and is out of scope for this component-by-component migration
+// (touching it would affect About/Skills/Testimonial/Footer too).
+// `work-container` is the one hook string withAppWrap accepts specifically
+// for Work's call site, so scoping this override through it is the correct
+// (and only) way to reach that shared element from this component's own
+// stylesheet - same pattern as Header.scss's `#home`/`.home-container`
+// overrides.
+.work-container .app__wrapper {
+  padding-top: 8rem;
+}
+
+// The filter chips' and hover-overlay links' focus-rings need the shared
+// _focus.scss mixin's exact 3-rule sequence (:focus /
+// :focus:not(:focus-visible) / :focus-visible) - see _focus.scss's own
+// "Never remove an outline: none without invoking this mixin somewhere for
+// that same rule-set" warning. Reproducing this with Tailwind's
+// `focus`/`focus-visible` variants would require depending on Tailwind's
+// internal variant-ordering to guarantee `:focus-visible` always wins over
+// the `:focus:not(:focus-visible)` outline removal - not worth the fragility
+// for an accessibility-critical rule. Kept as scoped SCSS reusing the same
+// mixin every other focusable-control usage in the app relies on
+// (Header.scss's `.button--split`, Skills.scss's
+// `.app__skills-exp-work-toggle`); everything else about these elements
+// (layout/spacing/color/typography) is Tailwind utilities in Work.jsx.
 @import '../../styles/focus';
 
-.app__works {
-    flex: 1;
-    width: 100%;
-    flex-direction: column;
+.app__work-filter-item {
+  &:focus {
+    @include focus-ring;
   }
 
-  .work-container .app__wrapper {
-    padding-top: 8rem;
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
-  
-  .app__work-filter {
-    display: flex;
-    flex-direction: row;
-    justify-content: flex-start;
-    align-items: center;
-    flex-wrap: wrap;
-  
-    margin: 4rem 0 2rem;
-  
-    .app__work-filter-item {
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-md);
-      background-color: var(--white-color);
-      color: var(--black-color);
-      font-weight: 700;
 
-      cursor: pointer;
-      transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
-      margin: 0.5rem;
-
-      // Plain hover (unselected chip only - the already-selected chip is
-      // excluded here so its hover doesn't collide visually with this
-      // state; see .item-active below). Was --secondary-color (500) here,
-      // identical to .item-active's persistent background, making "hover"
-      // and "selected" indistinguishable. --secondary-color-hover (Green/600,
-      // #009951) is now wired up for this case instead.
-      // --text-on-accent (--black-color) on #009951 measures ~4.51:1
-      // (clears the 4.5:1 AA text minimum; --white-color here is only
-      // ~3.70:1 and fails).
-      &:not(.item-active):not([aria-disabled="true"]):hover {
-        background-color: var(--secondary-color-hover);
-        color: var(--text-on-accent);
-      }
-
-      // Pressed state - background is Green/700 (#008043), a *darker*
-      // color than the 500/600 steps above. --white-color text here
-      // measures ~5.04:1 (passes AA) - verified independently, not assumed.
-      // --text-on-accent (--black-color) against this same #008043 would
-      // only measure ~3.31:1 (fails 4.5:1 normal-text AA), so white is kept
-      // for this state - swapping it to text-on-accent would be a
-      // regression, not a fix.
-      &:not([aria-disabled="true"]):active {
-        background-color: var(--secondary-color-dark);
-        color: var(--white-color);
-      }
-
-      &:focus {
-        @include focus-ring;
-      }
-
-      &:focus:not(:focus-visible) {
-        outline: none;
-        box-shadow: none;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-
-      &[aria-disabled="true"] {
-        opacity: 0.5;
-        cursor: not-allowed;
-
-        &:hover,
-        &:active {
-          background-color: var(--white-color);
-          color: var(--black-color);
-        }
-      }
-
-      @media screen and (min-width: 2000px) {
-        padding: 1rem 2rem;
-        border-radius: var(--radius-lg);
-      }
-    }
-
-    .item-active {
-      // White text on Green/500 (#14ae5c) measures ~2.90:1 - fails WCAG AA.
-      // --text-on-accent (--black-color) measures ~5.75:1 here.
-      background-color: var(--secondary-color);
-      color: var(--text-on-accent);
-    }
+  &:focus-visible {
+    @include focus-ring;
   }
-  
-  .app__work-portfolio {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-  
-    .app__work-item {
-      width: 270px;
-      flex-direction: column;
+}
 
-      margin: 2rem;
-      padding: 1rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--lightGray-color);
-      background-color: var(--white-color);
-      color: var(--black-color);
-
-      cursor: pointer;
-      transition: box-shadow var(--duration-base) var(--ease-standard),
-        transform var(--duration-base) var(--ease-standard);
-
-      &:hover {
-        box-shadow: var(--shadow-hover);
-        transform: translateY(var(--lift-sm));
-      }
-
-      @media screen and (min-width: 2000px) {
-        width: 470px;
-        padding: 1.25rem;
-        border-radius: var(--radius-lg);
-      }
-  
-      @media screen and (max-width: 300px) {
-        width: 100%;
-        margin: 1rem;
-      }
-    }
+.app__work-hover-link {
+  &:focus {
+    @include focus-ring;
   }
-  
-  .app__work-img {
-    width: 100%;
-    height: 230px;
-  
-    position: relative;
-  
-    img {
-      width: 100%;
-      height: 100%;
-      border-radius: var(--radius-md);
-      object-fit: cover;
-    }
-  
-    @media screen and (min-width: 2000px) {
-      height: 350px;
-    }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
   }
-  
-  .app__work-hover {
-    position: absolute;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    right: 0;
-    width: 100%;
-    height: 100%;
-    background-color: var(--black-500-color);
 
-    border-radius: var(--radius-md);
-    opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-standard);
-
-    .app__work-item:focus-within & {
-      opacity: 1;
-    }
-
-    a {
-      &:focus {
-        @include focus-ring;
-      }
-
-      &:focus:not(:focus-visible) {
-        outline: none;
-        box-shadow: none;
-      }
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-    }
-
-    div {
-      width: 50px;
-      height: 50px;
-      border-radius: var(--radius-full);
-      background-color: var(--black-500-color);
-      color: var(--white-color);
-
-      margin: 1rem;
-      font-family: var(--font-base);
-      font-weight: 700;
-      cursor: pointer;
-      transition: background-color var(--duration-base) var(--ease-standard);
-
-      svg {
-        width: 24px;
-        height: 24px;
-        color: var(--white-color);
-      }
-    }
+  &:focus-visible {
+    @include focus-ring;
   }
-  
-  .app__work-content {
-    padding: 0.5rem;
-    width: 100%;
-    position: relative;
-    flex-direction: column;
-  
-    h4 {
-      margin-top: 1rem;
-      line-height: var(--line-height-body);
-  
-      @media screen and (min-width: 2000px) {
-        margin-top: 3rem;
-      }
-    }
-  
-    .app__work-tag {
-      position: absolute;
-  
-      padding: 0.5rem 1rem;
-      border-radius: var(--radius-full);
-      background-color: var(--white-color);
-      top: -25px;
-    }
-  }
+}
