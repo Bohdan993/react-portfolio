@@ -1,0 +1,35 @@
+// Tailwind migration (final step - App.scss) - was the shared `.app__social`/
+// `.app__social-btn` App.scss classes (single consumer: this file, so their
+// layout/color/hover/responsive-hide moved to inline Tailwind in
+// SocialMedia.jsx instead of staying shared). What remains is genuinely NOT
+// expressible as a Tailwind className, for the same reason documented in
+// Header.scss/Skills.scss/Work.scss/Testimonial.scss/Footer.scss for their
+// own focus-ring residuals.
+//
+// The GitHub/LinkedIn icon links' focus-ring needs the shared _focus.scss
+// mixin's exact 3-rule sequence (:focus / :focus:not(:focus-visible) /
+// :focus-visible) - see _focus.scss's own "Never remove an outline: none
+// without invoking this mixin somewhere for that same rule-set" warning.
+// Reproducing this with Tailwind's focus/focus-visible variants would
+// require depending on Tailwind's internal variant-ordering to guarantee
+// :focus-visible always wins over the :focus:not(:focus-visible) outline
+// removal - not worth the fragility for an accessibility-critical rule. Kept
+// as scoped SCSS reusing the same mixin every other focusable-control usage
+// in the app relies on; everything else about these links (layout/spacing/
+// color/hover) is Tailwind utilities in SocialMedia.jsx.
+@import '../../styles/focus';
+
+.app__social-btn {
+  &:focus {
+    @include focus-ring;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

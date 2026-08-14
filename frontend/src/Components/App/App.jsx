@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { ErrorBoundary } from '../ErrorBoundary';
-import './App.scss';
 
 import { About } from '../../Container/About';
 import { Footer} from '../../Container/Footer';
@@ -101,7 +100,10 @@ function App() {
             automatically neutralized for users who request reduced motion,
             with no per-component matchMedia plumbing needed. */}
         <MotionConfig reducedMotion="user">
-          <div className="app">
+          {/* Tailwind migration (final step) - was the App.scss `.app` class
+              (background-color/font-family/overflow), this file's only
+              consumer of it. */}
+          <div className="bg-primary font-base overflow-hidden">
             <ScrollProgress/>
             <Cursor/>
             <SocialMedia/>

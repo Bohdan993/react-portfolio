@@ -133,6 +133,114 @@ html, body {
   scroll-margin-top: calc(var(--navbar-height) + 16px);
 }
 
+/* Tailwind migration (final step - App.scss) - `.app__flex`/`.app__wrapper`/
+   `.app__container` were the shared structural App.scss classes rendered by
+   every section via HOC/withAppWrap.js + HOC/withMotionWrap.js (About, Work,
+   Skills, Testimonial, Footer, Header all go through withAppWrap; About,
+   Work, Testimonial, Footer also through withMotionWrap) plus a handful of
+   direct consumers (Navbar.jsx, and the layout wrapper in About/Work/Skills/
+   Footer/Testimonial.jsx). Reimplemented here, verbatim under the exact same
+   class names, in Tailwind's real `components` cascade layer so every
+   existing consumer keeps working completely unchanged - audited every
+   combined className string across all consumers first and confirmed none
+   of them ever pair `.app__flex`/`.app__wrapper` with a conflicting
+   justify-content / align-items / flex-direction / padding utility, so
+   `components`-layer placement (which Tailwind's `utilities` layer always wins over on a tie,
+   regardless of source order) changes nothing here. `.app__container`'s
+   pre-existing scroll-margin-top rule above is untouched; this just adds
+   its remaining layout properties (never combined with a conflicting
+   utility either - the per-section `classNames` strings passed into
+   withAppWrap are either scoped SCSS hook classes or, for Footer,
+   `bg-secondary`, which doesn't touch any property `.app__container` sets). */
+@layer components {
+  .app__flex {
+    @apply flex justify-center items-center;
+  }
+
+  .app__wrapper {
+    @apply flex-1 w-full flex-col py-16 px-8 max-[450px]:px-4 max-[450px]:pb-8;
+  }
+
+  .app__container {
+    @apply w-full flex flex-row relative;
+  }
+
+  .app__container > * {
+    @apply relative z-[1];
+  }
+}
+
+/* `.head-text`/`.p-text`/`.bold-text` (the former App.scss typography triad -
+   used by About/Footer/Work/Skills/Testimonial + Navbar for `.p-text`) are
+   DELIBERATELY NOT placed in `@layer components` above, unlike
+   `.app__flex`/`.app__wrapper`. Real conflicting Tailwind utilities ARE
+   combined with them at several live consumers today - e.g. Footer.jsx's
+   three form fields (`p-text` + `text-black`) and its error message
+   (`p-text` + `text-danger`), and Skills.jsx's experience-year label
+   (`bold-text` + `text-secondary-dark`) - where the shared class's own color
+   currently wins that cascade tie, because App.scss (like every other
+   component .scss file in this app) compiles to plain, unlayered CSS that is
+   verified to be emitted after Tailwind's utilities in the final bundle (see
+   Testimonial.jsx's and Header.scss's own comments documenting this same
+   verified fact for their own conversions). Putting these three classes in
+   the real `components` layer would flip that tie the other way (Tailwind
+   cascade layers always let `utilities` beat `components`, regardless of
+   source order), silently changing several already-shipped text colors
+   (Footer's inputs/error text from gray to black/red, Skills's experience
+   year from black to green) as an unintended side effect of this migration
+   step. Kept as plain (unlayered) rules using `@apply` for convenience -
+   identical rendering to the old App.scss versions, zero cascade-layer
+   change from today. */
+.head-text {
+  @apply text-2xl tracking-title font-bold text-center text-black capitalize;
+}
+
+.head-text span {
+  color: var(--secondary-color-dark);
+}
+
+.head-text span.variant-2 {
+  color: var(--text-on-accent);
+}
+
+@media screen and (min-width: 2000px) {
+  .head-text {
+    @apply text-3xl;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .head-text {
+    @apply text-xl;
+  }
+}
+
+.p-text {
+  @apply text-base text-left text-gray leading-body;
+}
+
+@media screen and (min-width: 2000px) {
+  .p-text {
+    @apply text-lg;
+  }
+}
+
+.bold-text {
+  @apply text-base font-bold text-black text-left;
+}
+
+@media screen and (min-width: 2000px) {
+  .bold-text {
+    @apply text-xl;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .bold-text {
+    @apply text-sm;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Collapse animation/transition duration to near-zero without disabling
      the effect outright - keeps focus-visible ring transitions (color-only)
