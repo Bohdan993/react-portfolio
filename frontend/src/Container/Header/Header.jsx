@@ -22,7 +22,20 @@ const Header = () => {
   // not opacity) - guarantees the hero text is immediately visible with no
   // animation at all when the user prefers reduced motion.
   const shouldReduceMotion = useReducedMotion();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // EN reads naturally as "A {role} from {location}" (matches the reference
+  // screenshot's "A Creative Designer From New York" pattern) using the
+  // existing hero_headline_line1/2 + hero_location keys verbatim. Simple
+  // concatenation doesn't carry over to Ukrainian: hero_location is stored in
+  // the nominative case ("Бердичів, Україна"), and a literal "з"/"із" (from)
+  // preposition there requires the genitive case ("з Бердичева") to read as
+  // correct Ukrainian - which would mean altering the translated string
+  // itself (out of scope here). A bullet-separated "{role} · {location}"
+  // composition is a standard, natural professional-bio pattern in Ukrainian
+  // that sidesteps the case-agreement issue entirely without touching any
+  // translation content - this is JSX-level composition logic, not new
+  // translated copy, so EN/UK are allowed to differ in structure here.
+  const isUkrainian = i18n.language && i18n.language.startsWith("uk");
   return (
     <div className="app__header app__flex">
       <motion.div
@@ -40,24 +53,40 @@ const Header = () => {
       >
         <article className="app__preview-info">
           <div className="app__preview-text">
-            {/* <p className="p-text" style={{ marginBottom: '0.75rem' }}>
-                            {t('hello_i_am')} <strong>{t('bohdan')}</strong> &mdash; {t('hero_location')}
-                        </p> */}
-            {/* Only the last line gets the accent-color span, matching
-                            the established heading convention used by Work
-                            ("My <span>works</span>"), About ("Good <span>Design</span>"),
-                            and Skills ("Skills & <span>Experience</span>") - the
-                            surrounding text stays --black-color (.head-text's
-                            default) and a single word/phrase gets
-                            --secondary-color-dark via .head-text span in
-                            App.scss. Previously the *entire* headline was
-                            wrapped in one <span>, so 100% of the hero title
-                            rendered accent-green instead of the black+accent
-                            split used everywhere else on the page. */}
-            <h1 className="head-text h1">
-              {t("hero_headline_line1")}
-              <br /> <span>{t("hero_headline_line2")}</span>
-            </h1>
+            {/* Small greeting line - existing .p-text style, unchanged. */}
+            <p className="p-text hero-greeting">{t("hello_i_am")}</p>
+            {/* Big headline is now the person's NAME (not the job title) -
+                            matches the reference screenshot's hierarchy: greeting ->
+                            name (dominant) -> colored role/location subline. Uppercase
+                            is intentionally dropped for this element (see the scoped
+                            #home .head-text override in Header.scss) - names read
+                            better un-shouted; About/Work keep their own capitalize
+                            default untouched since that override only targets #home. */}
+            <h1 className="head-text h1">{t("bohdan")}</h1>
+            {/* Colored "role + location" subline (replaces the old stacked
+                            hero_headline_line1/hero_headline_line2 headline lines).
+                            Role phrase in accent green, connecting words/location in
+                            body gray - see .hero-subline / .hero-subline__accent in
+                            Header.scss. EN/UK compositions intentionally differ in
+                            word order (see the isUkrainian comment above). */}
+            <p className="hero-subline">
+              {isUkrainian ? (
+                <>
+                  <span className="hero-subline__accent">
+                    {t("hero_headline_line1")} {t("hero_headline_line2")}
+                  </span>{" "}
+                  · {t("hero_location")}
+                </>
+              ) : (
+                <>
+                  A{" "}
+                  <span className="hero-subline__accent">
+                    {t("hero_headline_line1")} {t("hero_headline_line2")}
+                  </span>{" "}
+                  from {t("hero_location")}
+                </>
+              )}
+            </p>
             <p className="head-subtext">{t("hero_subtext")}</p>
           </div>
           {/* <ul>
