@@ -42,7 +42,7 @@ import { AnimatePresence } from 'framer-motion';
 const Masonry = ({ children, className = '' }) => {
     return (
         <div
-            className={`columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4 ${className}`}
+            className={`w-full max-w-full columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4 ${className}`}
         >
             <AnimatePresence>
                 {children.map((child, index) => (
