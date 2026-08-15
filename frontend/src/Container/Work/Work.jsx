@@ -1,10 +1,11 @@
 import React, {useState, useEffect} from 'react';
 import {AiFillEye, AiFillGithub} from 'react-icons/ai';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {withAppWrap, withMotionWrap} from '../../HOC';
 import { useTranslation } from "react-i18next";
 
 import { urlFor, client } from '../../Api/sanity';
+import { Masonry } from '../../Components/Masonry';
 
 
 import './Work.scss';
@@ -112,81 +113,76 @@ const Work = () => {
                     )
                 })}
             </div>
-            <div className="flex flex-wrap justify-center items-center">
-                {/* Round 4c: replaced the old setTimeout(500) opacity-swap
-                    crossfade (which blanked the whole grid for ~500ms on every
-                    filter click) with AnimatePresence-driven per-item
-                    enter/exit. Keyed by the Sanity document's stable `_id`
-                    (F6 prerequisite fix - array-index keys broke
-                    reconciliation, so AnimatePresence couldn't tell which
-                    items were actually leaving vs. staying). Duration/ease
-                    hardcode --duration-base (0.3s) / --ease-standard
-                    (ease-in-out), same values used elsewhere in this
-                    codebase (see the hover-reveal transition below) and the
-                    same restrained-style budget as withMotionWrap.js.
-                    `shouldReduceMotion` is a manual supplement to the
-                    app-level MotionConfig reducedMotion="user" (App.jsx):
-                    that wrapper only neutralizes transform props (x/y/scale),
-                    not opacity, so without this check the fade itself would
-                    still animate under prefers-reduced-motion. */}
-                <AnimatePresence>
-                    {filterWork.map((work)=>{
-                        return(
-                            <motion.div className='group app__flex flex-col w-[270px] m-8 p-4 rounded-md border border-lightGray bg-white text-black cursor-pointer transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:w-[470px] min-[2000px]:p-5 min-[2000px]:rounded-lg max-[300px]:w-full max-[300px]:m-4'
-                                key={work._id}
-                                initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -16 }}
-                                transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
+            {/* Masonry (Round 5): CSS-columns layout (Components/Masonry) replaces
+                the previous `flex flex-wrap justify-center items-center`
+                container. Round 4c's per-item AnimatePresence enter/exit
+                (replacing the old setTimeout(500) opacity-swap crossfade
+                that blanked the whole grid for ~500ms on every filter click)
+                is unchanged in behavior - it now lives inside Masonry.jsx
+                itself rather than here, which is a component-boundary
+                necessity, not a behavior change: see Masonry.jsx's own
+                header comment for exactly why AnimatePresence has to wrap
+                its own per-child map rather than being wrapped around this
+                array from the outside. Everything below (each card's own
+                content, motion props, the `_id`-stable key from the F6 fix,
+                the hover-reveal overlay, the urlFor null-guard) is untouched. */}
+            <Masonry>
+                {filterWork.map((work)=>{
+                    return(
+                        <motion.div className='group app__flex flex-col w-[270px] m-8 p-4 rounded-md border border-lightGray bg-white text-black cursor-pointer transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:w-[470px] min-[2000px]:p-5 min-[2000px]:rounded-lg max-[300px]:w-full max-[300px]:m-4'
+                            key={work._id}
+                            initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -16 }}
+                            transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
+                        >
+                            <div className="app__flex w-full h-[230px] relative min-[2000px]:h-[350px]"
                             >
-                                <div className="app__flex w-full h-[230px] relative min-[2000px]:h-[350px]"
+                                {work.image && <img className="w-full h-full rounded-md object-cover" src={urlFor(work.image).url()} alt={work.name}/>}
+                                <motion.div
+                                    whileHover={{opacity: [0, 1]}}
+                                    transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
+                                    className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
                                 >
-                                    {work.image && <img className="w-full h-full rounded-md object-cover" src={urlFor(work.image).url()} alt={work.name}/>}
-                                    <motion.div
-                                        whileHover={{opacity: [0, 1]}}
-                                        transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
-                                        className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
-                                    >
-                                        <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
-                                            <motion.div
-                                                whileInView={{scale: [0, 1]}}
-                                                viewport={{ once: true }}
-                                                whileHover={{scale: [1, 0.9]}}
-                                                transition={{duration: 0.25}}
-                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                            >
-                                                <AiFillEye className="w-6 h-6 text-white"/>
-                                            </motion.div>
-                                        </a>
-                                        <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
-                                            <motion.div
-                                                whileInView={{scale: [0, 1]}}
-                                                viewport={{ once: true }}
-                                                whileHover={{scale: [1, 0.9]}}
-                                                transition={{duration: 0.25}}
-                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                            >
-                                                <AiFillGithub className="w-6 h-6 text-white"/>
-                                            </motion.div>
-                                        </a>
-                                    </motion.div>
+                                    <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                        <motion.div
+                                            whileInView={{scale: [0, 1]}}
+                                            viewport={{ once: true }}
+                                            whileHover={{scale: [1, 0.9]}}
+                                            transition={{duration: 0.25}}
+                                            className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
+                                        >
+                                            <AiFillEye className="w-6 h-6 text-white"/>
+                                        </motion.div>
+                                    </a>
+                                    <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                        <motion.div
+                                            whileInView={{scale: [0, 1]}}
+                                            viewport={{ once: true }}
+                                            whileHover={{scale: [1, 0.9]}}
+                                            transition={{duration: 0.25}}
+                                            className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
+                                        >
+                                            <AiFillGithub className="w-6 h-6 text-white"/>
+                                        </motion.div>
+                                    </a>
+                                </motion.div>
+                            </div>
+                            <div className="app__flex p-2 w-full relative flex-col">
+                                <h4 className="bold-text mt-4 leading-body min-[2000px]:mt-12">
+                                    {work.title}
+                                </h4>
+                                <p className="p-text" style={{marginTop: 10}}>{work.description}</p>
+                                <div
+                                    className='app__flex absolute py-2 px-4 rounded-full bg-white top-[-25px]'
+                                >
+                                    <p className="p-text">{work.tags[0]}</p>
                                 </div>
-                                <div className="app__flex p-2 w-full relative flex-col">
-                                    <h4 className="bold-text mt-4 leading-body min-[2000px]:mt-12">
-                                        {work.title}
-                                    </h4>
-                                    <p className="p-text" style={{marginTop: 10}}>{work.description}</p>
-                                    <div
-                                        className='app__flex absolute py-2 px-4 rounded-full bg-white top-[-25px]'
-                                    >
-                                        <p className="p-text">{work.tags[0]}</p>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        )
-                    })}
-                </AnimatePresence>
-            </div>
+                            </div>
+                        </motion.div>
+                    )
+                })}
+            </Masonry>
         </>
     );
 };
