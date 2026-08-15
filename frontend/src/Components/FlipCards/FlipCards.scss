@@ -1,0 +1,24 @@
+@import '../../styles/focus';
+
+// Bare marker class (same convention as Navigation.scss/SocialMedia.scss/
+// Work.scss - see each of their own header comments): every other visual
+// property of this card lives inline as Tailwind classes on FlipCards.jsx,
+// this file exists only so the shared `_focus.scss` mixin's exact 3-rule
+// focus-ring sequence (outline + box-shadow halo, using this app's own
+// --focus-ring-color/--focus-ring-halo tokens) can be attached to the
+// tabIndex'd card frame, instead of introducing a second, visually
+// inconsistent focus treatment via raw Tailwind `ring-*` utilities.
+.app__flip-card {
+    &:focus {
+        @include focus-ring;
+    }
+
+    &:focus:not(:focus-visible) {
+        outline: none;
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
+    }
+}

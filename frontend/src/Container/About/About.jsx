@@ -3,6 +3,7 @@ import {withAppWrap, withMotionWrap} from '../../HOC';
 import {motion, useReducedMotion} from 'framer-motion';
 
 import { urlFor, client } from '../../Api/sanity';
+import { FlipCards } from '../../Components/FlipCards';
 
 
 const classNames = [
@@ -91,60 +92,36 @@ const About = () => {
                 <span> Good Business</span>
             </h2>
 
-            <div className="flex justify-center items-start flex-wrap mt-8">
-                {
-                    abouts.map((t, i)=>(
-                        <motion.div
-                            key={t.title}
-                            initial="hidden"
-                            whileInView="visible"
-                            viewport={{ once: true, amount: 0.2 }}
-                            variants={getRevealItemVariants(shouldReduceMotion)}
-                            whileHover={{scale: 1.02, y: -4}}
-                            transition={{duration: 0.3, type: 'tween'}}
-                            // Layout/surface/hover-shadow styling migrated from
-                            // About.scss's `.app__profile-item` (Tailwind
-                            // migration step 3) - the hover box-shadow half of
-                            // the split hover convention stays a plain
-                            // `hover:shadow-hover` CSS rule; the lift half
-                            // stays the `whileHover` prop above (unchanged) so
-                            // the two never double-apply (see About.scss's
-                            // original comment, now removed with the file).
-                            className="w-[190px] flex flex-col justify-start items-start m-8 p-4 rounded-lg border border-lightGray bg-white transition-shadow duration-base ease-standard hover:shadow-hover min-[2000px]:w-[370px] min-[2000px]:my-8 min-[2000px]:mx-16 min-[2000px]:p-5"
-                        >
-                            {t.image && (
-                                <img
-                                    className="w-full h-[170px] rounded-md object-cover min-[2000px]:h-[320px]"
-                                    src={urlFor(t.image).url()}
-                                    alt={t.title}
-                                ></img>
-                            )}
-                            {/* h4, not h2 - matches the sitewide convention for
-                                card/item titles at this semantic level (Work.jsx's
-                                project title, Testimonial.jsx's name, both
-                                h4.bold-text). The section's own heading above
-                                ("I know that Good Design...") is already the page's
-                                h2; giving every card title the same h2 tag produced
-                                multiple same-level headings in the document outline
-                                even though they're visually a smaller, subordinate
-                                heading (bold-text, 16px) than the section title
-                                (head-text, 48px). */}
-                            <h4
-                                className="bold-text"
-                                style={{marginTop: 20}}
-                            >
-                                {t.title}
-                            </h4>
-                            <p
-                                className="p-text"
-                                style={{marginTop: 10}}
-                            >
-                                {t.description}
-                            </p>
-                        </motion.div>
-                    ))
-                }
-            </div>
+            {/* Round 7 (flip-card visual pass): the previous static row (a card
+                per about-item showing title + description simultaneously,
+                every card border/shadow/image inline below) is replaced with
+                FlipCards - the site's real about-item data (title, image if
+                the Sanity document has one, and description) is unchanged,
+                only its presentation moves: title (+ image/accent
+                background) stays visible up front, description moves behind
+                a Y-axis hover/focus flip. FlipCards owns its own internal
+                per-card hover/flip mechanics (no per-card whileHover here
+                anymore - that would have fought with FlipCards' own
+                group-hover/grid de-emphasis + group-hover/card flip
+                transforms on the same elements), so the scroll-reveal this
+                section already had is now applied once to the whole grid
+                instead of once per card. */}
+            <motion.div
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, amount: 0.2 }}
+                variants={getRevealItemVariants(shouldReduceMotion)}
+                className="mt-8 flex justify-center"
+            >
+                <FlipCards
+                    items={abouts.map((t) => ({
+                        id: t._id ?? t.title,
+                        title: t.title,
+                        description: t.description,
+                        imageUrl: t.image ? urlFor(t.image).url() : undefined,
+                    }))}
+                />
+            </motion.div>
         </>
     );
 };
