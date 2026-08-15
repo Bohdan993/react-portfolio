@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, within, waitFor, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const mockTestimonials = [
@@ -24,6 +24,20 @@ async function renderTestimonialAndWaitForData() {
     // Wait for the mocked Sanity fetch to resolve so the effect settles inside
     // an act()-wrapped update before any interaction assertions run.
     await screen.findByText('Feedback one');
+}
+
+// TestimonialCarousel.jsx's own left/center/right sliding-card visual keeps
+// every visible testimonial mounted simultaneously (3 mock items here means
+// all 3 are on screen at once, just in different slots) - unlike the old
+// single-card crossfade this replaced, `getByText('Feedback one')` alone no
+// longer tells you WHICH slot a testimonial is in. The carousel marks its
+// highlighted slot with `data-testid="testimonial-card-center"` (and
+// `aria-current="true"`) specifically so tests (and assistive tech) can
+// identify the "currently active" card - this helper scopes queries to that
+// element the same way the old tests implicitly scoped to "the one card
+// that's rendered".
+function getCenterCard() {
+    return screen.getByTestId('testimonial-card-center');
 }
 
 beforeEach(() => {
@@ -88,59 +102,102 @@ describe('Testimonial carousel controls - keyboard reachability', () => {
 });
 
 describe('Testimonial carousel controls - index navigation', () => {
-    test('clicking "Next testimonial" advances the shown testimonial, wrapping back to the first after the last', async () => {
+    test('clicking "Next testimonial" advances the CENTERED testimonial, wrapping back to the first after the last', async () => {
         await renderTestimonialAndWaitForData();
 
         const nextButton = screen.getByRole('button', { name: 'Next testimonial' });
 
-        expect(screen.getByText('Feedback one')).toBeInTheDocument();
+        expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
 
         userEvent.click(nextButton);
-        expect(await screen.findByText('Feedback two')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
 
         userEvent.click(nextButton);
-        expect(await screen.findByText('Feedback three')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+        });
 
         // currentIndex === testimonials.length - 1 -> wraps back to 0
         userEvent.click(nextButton);
-        expect(await screen.findByText('Feedback one')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+        });
     });
 
-    test('clicking "Previous testimonial" rewinds the shown testimonial, wrapping to the last from the first', async () => {
+    test('clicking "Previous testimonial" rewinds the CENTERED testimonial, wrapping to the last from the first', async () => {
         await renderTestimonialAndWaitForData();
 
         const prevButton = screen.getByRole('button', { name: 'Previous testimonial' });
 
         // currentIndex === 0 -> wraps to testimonials.length - 1
         userEvent.click(prevButton);
-        expect(await screen.findByText('Feedback three')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+        });
 
         userEvent.click(prevButton);
-        expect(await screen.findByText('Feedback two')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
 
         userEvent.click(prevButton);
-        expect(await screen.findByText('Feedback one')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+        });
     });
 
-    test('the name and company shown track the current testimonial index', async () => {
+    test('the centered name and company track the current testimonial index', async () => {
         await renderTestimonialAndWaitForData();
 
-        expect(screen.getByText('Name One')).toBeInTheDocument();
-        expect(screen.getByText('Company One')).toBeInTheDocument();
+        expect(within(getCenterCard()).getByText('Name One')).toBeInTheDocument();
+        expect(within(getCenterCard()).getByText('Company One')).toBeInTheDocument();
 
         userEvent.click(screen.getByRole('button', { name: 'Next testimonial' }));
 
-        expect(await screen.findByText('Name Two')).toBeInTheDocument();
-        expect(screen.getByText('Company Two')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Name Two')).toBeInTheDocument();
+        });
+        expect(within(getCenterCard()).getByText('Company Two')).toBeInTheDocument();
+    });
+
+    test('the ArrowRight/ArrowLeft keys also move the centered testimonial (reference-parity keyboard nav)', async () => {
+        await renderTestimonialAndWaitForData();
+
+        expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+
+        fireArrowKey('ArrowRight');
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
+
+        fireArrowKey('ArrowLeft');
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+        });
     });
 });
 
+function fireArrowKey(key) {
+    // Dispatched directly on `window` (not a rendered element) since
+    // TestimonialCarousel's keyboard nav is a window-level listener, not a
+    // per-element onKeyDown - wrapped in act() so the resulting
+    // setCurrentIndex state update is flushed synchronously like a real
+    // browser event would be under userEvent/fireEvent.
+    act(() => {
+        const event = new KeyboardEvent('keydown', { key, bubbles: true });
+        window.dispatchEvent(event);
+    });
+}
+
 describe('Testimonial carousel controls - Enter/Space activation', () => {
-    // Testimonial.jsx attaches no custom onKeyDown handler to these controls
-    // (unlike e.g. Work.jsx's filter chips), so Enter/Space activation is
-    // provided for free by native <button> semantics: a focused <button>
-    // fires a "click" event in response to Enter/Space in every real browser.
-    // fireEvent.click below exercises exactly that resulting click.
+    // TestimonialCarousel.jsx attaches no custom onKeyDown handler to these
+    // controls (unlike e.g. Work.jsx's filter chips), so Enter/Space
+    // activation is provided for free by native <button> semantics: a
+    // focused <button> fires a "click" event in response to Enter/Space in
+    // every real browser. userEvent.click below exercises exactly that
+    // resulting click.
     test('activating "Next testimonial" while focused (as Enter/Space would) advances the testimonial', async () => {
         await renderTestimonialAndWaitForData();
 
@@ -148,9 +205,11 @@ describe('Testimonial carousel controls - Enter/Space activation', () => {
         nextButton.focus();
         expect(nextButton).toHaveFocus();
 
-        fireEvent.click(nextButton);
+        userEvent.click(nextButton);
 
-        expect(await screen.findByText('Feedback two')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
     });
 
     test('activating "Previous testimonial" while focused (as Enter/Space would) rewinds the testimonial', async () => {
@@ -160,9 +219,11 @@ describe('Testimonial carousel controls - Enter/Space activation', () => {
         prevButton.focus();
         expect(prevButton).toHaveFocus();
 
-        fireEvent.click(prevButton);
+        userEvent.click(prevButton);
 
-        expect(await screen.findByText('Feedback three')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+        });
     });
 });
 
@@ -191,16 +252,76 @@ describe('Testimonial - zero-testimonials edge case (F8 regression guard)', () =
         expect(screen.queryByText('0')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Previous testimonial' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Next testimonial' })).not.toBeInTheDocument();
+        expect(screen.queryByTestId('testimonial-card-center')).not.toBeInTheDocument();
     });
 });
 
-// Round 4c: the instant currentIndex swap is now an AnimatePresence
-// exitBeforeEnter crossfade keyed on the current testimonial's stable Sanity
-// `_id` (data shape confirmed via mockTestimonials above). exitBeforeEnter means
-// the outgoing slide's text can still be present in the DOM for the brief
-// exit-animation window right after a click - these tests assert on the
-// eventual settled state via findBy, not on an immediate synchronous swap,
-// which is what actually changed vs. the pre-4c behavior.
+// TestimonialCarousel.jsx's own sparse-dataset guard: fewer than 3 real
+// testimonials would otherwise duplicate the one non-centered item into
+// both the "left" and "right" slots via the reference's modulo math - this
+// project instead hides the side cards entirely below 3 items (same
+// "decide sensibly for the sparse case" precedent as Masonry's single-item
+// handling, referenced in TestimonialCarousel.jsx's own header comment).
+describe('Testimonial carousel - sparse dataset (fewer than 3 real testimonials)', () => {
+    test('with exactly 1 testimonial, only the center card renders and there are no prev/next controls to go nowhere', async () => {
+        client.fetch.mockImplementation((query) => {
+            if (query.includes('testimonials')) {
+                return Promise.resolve([mockTestimonials[0]]);
+            }
+            if (query.includes('brands')) {
+                return Promise.resolve([]);
+            }
+            return Promise.resolve([]);
+        });
+
+        render(<Testimonial />);
+
+        await screen.findByText('Feedback one');
+
+        expect(getCenterCard()).toBeInTheDocument();
+        expect(screen.queryByText('Feedback two')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Previous testimonial' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Next testimonial' })).not.toBeInTheDocument();
+    });
+
+    test('with exactly 2 testimonials, only the center card renders (no duplicated side card) but prev/next still toggle between them', async () => {
+        client.fetch.mockImplementation((query) => {
+            if (query.includes('testimonials')) {
+                return Promise.resolve([mockTestimonials[0], mockTestimonials[1]]);
+            }
+            if (query.includes('brands')) {
+                return Promise.resolve([]);
+            }
+            return Promise.resolve([]);
+        });
+
+        render(<Testimonial />);
+
+        await screen.findByText('Feedback one');
+
+        // Only one card in the DOM at all (the center one) - no left/right
+        // duplicate of "Feedback two" sitting off to the side.
+        expect(screen.queryByText('Feedback two')).not.toBeInTheDocument();
+
+        const nextButton = screen.getByRole('button', { name: 'Next testimonial' });
+        userEvent.click(nextButton);
+
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
+        expect(screen.queryByText('Feedback one')).not.toBeInTheDocument();
+    });
+});
+
+// Round 4c (superseded, see below): the previous single-card carousel used an
+// AnimatePresence exitBeforeEnter crossfade keyed on the current
+// testimonial's stable Sanity `_id`. TestimonialCarousel.jsx's 3-up sliding
+// layout keys every visible card (left/center/right) by that same stable
+// `_id` at whichever slot it currently occupies - this guards that the
+// underlying key discipline (never a bare array index or position string)
+// survived the rewrite, since regressing to index/position keys would
+// silently break AnimatePresence's enter/exit tracking without necessarily
+// throwing in this test environment.
 describe('Testimonial carousel - AnimatePresence crossfade regression guard', () => {
     test('no React "key" prop warnings fire while cycling through slides', async () => {
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -209,9 +330,13 @@ describe('Testimonial carousel - AnimatePresence crossfade regression guard', ()
         const nextButton = screen.getByRole('button', { name: 'Next testimonial' });
 
         userEvent.click(nextButton);
-        await screen.findByText('Feedback two');
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
         userEvent.click(nextButton);
-        await screen.findByText('Feedback three');
+        await waitFor(() => {
+            expect(within(getCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+        });
 
         const keyWarnings = consoleErrorSpy.mock.calls.filter(([message]) =>
             typeof message === 'string' && message.includes('key')
