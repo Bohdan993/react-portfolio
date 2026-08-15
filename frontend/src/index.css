@@ -260,3 +260,21 @@ html, body {
     scroll-behavior: auto;
   }
 }
+
+/* Tailwind migration (final step - Cursor.scss cleanup). Was Cursor.scss's
+   closing rule; the only piece of that file that couldn't move into a
+   Tailwind className on Cursor.jsx's ring/dot elements, since it targets
+   `body` - an ancestor those two elements never render - rather than
+   themselves. Kept here as the app's established home for exactly this
+   class of global, non-component-scoped rule (see the prefers-reduced-motion
+   block above and .app__container's scroll-margin-top rule earlier in this
+   file). Native cursor is hidden only when the JS-computed `enabled` gate
+   (see Cursor.jsx) is actually true AND this fine-pointer media query
+   agrees - scoping both together keeps a single source of truth if the two
+   ever disagree (e.g. a stale class left on body after a device-capability
+   change slips through). */
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-active {
+    cursor: none;
+  }
+}
