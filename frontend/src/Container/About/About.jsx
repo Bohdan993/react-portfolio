@@ -105,13 +105,27 @@ const About = () => {
                 group-hover/grid de-emphasis + group-hover/card flip
                 transforms on the same elements), so the scroll-reveal this
                 section already had is now applied once to the whole grid
-                instead of once per card. */}
+                instead of once per card.
+
+                `w-full` is load-bearing, not decorative: this motion.div's
+                parent is withMotionWrap's `flex-col app__flex` element, and
+                `.app__flex` sets `align-items: center` - so on the cross
+                (horizontal) axis its children are shrink-to-fit, never
+                stretched. The previous markup got away with that because each
+                card carried an explicit `w-[190px]`; FlipCards' grid instead
+                declares `w-full max-w-6xl`, which resolves against this
+                wrapper. Without `w-full` here the wrapper sizes to its
+                max-content width, and since every visible part of a FlipCard
+                is `absolute inset-0` (zero intrinsic contribution) that width
+                is 0 - the grid computed `grid-template-columns: 0px 0px 0px
+                0px`, giving four 320px-tall, 0px-wide cards, i.e. a tall empty
+                gap where the section's content should be. */}
             <motion.div
                 initial="hidden"
                 whileInView="visible"
                 viewport={{ once: true, amount: 0.2 }}
                 variants={getRevealItemVariants(shouldReduceMotion)}
-                className="mt-8 flex justify-center"
+                className="mt-8 flex w-full justify-center"
             >
                 <FlipCards
                     items={abouts.map((t) => ({
