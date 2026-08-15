@@ -4,10 +4,7 @@ import { App } from './Components/App';
 
 import './i18nextInit';
 
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '@fontsource/inter/700.css';
+import '@fontsource-variable/dm-sans';
 
 import './index.css';
 

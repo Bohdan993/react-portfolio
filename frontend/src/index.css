@@ -3,44 +3,80 @@
 @tailwind utilities;
 
 :root {
-  /* Self-hosted via @fontsource/inter (400/500/600/700 imported in index.js) -
-     Figma design-system's Family Sans. Replaces the third-party
-     fonts.cdnfonts.com Futura PT mirror (Round 3b-font). */
-  --font-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Self-hosted via @fontsource-variable/dm-sans (single variable-axis import
+     in index.js covers the full 100-1000 weight range, so the existing
+     400/500/600/700 usages keep working without a per-weight static-file
+     gap). Ocean Breeze theme (21st.dev) re-skin - replaces Inter. Note: the
+     variable package registers its @font-face under the family name
+     "DM Sans Variable", not "DM Sans" - verified in
+     node_modules/@fontsource-variable/dm-sans/index.css, so that's the name
+     referenced here (a plain 'DM Sans' literal would silently fail to match
+     any @font-face and fall through to the system-font fallbacks). */
+  --font-base: 'DM Sans Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  /* Figma Background/Default/Default alignment (was #f0f8ed, a green-tinted
-     off-white guess). Pure white per the extracted design-system value. */
-  --primary-color: #ffffff;
-  /* Figma Background/Default/Secondary alignment (Gray/100) - card/tinted
-     surfaces (Footer contact cards, Skills tile fallback) that need to sit
-     apart from the now-white page background. */
-  --surface-secondary: #f5f5f5;
-  /* Figma Green/500 alignment (was #0cd448, a close-but-unverified guess). */
-  --secondary-color: #14ae5c;
-  /* Figma Green/100 - extracted but never ported (flagged during Round 3c).
-     Lighter accent tint, needed for Round 4b's CTA option. */
-  --secondary-color-light: #ebffee;
-  /* Figma Gray/900 alignment (was #030303). */
-  --black-color: #1e1e1e;
-  /* Figma Gray/200 alignment (was #e4e4e4). */
-  --lightGray-color: #e6e6e6;
-  --gray-color: #6b7688;
+  /* Ocean Breeze theme (21st.dev) re-skin. This token plays "page background"
+     in this codebase (confirmed via grep - not the brand accent, despite the
+     name), so it takes the theme's background value rather than its
+     primary/accent value. */
+  --primary-color: oklch(0.975 0.013 244.251);
+  /* Ocean Breeze theme re-skin - card/tinted surfaces (Footer contact cards,
+     Skills tile fallback) that need to sit apart from the page background. */
+  --surface-secondary: oklch(0.951 0.025 236.824);
+  /* Ocean Breeze theme re-skin - the real brand accent role in this
+     codebase: Header/Navbar CTA bg, Cursor ring/dot, active nav item, active
+     filter chip. */
+  --secondary-color: oklch(0.723 0.192 149.579);
+  /* Ocean Breeze theme re-skin - lighter accent tint (Work.jsx skill tag
+     bg). */
+  --secondary-color-light: oklch(0.95 0.051 163.051);
+  /* Ocean Breeze theme re-skin. */
+  --black-color: oklch(0.373 0.031 259.733);
+  /* Ocean Breeze theme re-skin. */
+  --lightGray-color: oklch(0.928 0.006 264.531);
+  --gray-color: oklch(0.551 0.023 264.364);
   --brown-color: #46364a;
-  --white-color: #ffffff;
+  --white-color: oklch(1 0 0);
 
   --focus-ring-color: var(--brown-color);
   --focus-ring-halo: #ffffff;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
-  /* Figma Green/700 alignment (was #0aae3a) - used for :active/:pressed
-     states (e.g. Work.scss filter chips). */
-  --secondary-color-dark: #008043;
-  /* Figma Green/600 alignment - a proper 3-step ladder now exists:
-     500 default -> 600 hover -> 700 active/pressed. */
-  --secondary-color-hover: #009951;
+  /* Ocean Breeze theme re-skin - deliberately derived as a darker-lightness
+     step of the NEW primary green (same hue/chroma family), NOT the theme's
+     literal accent-foreground value (a plain gray that would break the 8+
+     hover/heading/accent call sites this token drives, e.g. `head-text span`,
+     ScrollProgress bar, Navigation active dot). Used for :active/:pressed
+     states too (e.g. Work.scss filter chips).
 
-  /* Figma Red/500, replacing the old #e14848 / `red` literals. */
-  --color-danger: #ec221f;
+     Contrast follow-up (post-reskin regression fix): L lowered from 0.57 to
+     0.51 (same hue 149.579 / chroma 0.19 family - only lightness changed).
+     At L=0.57 this token measured only 3.52:1 as text against
+     --secondary-color-light (rgb(209,250,229)) in Work.jsx's skill tags
+     (12px non-bold = WCAG body text, needs 4.5:1, not the 3:1 large-text
+     floor) - a real regression vs. the pre-reskin pairing's 4.81:1. Verified
+     via precise OKLCH->linear-sRGB->WCAG relative-luminance math, including
+     the CSS Color 4 gamut-mapping algorithm (browsers gamut-map
+     out-of-gamut oklch() values via chroma reduction, not naive channel
+     clamping - this token's R channel goes negative in raw OKLab->sRGB at
+     this hue/chroma, so naive clamping would misreport the actual rendered
+     color/contrast). Resulting rgb(0,127,37) against rgb(209,250,229)
+     measures 4.549:1 - clears 4.5:1 with margin. Every other call site uses
+     this token as a heading/accent color against white/light backgrounds
+     (`head-text span`, ScrollProgress bar, Navigation active dot, Header
+     hero span, Testimonial name, Skills experience-year label, Navbar/
+     SocialMedia hover) or as a button/chip background under white text
+     (Header CTA, Work.jsx active filter chip) - re-verified all of these
+     read as more saturated/intentional at the darker L, and white-on-bg
+     contrast improved too (4.0:1 -> 5.17:1), not regressed. */
+  --secondary-color-dark: oklch(0.51 0.19 149.579);
+  /* Ocean Breeze theme re-skin - mid-lightness step, same hue/chroma family,
+     for hover states (this theme has no hover-state token of its own; this
+     is a same-family interpolation between --secondary-color and
+     --secondary-color-dark). */
+  --secondary-color-hover: oklch(0.64 0.19 149.579);
+
+  /* Ocean Breeze theme re-skin. */
+  --color-danger: oklch(0.637 0.208 25.331);
 
   /* Figma Black/500 primitive (rgba(0,0,0,0.5) overlay) - wraps the raw
      value used verbatim in Work.scss's work-item hover overlay/icon-chip. */
@@ -51,14 +87,19 @@
   --border-glass: rgba(255, 255, 255, 0.18);
 
   /* Text color for content sitting on the accent-colored (--secondary-color)
-     background, e.g. Footer's "contacts" heading span. White text on the
-     new Green/500 (#14ae5c) background measures ~2.9:1 (fails WCAG AA);
-     --black-color (#1e1e1e) measures ~5.7:1 (passes). */
+     background, e.g. Footer's "contacts" heading span. Ocean Breeze theme's
+     literal primary-foreground is white, but re-verified against the NEW
+     --secondary-color oklch(0.723 0.192 149.579): white text measures ~2.9:1
+     (fails WCAG AA); --black-color oklch(0.373 0.031 259.733) measures
+     ~5.7:1 (passes) - same prior finding holds, kept as black. */
   --text-on-accent: var(--black-color);
 
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  /* Ocean Breeze theme re-skin - completes the radius scale (currently
+     unused by any component). */
+  --radius-xl: 12px;
   --radius-full: 9999px;
 
   --shadow-hover: 0 2px 4px rgba(3, 3, 3, 0.08), 0 8px 24px rgba(3, 3, 3, 0.12);

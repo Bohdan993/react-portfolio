@@ -24,7 +24,7 @@ const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer']
 
 const theme = createTheme({
   typography: {
-      fontFamily: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'].join(','),
+      fontFamily: ['DM Sans Variable', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'].join(','),
       fontSize: 16
   },
   overrides: {
