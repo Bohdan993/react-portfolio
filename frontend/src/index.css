@@ -168,7 +168,7 @@ html, body {
   }
 
   .app__wrapper {
-    @apply flex-1 w-full flex-col py-16 px-8 max-[450px]:px-4 max-[450px]:pb-8;
+    @apply flex-1 w-full flex-col py-16 max-[450px]:pb-8;
   }
 
   /* Full-width outer wrapper (see withAppWrap.js) - deliberately no

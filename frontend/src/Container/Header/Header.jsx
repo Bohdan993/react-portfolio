@@ -37,7 +37,7 @@ const Header = () => {
   // translated copy, so EN/UK are allowed to differ in structure here.
   const isUkrainian = i18n.language && i18n.language.startsWith("uk");
   return (
-    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 px-8 min-[2000px]:pt-32 max-[1200px]:flex-col max-[450px]:px-4 max-[450px]:pb-8">
+    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 min-[2000px]:pt-32 max-[1200px]:flex-col max-[450px]:pb-8">
       <motion.div
         initial={{
           x: shouldReduceMotion ? 0 : -24,
