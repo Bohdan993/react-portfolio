@@ -114,7 +114,7 @@ const Skills = () => {
     return (
         <>
            <h2 className="head-text">Skills & <span>Experience</span></h2>
-           <div className="flex flex-row w-4/5 mt-12 max-[900px]:w-full max-[900px]:flex-col">
+           <div className="flex flex-row w-full mt-12 max-[900px]:w-full max-[900px]:flex-col">
             <motion.div
                 className="flex-1 flex flex-wrap justify-start items-start mr-20 max-[900px]:mr-0 max-[900px]:justify-center max-[900px]:items-center"
                 initial="hidden"

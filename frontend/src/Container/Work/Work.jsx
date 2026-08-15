@@ -90,7 +90,7 @@ const Work = () => {
             >
                 {t('my')} <span>{t('works')}</span>
             </h2>
-            <div className="flex flex-row justify-start items-center flex-wrap mt-16 mb-8" role="group" aria-label="Filter works by category">
+            <div className="flex flex-row justify-start items-center flex-wrap w-full mt-16 mb-8" role="group" aria-label="Filter works by category">
                 {['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All'].map((cat, i)=>{
                     return (
                         <div key={i}

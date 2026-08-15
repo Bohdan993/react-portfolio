@@ -49,7 +49,7 @@ const Header = () => {
           duration: shouldReduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="flex-[0.5] flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mr-0 max-[1200px]:items-center"
+        className="flex-[0.5] flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mx-0 max-[1200px]:items-center"
       >
         <article className="text-left max-[1200px]:text-center">
           <div className="mb-6">
@@ -172,7 +172,7 @@ const Header = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
-        className="flex-[0.85] h-full flex justify-start items-end relative max-[1200px]:my-8"
+        className="flex-[0.85] h-full flex justify-center items-end relative max-[1200px]:my-8"
       >
         {/* Static decorative glow behind the portrait (design refresh) -
                     intentionally not a motion element: no animation, so it

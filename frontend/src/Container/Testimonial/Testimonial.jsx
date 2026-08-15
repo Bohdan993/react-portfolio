@@ -98,7 +98,7 @@ const Testimonial = () => {
                     <AnimatePresence exitBeforeEnter>
                         <motion.div
                             key={testimonials[currentIndex]?._id ?? currentIndex}
-                            className="app__flex flex-row w-[60%] min-h-[320px] bg-white p-8 rounded-lg border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:min-h-[450px] max-[850px]:w-full max-[600px]:flex-col"
+                            className="app__flex flex-row w-full min-h-[320px] bg-white p-8 rounded-lg border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:min-h-[450px] max-[600px]:flex-col"
                             initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
                             animate={{ opacity: 1 }}
                             exit={{ opacity: shouldReduceMotion ? 1 : 0 }}
@@ -106,13 +106,13 @@ const Testimonial = () => {
                         >
                             {testimonials[currentIndex]?.image && (
                                 <img
-                                    className="w-[100px] h-[100px] rounded-full object-cover min-[2000px]:w-[150px] min-[2000px]:h-[150px]"
+                                    className="w-[100px] h-[100px] rounded-full object-cover flex-shrink-0 min-[2000px]:w-[150px] min-[2000px]:h-[150px]"
                                     src={urlFor(testimonials[currentIndex].image).url()}
                                     alt="Testimonial"
                                 />
                             )}
                             <div
-                                className="flex-1 h-full px-8 text-left flex flex-col justify-around items-start max-[600px]:mt-8 max-[600px]:px-0"
+                                className="flex-1 h-full max-w-[720px] px-8 text-left flex flex-col justify-around items-start max-[600px]:mt-8 max-[600px]:px-0 max-[600px]:max-w-full"
                             >
                                 <p
                                     className="text-md leading-body text-black font-base text-left min-[2000px]:text-xl"
@@ -157,7 +157,7 @@ const Testimonial = () => {
                 </>
             )}
             <div
-                className="app__flex flex-wrap w-4/5 mt-8 max-[800px]:w-full"
+                className="app__flex flex-wrap w-full mt-8"
             >
                 {brands.map(brand => {
                     return(

@@ -74,7 +74,7 @@ const Footer = () => {
     return (
         <>
             <h2 className="head-text">My <span className="variant-2">contacts</span></h2>
-            <div className="flex justify-evenly items-center flex-wrap w-3/5 mt-16 mx-8 mb-8 max-[768px]:w-full">
+            <div className="flex justify-evenly items-center flex-wrap w-full mt-16 mb-8">
                 <div className="flex flex-row justify-start items-center min-w-[290px] my-4 p-4 rounded-md cursor-pointer bg-surface-secondary border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm max-[450px]:w-full">
                     <img className="w-10 h-10 mx-[0.7rem]" src={images.email} alt="email"/>
                     <a href="mailto:bohdan1trush@gmail.com" className="app__footer-link p-text no-underline font-semibold">
@@ -89,14 +89,14 @@ const Footer = () => {
                 </div>
             </div>
             {!isFormSubmitted ? (
-                <div className="app__flex flex-col w-3/5 my-4 mx-8 max-[768px]:w-full max-[768px]:mx-0">
-                    <div className="app__flex w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                <div className="app__flex flex-col w-full my-4">
+                    <div className="app__flex w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
                         <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
                     </div>
-                    <div className="app__flex w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                    <div className="app__flex w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
                         <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
                     </div>
-                    <div className="w-full my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                    <div className="w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
                         <textarea
                             className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
                             placeholder="Your Message"
@@ -106,7 +106,7 @@ const Footer = () => {
                         ></textarea>
                     </div>
                     {error && (
-                        <p className="p-text text-danger font-semibold mt-2">{error}</p>
+                        <p className="p-text text-danger font-semibold mt-2 max-w-[720px]">{error}</p>
                     )}
                     <button
                         type="button"
