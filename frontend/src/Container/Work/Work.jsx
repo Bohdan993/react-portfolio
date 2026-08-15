@@ -129,54 +129,83 @@ const Work = () => {
             <Masonry>
                 {filterWork.map((work)=>{
                     return(
-                        <motion.div className='group app__flex flex-col w-[270px] m-8 p-4 rounded-md border border-lightGray bg-white text-black cursor-pointer transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm min-[2000px]:w-[470px] min-[2000px]:p-5 min-[2000px]:rounded-lg max-[300px]:w-full max-[300px]:m-4'
+                        // Card shell restyled (Round 6 - reference-card visual pass) to match
+                        // an externally-supplied reference card's look (rounded-xl,
+                        // border-0/overflow-hidden, a constant soft shadow + hover lift,
+                        // bottom-row tag pill) while keeping this app's own tokens/colors
+                        // (shadow-overlay in place of the reference's raw `shadow-2xl/10` -
+                        // this Tailwind version is 3.4.19, which doesn't support opacity
+                        // modifiers on non-color shadow utilities; secondary-dark/
+                        // secondary-light green accents in place of the reference's
+                        // blue/rainbow-tag treatment, to stay on this site's established
+                        // single-accent-color system) and this component's own mechanisms
+                        // untouched (motion props, urlFor null-guard, hover-reveal overlay).
+                        // The fixed `w-[270px]`/`m-8` sizing is dropped: Masonry's own
+                        // column-gap (`gap-4`) and per-item wrapper (`break-inside-avoid
+                        // mb-4`) already provide the gutter/spacing a masonry layout needs,
+                        // so the card itself now sizes to `w-full` of its column - keeping
+                        // the old `m-8` alongside `w-full` would have pushed the card wider
+                        // than its column (100% + horizontal margins), reintroducing the
+                        // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
+                        // just closed one layer up.
+                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full min-[2000px]:rounded-lg'
                             key={work._id}
                             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : -16 }}
                             transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                         >
-                            <div className="app__flex w-full h-[230px] relative min-[2000px]:h-[350px]"
-                            >
-                                {work.image && <img className="w-full h-full rounded-md object-cover" src={urlFor(work.image).url()} alt={work.name}/>}
-                                <motion.div
-                                    whileHover={{opacity: [0, 1]}}
-                                    transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
-                                    className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
+                            {/* Reference's `relative overflow-hidden p-4` image wrapper - the
+                                p-4 breathing room also means the image's own
+                                group-hover:scale-105 zoom grows into the padding rather than
+                                getting hard-clipped at the image's own rounded corners. The
+                                inner div below (unchanged bounds/positioning) is still exactly
+                                what the hover-reveal overlay is absolutely positioned against,
+                                so the eye/github overlay keeps covering only the image, not
+                                this new padding. */}
+                            <div className="relative overflow-hidden p-4">
+                                <div className="app__flex w-full h-[230px] relative min-[2000px]:h-[350px]"
                                 >
-                                    <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
-                                        <motion.div
-                                            whileInView={{scale: [0, 1]}}
-                                            viewport={{ once: true }}
-                                            whileHover={{scale: [1, 0.9]}}
-                                            transition={{duration: 0.25}}
-                                            className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                        >
-                                            <AiFillEye className="w-6 h-6 text-white"/>
-                                        </motion.div>
-                                    </a>
-                                    <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
-                                        <motion.div
-                                            whileInView={{scale: [0, 1]}}
-                                            viewport={{ once: true }}
-                                            whileHover={{scale: [1, 0.9]}}
-                                            transition={{duration: 0.25}}
-                                            className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                        >
-                                            <AiFillGithub className="w-6 h-6 text-white"/>
-                                        </motion.div>
-                                    </a>
-                                </motion.div>
+                                    {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).url()} alt={work.name}/>}
+                                    <motion.div
+                                        whileHover={{opacity: [0, 1]}}
+                                        transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
+                                        className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
+                                    >
+                                        <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                            <motion.div
+                                                whileInView={{scale: [0, 1]}}
+                                                viewport={{ once: true }}
+                                                whileHover={{scale: [1, 0.9]}}
+                                                transition={{duration: 0.25}}
+                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
+                                            >
+                                                <AiFillEye className="w-6 h-6 text-white"/>
+                                            </motion.div>
+                                        </a>
+                                        <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                            <motion.div
+                                                whileInView={{scale: [0, 1]}}
+                                                viewport={{ once: true }}
+                                                whileHover={{scale: [1, 0.9]}}
+                                                transition={{duration: 0.25}}
+                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
+                                            >
+                                                <AiFillGithub className="w-6 h-6 text-white"/>
+                                            </motion.div>
+                                        </a>
+                                    </motion.div>
+                                </div>
                             </div>
-                            <div className="app__flex p-2 w-full relative flex-col">
-                                <h4 className="bold-text mt-4 leading-body min-[2000px]:mt-12">
+                            <div className="p-5 min-[2000px]:p-6">
+                                <h4 className="bold-text leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
                                     {work.title}
                                 </h4>
-                                <p className="p-text" style={{marginTop: 10}}>{work.description}</p>
-                                <div
-                                    className='app__flex absolute py-2 px-4 rounded-full bg-white top-[-25px]'
-                                >
-                                    <p className="p-text">{work.tags[0]}</p>
+                                <p className="p-text">{work.description}</p>
+                                <div className="mt-3 flex items-center text-xs">
+                                    <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
+                                        {work.tags[0]}
+                                    </span>
                                 </div>
                             </div>
                         </motion.div>
