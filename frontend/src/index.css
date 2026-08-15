@@ -161,8 +161,25 @@ html, body {
     @apply flex-1 w-full flex-col py-16 px-8 max-[450px]:px-4 max-[450px]:pb-8;
   }
 
+  /* Content-width cap (max-w-[1440px] + mx-auto): every content section
+     (Header/About/Skills/Work/Testimonial/Footer) renders through
+     HOC/withAppWrap.js, which puts this `.app__container` class on each
+     section's outermost element - the single point that wraps all six
+     uniformly, so the cap lives here rather than in 6 separate Container
+     files. w-full still lets it fill all available width below 1440px
+     (mx-auto has no visible effect until the viewport exceeds the cap);
+     above 1440px it centers with equal margins instead of spanning the
+     full viewport. Deliberately NOT applied to the fixed-position chrome
+     (Navbar/SocialMedia/Navigation dot-rail/ScrollProgress bar/Cursor) -
+     those render in App.jsx as siblings of the wrapped sections, outside
+     any `.app__container`, and stay pinned to the real viewport edges as
+     designed. Circles.jsx's decorative absolute-positioned dots are a
+     child of this same `.app__container` (see withAppWrap.js) and use
+     percentage-based left/top offsets, so capping+centering this element
+     keeps them aligned with the now-centered content instead of spreading
+     across the full uncapped viewport width. */
   .app__container {
-    @apply w-full flex flex-row relative;
+    @apply w-full max-w-[1440px] mx-auto flex flex-row relative;
   }
 
   .app__container > * {
