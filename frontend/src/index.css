@@ -124,12 +124,15 @@ html, body {
   font-family: var(--font-base);
 }
 
-/* Section anchor targets (each Container's outer .app__container carries the
-   #home/#about/#work/... id via withAppWrap) need scroll-margin-top so the
-   fixed Navbar doesn't clip the section heading on scroll-to-anchor - a bug
-   independently confirmed 3 times across Rounds 3a/3b-color/3b-font QA
-   passes. --navbar-height + a 16px breathing-room gap (Space scale value). */
-.app__container {
+/* Section anchor targets (each Container's outer .app__section carries the
+   #home/#about/#work/... id via withAppWrap - moved here from .app__container
+   in the Round 6 full-bleed-background split, since the id now lives on the
+   new full-width outer element, not the 1440px-capped inner one) need
+   scroll-margin-top so the fixed Navbar doesn't clip the section heading on
+   scroll-to-anchor - a bug independently confirmed 3 times across Rounds
+   3a/3b-color/3b-font QA passes. --navbar-height + a 16px breathing-room gap
+   (Space scale value). */
+.app__section {
   scroll-margin-top: calc(var(--navbar-height) + 16px);
 }
 
@@ -146,12 +149,19 @@ html, body {
    of them ever pair `.app__flex`/`.app__wrapper` with a conflicting
    justify-content / align-items / flex-direction / padding utility, so
    `components`-layer placement (which Tailwind's `utilities` layer always wins over on a tie,
-   regardless of source order) changes nothing here. `.app__container`'s
-   pre-existing scroll-margin-top rule above is untouched; this just adds
-   its remaining layout properties (never combined with a conflicting
-   utility either - the per-section `classNames` strings passed into
-   withAppWrap are either scoped SCSS hook classes or, for Footer,
-   `bg-secondary`, which doesn't touch any property `.app__container` sets). */
+   regardless of source order) changes nothing here.
+
+   Round 6 follow-up (full-bleed background / constrained content split) -
+   `.app__container` used to be the single element wrapping every section AND
+   carrying the id + any background-color className (see withAppWrap.js's
+   pre-Round-6 history), which clipped a colored section's background (e.g.
+   Footer's `bg-secondary`) to the same 1440px cap as its content. Now split
+   into `.app__section` (new - full-width outer, carries id + background
+   className, see withAppWrap.js) and `.app__container` (inner, keeps the
+   1440px cap and gains the responsive content padding below). The per-section
+   `classNames` strings passed into withAppWrap are either scoped SCSS hook
+   classes or, for Footer, `bg-secondary` - both now land on `.app__section`,
+   never combined with a conflicting utility there either. */
 @layer components {
   .app__flex {
     @apply flex justify-center items-center;
@@ -161,25 +171,39 @@ html, body {
     @apply flex-1 w-full flex-col py-16 px-8 max-[450px]:px-4 max-[450px]:pb-8;
   }
 
-  /* Content-width cap (max-w-[1440px] + mx-auto): every content section
-     (Header/About/Skills/Work/Testimonial/Footer) renders through
-     HOC/withAppWrap.js, which puts this `.app__container` class on each
-     section's outermost element - the single point that wraps all six
-     uniformly, so the cap lives here rather than in 6 separate Container
-     files. w-full still lets it fill all available width below 1440px
-     (mx-auto has no visible effect until the viewport exceeds the cap);
-     above 1440px it centers with equal margins instead of spanning the
-     full viewport. Deliberately NOT applied to the fixed-position chrome
+  /* Full-width outer wrapper (see withAppWrap.js) - deliberately no
+     max-width, so a section's background-color className (only Footer's
+     `bg-secondary` today) fills the entire viewport width edge-to-edge
+     instead of being capped to the 1440px content box below. */
+  .app__section {
+    @apply w-full;
+  }
+
+  /* Content-width cap (max-w-[1440px] + mx-auto) + responsive gutter: every
+     content section (Header/About/Skills/Work/Testimonial/Footer) renders
+     through HOC/withAppWrap.js, which nests this `.app__container` class
+     inside each section's `.app__section` outer element - the single point
+     that wraps all six uniformly, so the cap lives here rather than in 6
+     separate Container files. w-full still lets it fill all available width
+     below 1440px (mx-auto has no visible effect until the viewport exceeds
+     the cap); above 1440px it centers with equal margins instead of spanning
+     the full viewport. Deliberately NOT applied to the fixed-position chrome
      (Navbar/SocialMedia/Navigation dot-rail/ScrollProgress bar/Cursor) -
-     those render in App.jsx as siblings of the wrapped sections, outside
-     any `.app__container`, and stay pinned to the real viewport edges as
-     designed. Circles.jsx's decorative absolute-positioned dots are a
-     child of this same `.app__container` (see withAppWrap.js) and use
+     those render in App.jsx as siblings of the wrapped sections, outside any
+     `.app__section`/`.app__container`, and stay pinned to the real viewport
+     edges as designed. Circles.jsx's decorative absolute-positioned dots are
+     a child of this same `.app__container` (see withAppWrap.js) and use
      percentage-based left/top offsets, so capping+centering this element
      keeps them aligned with the now-centered content instead of spreading
-     across the full uncapped viewport width. */
+     across the full uncapped `.app__section` outer element.
+
+     Responsive horizontal padding (px-4/md:px-5/lg:px-6 = 16px/20px/24px)
+     uses Tailwind's real default md(768px)/lg(1024px) breakpoints -
+     deliberately distinct from this codebase's own custom max-width
+     breakpoints (450px/1200px/2000px etc.) used elsewhere for
+     section-specific stacking/layout logic. */
   .app__container {
-    @apply w-full max-w-[1440px] mx-auto flex flex-row relative;
+    @apply w-full max-w-[1440px] mx-auto flex flex-row relative px-4 md:px-5 lg:px-6;
   }
 
   .app__container > * {
@@ -284,7 +308,7 @@ html, body {
    `body` - an ancestor those two elements never render - rather than
    themselves. Kept here as the app's established home for exactly this
    class of global, non-component-scoped rule (see the prefers-reduced-motion
-   block above and .app__container's scroll-margin-top rule earlier in this
+   block above and .app__section's scroll-margin-top rule earlier in this
    file). Native cursor is hidden only when the JS-computed `enabled` gate
    (see Cursor.jsx) is actually true AND this fine-pointer media query
    agrees - scoping both together keeps a single source of truth if the two
