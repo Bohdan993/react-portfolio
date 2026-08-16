@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { urlFor, client } from '../../Api/sanity';
 import { Masonry } from '../../Components/Masonry';
+import { AnimatedTabs } from '../../Components/AnimatedTabs';
 
 
 import './Work.scss';
@@ -22,27 +23,16 @@ import './Work.scss';
 // MUI <Chip>/<Tabs>. The MUI/Tailwind cascade-interaction caution that
 // applies elsewhere in this app doesn't apply to this file.
 
-
-// Filter chip classes: shared layout/typography/transition classes apply to
-// every chip regardless of state; state-specific classes (bg/text colors)
-// are appended based on whether this chip is the active filter. Kept as a
-// small helper (rather than one long ternary inline) since the JSX below is
-// already dense.
-//
-// The original Work.scss also excluded hover styling only for the active
-// chip (`:not(.item-active):hover`) and gated everything behind
-// `:not([aria-disabled="true"])` - `aria-disabled` is never actually set on
-// these chips anywhere in this component (dead/defensive CSS in the source
-// file), so that guard is dropped here rather than reproduced with an unused
-// Tailwind `aria-disabled:` variant.
-const getFilterChipClasses = (isActive) => {
-    const shared = 'app__work-filter-item app__flex p-text py-2 px-4 rounded-md font-bold cursor-pointer transition-[background-color,color] duration-base ease-standard m-2 active:bg-secondary-dark active:text-white min-[2000px]:py-4 min-[2000px]:px-8 min-[2000px]:rounded-lg';
-    const stateClasses = isActive
-        ? 'bg-secondary text-text-on-accent'
-        : 'bg-white text-black hover:bg-secondary-hover hover:text-text-on-accent';
-
-    return `${shared} ${stateClasses}`;
-};
+// Filter-chip visual markup (the old `getFilterChipClasses` helper +
+// inline row below) now lives in Components/AnimatedTabs - a presentation
+// layer over this component's own real `activeFilter` state (see
+// AnimatedTabs.jsx's own header comment for the full adaptation notes: the
+// sliding "bubble" highlight, the mix-blend-difference-vs-explicit-colors
+// decision, the shared radius/accent tokens). This component still owns
+// every bit of REAL behavior - `activeFilter` state, `onClickHandler`'s
+// actual grid filtering - AnimatedTabs is handed that state and a change
+// handler as controlled props (`activeTab`/`onChange`), it doesn't
+// duplicate or replace any of it.
 
 const classNames = [
     ['circle-2', 'circle-position-3', 'circle-type-1'],
@@ -90,29 +80,12 @@ const Work = () => {
             >
                 {t('my')} <span>{t('works')}</span>
             </h2>
-            <div className="flex flex-row justify-start items-center flex-wrap w-full mt-16 mb-8" role="group" aria-label="Filter works by category">
-                {['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All'].map((cat, i)=>{
-                    return (
-                        <div key={i}
-                            role="button"
-                            tabIndex={0}
-                            aria-pressed={activeFilter === cat}
-                            onClick={()=> onClickHandler(cat)}
-                            onKeyDown={(event)=> {
-                                if (event.key === 'Enter') {
-                                    onClickHandler(cat);
-                                } else if (event.key === ' ') {
-                                    event.preventDefault();
-                                    onClickHandler(cat);
-                                }
-                            }}
-                            className={getFilterChipClasses(activeFilter === cat)}
-                        >
-                        {cat}
-                        </div>
-                    )
-                })}
-            </div>
+            <AnimatedTabs
+                tabs={['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All']}
+                activeTab={activeFilter}
+                onChange={onClickHandler}
+                className="mt-16 mb-8"
+            />
             {/* Masonry (Round 5): CSS-columns layout (Components/Masonry) replaces
                 the previous `flex flex-wrap justify-center items-center`
                 container. Round 4c's per-item AnimatePresence enter/exit
