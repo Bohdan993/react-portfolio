@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
 // Testimonial) is OUT OF SCOPE for this pass and keeps passing the same
@@ -58,6 +58,33 @@ const CIRCLE_TYPE_MAP = {
     'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.84 },
 };
 
+// Parallax depth cue (scroll-linked, on top of the appear/float animation
+// below). Bigger circles read as "closer" to the viewer, so they get a
+// slightly larger vertical travel than small ones - a natural depth cue
+// rather than every circle drifting at one uniform rate. Range picked to
+// stay subtle per the design ask: total peak-to-peak travel (as a circle
+// crosses the viewport, `start end` -> `end start`) spans ~12px for the
+// smallest circles (40px) up to ~30px for the largest (300px) - verified
+// live via Playwright (see Circle below) to read as a gentle depth shift,
+// not a swoop.
+const PARALLAX_MIN_SIZE = 40;
+const PARALLAX_MAX_SIZE = 300;
+const PARALLAX_MIN_HALF_RANGE = 6; // => 12px total travel, smallest circles
+const PARALLAX_MAX_HALF_RANGE = 15; // => 30px total travel, largest circles
+
+// Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
+// utility (already resolved per-circle from CIRCLE_CLASS_MAP by the Circles
+// component below) so parallax distance can scale with size without
+// threading a whole new prop through every Circles call-site's
+// `classNames` triples.
+const getParallaxHalfRange = (positionClassName) => {
+    const match = positionClassName.match(/w-\[(\d+)px\]/);
+    const size = match ? Number(match[1]) : PARALLAX_MIN_SIZE;
+    const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
+    const t = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
+    return PARALLAX_MIN_HALF_RANGE + t * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
+};
+
 // Adapted (technique only, not literal code) from a Next.js/TSX
 // "FloatingBubblesBackground" reference's `<motion.circle>` sub-component:
 // each bubble there fades/scales in from nothing, then drifts forever
@@ -89,9 +116,26 @@ const CIRCLE_TYPE_MAP = {
 // happens, just instantly; only the perpetual drift/pulse - purely
 // decorative, looping forever - is skipped, which is exactly the class of
 // motion `prefers-reduced-motion` exists to suppress.
-const Circle = ({ className, restOpacity }) => {
+// Two-DOM-node structure (required for the parallax below to coexist with
+// the appear/float animation): framer-motion's `animate`/`whileInView`
+// keyframes and a scroll-linked motion value both ultimately want to drive
+// the same `transform` CSS property, and on a single element the
+// `animate`-driven system wins every frame, silently discarding whichever
+// value came in via `style`. Splitting into an OUTER wrapper (parallax only)
+// and an INNER circle (appear/float only) sidesteps this entirely - two
+// separate elements each get their own transform context, and the INNER
+// element's transform then composes additively on top of the OUTER's when
+// the browser paints, with no fight over which system "wins".
+//
+// - OUTER: carries the position + size classes (so it occupies the exact
+//   same box the old single div did) and the scroll-linked `y` parallax
+//   style. No appear/float logic lives here.
+// - INNER: `absolute inset-0 rounded-full` + the gradient, and every bit of
+//   the existing appear-in/float animation, unchanged.
+const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
     const shouldReduceMotion = useReducedMotion();
     const [hasAppeared, setHasAppeared] = useState(false);
+    const wrapperRef = useRef(null);
 
     // Stable per-instance randomization - computed once (lazy ref init, not
     // re-rolled on every render) so a given circle keeps the same duration/
@@ -107,6 +151,26 @@ const Circle = ({ className, restOpacity }) => {
     }
     const { duration, driftX, driftY } = driftRef.current;
 
+    // Per-circle parallax half-range, sized once from this circle's own
+    // width (see getParallaxHalfRange above) and kept stable for the
+    // component's lifetime the same way driftRef is.
+    const halfRangeRef = useRef(null);
+    if (halfRangeRef.current === null) {
+        halfRangeRef.current = getParallaxHalfRange(positionClassName);
+    }
+    const halfRange = halfRangeRef.current;
+
+    // Scoped to this circle's OWN wrapper box (not a global page-scroll
+    // percentage, which would barely move across a long page). `offset`
+    // spans the entire time the circle is passing through the viewport:
+    // from the moment its top edge reaches the viewport bottom, to the
+    // moment its bottom edge reaches the viewport top.
+    const { scrollYProgress } = useScroll({
+        target: wrapperRef,
+        offset: ['start end', 'end start'],
+    });
+    const parallaxY = useTransform(scrollYProgress, [0, 1], [-halfRange, halfRange]);
+
     const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
     const floatAnimate = {
         opacity: [restOpacity, restOpacity * 0.7, restOpacity],
@@ -117,35 +181,46 @@ const Circle = ({ className, restOpacity }) => {
 
     return (
         <motion.div
-            className={`circle absolute rounded-full ${className}`}
-            initial={{
-                opacity: shouldReduceMotion ? restOpacity : 0,
-                scale: shouldReduceMotion ? 1 : 0.8,
-            }}
-            whileInView={hasAppeared && !shouldReduceMotion ? floatAnimate : restingAnimate}
-            // `amount: 0` (not the `0.2` used elsewhere in this codebase, e.g.
-            // withMotionWrap.js/AnimatedTabs.jsx's real content reveals) -
-            // deliberate, not copy-paste drift. These circles are oversized
-            // decorative blobs deliberately positioned by CIRCLE_CLASS_MAP so
-            // many sit mostly (sometimes >80%) off the edge of their section
-            // on narrow viewports (e.g. `circle-position-3`'s `left-[84%]`
-            // combined with a 300px-wide `circle-1` box overflows a ~390px
-            // mobile viewport almost entirely). A 0.2 (20%-visible) threshold
-            // measured live on mobile: several circles never reached 20%
-            // intersection at any scroll position and so never appeared at
-            // all - a real regression versus the pre-animation static divs,
-            // which had no visibility gate. `amount: 0` fires as soon as any
-            // pixel intersects, which is the correct bar for a background
-            // decoration that only needs to *exist* once its section is
-            // anywhere near view.
-            viewport={{ once: true, amount: 0 }}
-            onAnimationComplete={() => setHasAppeared(true)}
-            transition={
-                hasAppeared && !shouldReduceMotion
-                    ? { duration, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
-                    : { duration: shouldReduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }
-            }
-        />
+            ref={wrapperRef}
+            className={`absolute ${positionClassName}`}
+            // Reduced motion: pure decorative scroll-driven movement, exactly
+            // what `prefers-reduced-motion` exists to suppress - skipped
+            // entirely (static `0`) rather than collapsed to a no-op
+            // transform, mirroring how the appear-in below still happens
+            // (just instantly) while only the perpetual drift is skipped.
+            style={{ y: shouldReduceMotion ? 0 : parallaxY }}
+        >
+            <motion.div
+                className={`circle absolute inset-0 rounded-full ${gradientClassName}`}
+                initial={{
+                    opacity: shouldReduceMotion ? restOpacity : 0,
+                    scale: shouldReduceMotion ? 1 : 0.8,
+                }}
+                whileInView={hasAppeared && !shouldReduceMotion ? floatAnimate : restingAnimate}
+                // `amount: 0` (not the `0.2` used elsewhere in this codebase, e.g.
+                // withMotionWrap.js/AnimatedTabs.jsx's real content reveals) -
+                // deliberate, not copy-paste drift. These circles are oversized
+                // decorative blobs deliberately positioned by CIRCLE_CLASS_MAP so
+                // many sit mostly (sometimes >80%) off the edge of their section
+                // on narrow viewports (e.g. `circle-position-3`'s `left-[84%]`
+                // combined with a 300px-wide `circle-1` box overflows a ~390px
+                // mobile viewport almost entirely). A 0.2 (20%-visible) threshold
+                // measured live on mobile: several circles never reached 20%
+                // intersection at any scroll position and so never appeared at
+                // all - a real regression versus the pre-animation static divs,
+                // which had no visibility gate. `amount: 0` fires as soon as any
+                // pixel intersects, which is the correct bar for a background
+                // decoration that only needs to *exist* once its section is
+                // anywhere near view.
+                viewport={{ once: true, amount: 0 }}
+                onAnimationComplete={() => setHasAppeared(true)}
+                transition={
+                    hasAppeared && !shouldReduceMotion
+                        ? { duration, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
+                        : { duration: shouldReduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }
+                }
+            />
+        </motion.div>
     );
 };
 
@@ -156,12 +231,22 @@ const Circles = ({classNames = []}) => {
                 classNames.map(c => {
                     const typeToken = c.find(token => CIRCLE_TYPE_MAP[token]);
                     const { gradient = '', restOpacity = 1 } = typeToken ? CIRCLE_TYPE_MAP[typeToken] : {};
-                    const resolvedClasses = c
-                        .map(token => (CIRCLE_TYPE_MAP[token] ? gradient : CIRCLE_CLASS_MAP[token] || ''))
+                    // Position + size tokens go on the OUTER wrapper; the
+                    // gradient class goes on the INNER circle. See the
+                    // Circle component above for why these must live on two
+                    // separate elements.
+                    const positionClassName = c
+                        .filter(token => !CIRCLE_TYPE_MAP[token])
+                        .map(token => CIRCLE_CLASS_MAP[token] || '')
                         .join(' ');
 
                     return (
-                        <Circle key={c.join(' ')} className={resolvedClasses} restOpacity={restOpacity} />
+                        <Circle
+                            key={c.join(' ')}
+                            positionClassName={positionClassName}
+                            gradientClassName={gradient}
+                            restOpacity={restOpacity}
+                        />
                     )
                 })
             }
