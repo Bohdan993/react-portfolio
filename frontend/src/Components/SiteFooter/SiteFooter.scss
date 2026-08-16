@@ -1,0 +1,23 @@
+// The GitHub/LinkedIn links' focus-ring needs the shared _focus.scss mixin's
+// exact 3-rule sequence (:focus / :focus:not(:focus-visible) /
+// :focus-visible) - see _focus.scss's own "Never remove an outline: none
+// without invoking this mixin somewhere for that same rule-set" warning, and
+// SocialMedia.scss/Footer.scss for the same pattern on every other
+// focusable-control in this app. Everything else about these links
+// (layout/spacing/color/hover) is Tailwind utilities in SiteFooter.jsx.
+@import '../../styles/focus';
+
+.app__site-footer-link {
+  &:focus {
+    @include focus-ring;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

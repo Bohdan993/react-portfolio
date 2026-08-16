@@ -12,6 +12,7 @@ import { SocialMedia } from '../SocialMedia';
 import { Navigation } from '../Navigation';
 import { ScrollProgress } from '../ScrollProgress';
 import { Cursor } from '../Cursor';
+import { SiteFooter } from '../SiteFooter';
 import { createTheme, ThemeProvider } from '@material-ui/core';
 import { MotionConfig } from 'framer-motion';
 
@@ -115,6 +116,7 @@ function App() {
             <Skills></Skills>
             <Testimonial></Testimonial>
             <Footer></Footer>
+            <SiteFooter/>
           </div>
         </MotionConfig>
       </ThemeProvider>

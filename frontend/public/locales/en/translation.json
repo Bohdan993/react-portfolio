@@ -17,5 +17,6 @@
   "hero_headline_line2": "Developer",
   "hero_subtext": "Your trusted tech partner — 7+ years building high-performance, pixel-perfect, production-ready products without missed deadlines, technical debt, or budget overruns.",
   "hero_bullet_1": "Highly skilled at progressive enhancement, design systems & UI Engineering.",
-  "hero_bullet_2": "7+ years delivering 20+ high-impact projects across E-commerce, SaaS, Fintech, and Corporate Web for clients across Europe and beyond."
+  "hero_bullet_2": "7+ years delivering 20+ high-impact projects across E-commerce, SaaS, Fintech, and Corporate Web for clients across Europe and beyond.",
+  "footer_copyright": "Copyright © {{year}} {{name}}. All rights reserved."
 }
