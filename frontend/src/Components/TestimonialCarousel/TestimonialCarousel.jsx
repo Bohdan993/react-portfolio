@@ -98,6 +98,70 @@ import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-
 // `TestimonialCarousel`'s own render body, looped a variable 3-4 times per
 // render as cards enter/exit, would violate the rules of hooks (unstable
 // call count) and wouldn't resolve to the right per-card context anyway.
+//
+// Direction-specific divider-widening fix (found via live Playwright
+// measurement, prompted by a user report that only clicking "Previous" - not
+// "Next" - briefly widens the gap between the 2nd and 3rd card before it
+// snaps back): the decorative divider strip rendered between cards (see
+// `TestimonialDivider` below) is a plain, non-`motion` div with no
+// `layout`/exit animation of its own, but it lives inside the SAME
+// AnimatePresence child as its neighboring `TestimonialCard` - the
+// `<React.Fragment key={item.id}>` in the `.map()` further down. Only the
+// CARD was switched to `position: absolute` while exiting (via the
+// `useIsPresent()` fix above); the plain divider stayed a normal static flex
+// item for the card's whole ~500ms fade-out, so the row briefly held an
+// EXTRA divider-width gap until the Fragment actually unmounted, then
+// snapped back down to its correct width - exactly the reported symptom.
+// Measured directly (1440px, real 10-item Sanity dataset): clicking
+// "Previous" held 3 rendered divider elements from t=0ms through ~t=490ms,
+// dropping to the correct 2 only at ~t=540ms once the exiting Fragment
+// unmounted; clicking "Next" stayed at 2 dividers the entire time.
+//
+// Root cause of the asymmetry is `useTestimonialCarousel`'s rotation math:
+// clicking "previous" always evicts the item currently at `visibleItems`
+// array index 2 ("right") - whose Fragment DOES own a divider, since the
+// `.map()` below renders one for every `index > 0`. Clicking "next" always
+// evicts index 0 ("left") - whose Fragment has no divider at all (`index >
+// 0` is false there). So only the item removed by "previous" ever leaves a
+// stray divider behind mid-exit; "next" never did.
+//
+// Fix: `TestimonialDivider` reads `useIsPresent()` too. It resolves to the
+// exact same boolean as the neighboring `TestimonialCard`'s own read,
+// because both are siblings inside the same keyed Fragment, i.e. the same
+// `PresenceChild`-provided `PresenceContext` subtree - so the divider now
+// pulls itself out of flex flow in lockstep with its card the instant either
+// begins exiting, instead of lingering behind alone.
+//
+// Checked directly against the reference (21st.dev's embedded demo bundle,
+// same "Testimonial3" component this was adapted from, at 1400px with its
+// own real 5-item dataset): it doesn't hit this bug at all, but for a
+// different reason - it never cross-fades an exiting card in the first
+// place. Frame-sampled every ~30-45ms across full transitions in both
+// directions: an evicted item's Fragment (card + divider together) simply
+// disappears in the very same render as the click - no card there ever
+// measured `opacity` declining from 1, only the newly-entering card animates
+// (0 -> 1); divider count held at a constant 2 and every card stayed
+// `position: relative` the whole time, in both directions. That's a
+// different structural choice (no exit-fade overlap to manage in the first
+// place) than this project's own deliberate `useIsPresent()`/`position:
+// absolute` exit-fade added in the prior stutter fix, which this fix is
+// explicitly meant to preserve rather than revert - so the divider is
+// brought in line with the card's existing exit treatment rather than
+// removing the card's exit-fade to match the reference's simpler behavior.
+const TestimonialDivider = () => {
+    const isPresent = useIsPresent();
+
+    return (
+        <div
+            aria-hidden="true"
+            className="hidden md:block w-[10px] sm:w-[20px] shrink-0"
+            style={{ position: isPresent ? 'relative' : 'absolute', top: isPresent ? undefined : 0 }}
+        >
+            <div className="absolute inset-0 h-full w-full bg-[repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,transparent_0,transparent_50%)] bg-[length:10px_10px] text-lightGray opacity-50" />
+        </div>
+    );
+};
+
 const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
     const isPresent = useIsPresent();
 
@@ -205,14 +269,7 @@ const TestimonialCarousel = ({ visibleItems, total }) => {
 
                             return (
                                 <React.Fragment key={item.id}>
-                                    {index > 0 && (
-                                        <div
-                                            aria-hidden="true"
-                                            className="hidden md:block w-[10px] sm:w-[20px] relative shrink-0"
-                                        >
-                                            <div className="absolute inset-0 h-full w-full bg-[repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,transparent_0,transparent_50%)] bg-[length:10px_10px] text-lightGray opacity-50" />
-                                        </div>
-                                    )}
+                                    {index > 0 && <TestimonialDivider />}
                                     <TestimonialCard
                                         item={item}
                                         isCenter={isCenter}
