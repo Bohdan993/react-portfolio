@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-motion';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
@@ -67,6 +67,116 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 // precedent as Masonry's own single-item handling. With 0 or 1 item there's
 // nothing to page through, so the prev/next controls aren't rendered at
 // all (mirrors Testimonial.jsx's pre-existing zero-testimonials guard).
+//
+// Exit-vs-`layout` fix (found via live Playwright inspection, not present in
+// the pasted reference's own comments): with a plain `<AnimatePresence>`,
+// the card that's leaving (old "left") stays a normal, `position: static`
+// flex item for its whole ~500ms fade-out - so the centered flex row
+// briefly holds 4 full-width cards instead of 3, which drags the two
+// surviving cards' `layout` FLIP animation to the WRONG intermediate rest
+// position, immediately followed by a second, jarring correction-jump once
+// the exiting card actually unmounts and the row recomputes down to 3.
+// Measured directly: surviving cards settled around x=400/720/1040 by
+// ~440ms, then abruptly re-shifted by another ~130px starting ~560ms - a
+// visible stutter, not the reference's intended single smooth slide.
+// Framer Motion's own fix for exactly this is `<AnimatePresence
+// mode="popLayout">`, which auto-switches exiting elements to `position:
+// absolute` so siblings can FLIP straight to their true final position -
+// but that `mode` prop doesn't exist at all in this repo's pinned v6.5.1
+// (confirmed directly in node_modules/framer-motion's AnimatePresence
+// source: only the legacy boolean `exitBeforeEnter` is read, no `mode`).
+// `useIsPresent()` is available in v6.5.1 though, so `TestimonialCard`
+// below manually reproduces popLayout per-card: while a card is exiting
+// (`isPresent === false`) it switches itself to `position: absolute`
+// (anchored to the now-`relative` row wrapper), pulling it out of flex flow
+// immediately so the remaining cards' `layout` FLIP targets the correct
+// final slot from the start - one clean simultaneous slide, no stutter.
+//
+// This has to be its own component (rather than inline in the `.map()`
+// below) because `useIsPresent()` reads the nearest `PresenceContext`, which
+// framer-motion's `AnimatePresence` provides one-per-child via its internal
+// `PresenceChild` wrapper - calling the hook directly inside
+// `TestimonialCarousel`'s own render body, looped a variable 3-4 times per
+// render as cards enter/exit, would violate the rules of hooks (unstable
+// call count) and wouldn't resolve to the right per-card context anyway.
+const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
+    const isPresent = useIsPresent();
+
+    return (
+        <motion.div
+            layout
+            initial={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: shouldReduceMotion ? 'tween' : 'spring' }}
+            style={{
+                willChange: 'transform, opacity',
+                position: isPresent ? 'relative' : 'absolute',
+                top: isPresent ? undefined : 0,
+            }}
+            aria-current={isCenter ? 'true' : undefined}
+            data-testid={isCenter ? 'testimonial-card-center' : undefined}
+            className={`flex flex-col justify-between rounded-none border p-8 w-full md:w-[300px] shrink-0 overflow-hidden ${
+                isCenter
+                    ? 'bg-secondary border-secondary text-text-on-accent z-20'
+                    : 'hidden md:flex bg-white border-lightGray text-gray z-0'
+            }`}
+        >
+            {!isCenter && item.position === 'left' && (
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-10 bg-gradient-to-r from-white via-white/40 to-transparent pointer-events-none"
+                />
+            )}
+            {!isCenter && item.position === 'right' && (
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-10 bg-gradient-to-l from-white via-white/40 to-transparent pointer-events-none"
+                />
+            )}
+            {/* The visual smart-quote marks are pure CSS generated content
+                (before/after pseudo-elements), not literal characters in the
+                JSX text - this keeps the accessible/DOM text content exactly
+                equal to the real quote string (matching Testimonial.test.js's
+                existing exact-text assertions, e.g. getByText('Feedback one')),
+                rather than polluting it with decorative punctuation. */}
+            <p
+                className={`text-xl md:text-[1.6rem] font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
+                    isCenter ? 'text-text-on-accent' : 'text-black blur-[1px] opacity-70'
+                }`}
+            >
+                {item.quote}
+            </p>
+            <div className="flex items-center gap-4 mt-auto">
+                {item.imageUrl && (
+                    <img
+                        src={item.imageUrl}
+                        alt={item.name}
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        className={`w-12 h-12 rounded-full object-cover object-top border-2 ${
+                            isCenter ? 'border-black' : 'border-secondary'
+                        }`}
+                    />
+                )}
+                <div className="flex flex-col text-left">
+                    <span
+                        className={`font-bold text-lg ${
+                            isCenter ? 'text-text-on-accent' : 'text-secondary-dark'
+                        }`}
+                    >
+                        {item.name}
+                    </span>
+                    <span className={`text-sm ${isCenter ? 'text-text-on-accent' : 'text-gray'}`}>
+                        {item.role}
+                    </span>
+                </div>
+            </div>
+        </motion.div>
+    );
+};
+
 const TestimonialCarousel = ({ items }) => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const shouldReduceMotion = useReducedMotion();
@@ -129,7 +239,11 @@ const TestimonialCarousel = ({ items }) => {
     return (
         <div className="w-full flex flex-col items-center">
             <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
-                <div className="flex flex-row items-stretch justify-center w-full">
+                {/* `relative` here (not on the old per-card motion.div) is the
+                    positioned ancestor an exiting card anchors to once it
+                    switches itself to `position: absolute` - see
+                    TestimonialCard's `useIsPresent()` fix above. */}
+                <div className="relative flex flex-row items-stretch justify-center w-full">
                     <AnimatePresence>
                         {visibleItems.map((item, index) => {
                             const isCenter = item.position === 'center';
@@ -144,73 +258,11 @@ const TestimonialCarousel = ({ items }) => {
                                             <div className="absolute inset-0 h-full w-full bg-[repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,transparent_0,transparent_50%)] bg-[length:10px_10px] text-lightGray opacity-50" />
                                         </div>
                                     )}
-                                    <motion.div
-                                        layout
-                                        initial={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-                                        transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: shouldReduceMotion ? 'tween' : 'spring' }}
-                                        style={{ willChange: 'transform, opacity' }}
-                                        aria-current={isCenter ? 'true' : undefined}
-                                        data-testid={isCenter ? 'testimonial-card-center' : undefined}
-                                        className={`relative flex flex-col justify-between rounded-none border p-8 w-full md:w-[300px] shrink-0 overflow-hidden ${
-                                            isCenter
-                                                ? 'bg-secondary border-secondary text-text-on-accent z-20'
-                                                : 'hidden md:flex bg-white border-lightGray text-gray z-0'
-                                        }`}
-                                    >
-                                        {!isCenter && item.position === 'left' && (
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute inset-0 z-10 bg-gradient-to-r from-white via-white/40 to-transparent pointer-events-none"
-                                            />
-                                        )}
-                                        {!isCenter && item.position === 'right' && (
-                                            <div
-                                                aria-hidden="true"
-                                                className="absolute inset-0 z-10 bg-gradient-to-l from-white via-white/40 to-transparent pointer-events-none"
-                                            />
-                                        )}
-                                        {/* The visual smart-quote marks are pure CSS generated content
-                                            (before/after pseudo-elements), not literal characters in the
-                                            JSX text - this keeps the accessible/DOM text content exactly
-                                            equal to the real quote string (matching Testimonial.test.js's
-                                            existing exact-text assertions, e.g. getByText('Feedback one')),
-                                            rather than polluting it with decorative punctuation. */}
-                                        <p
-                                            className={`text-xl md:text-[1.6rem] font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
-                                                isCenter ? 'text-text-on-accent' : 'text-black blur-[1px] opacity-70'
-                                            }`}
-                                        >
-                                            {item.quote}
-                                        </p>
-                                        <div className="flex items-center gap-4 mt-auto">
-                                            {item.imageUrl && (
-                                                <img
-                                                    src={item.imageUrl}
-                                                    alt={item.name}
-                                                    width={48}
-                                                    height={48}
-                                                    loading="lazy"
-                                                    className={`w-12 h-12 rounded-full object-cover object-top border-2 ${
-                                                        isCenter ? 'border-black' : 'border-secondary'
-                                                    }`}
-                                                />
-                                            )}
-                                            <div className="flex flex-col text-left">
-                                                <span
-                                                    className={`font-bold text-lg ${
-                                                        isCenter ? 'text-text-on-accent' : 'text-secondary-dark'
-                                                    }`}
-                                                >
-                                                    {item.name}
-                                                </span>
-                                                <span className={`text-sm ${isCenter ? 'text-text-on-accent' : 'text-gray'}`}>
-                                                    {item.role}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </motion.div>
+                                    <TestimonialCard
+                                        item={item}
+                                        isCenter={isCenter}
+                                        shouldReduceMotion={shouldReduceMotion}
+                                    />
                                 </React.Fragment>
                             );
                         })}
