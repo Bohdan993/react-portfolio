@@ -94,7 +94,7 @@ const AnimatedTabs = ({ tabs, activeTab, onChange, className = '' }) => {
 
     return (
         <div
-            className={`flex flex-row justify-start items-center flex-wrap w-full ${className}`}
+            className={`flex flex-row justify-center items-center flex-wrap w-full ${className}`}
             role="group"
             aria-label="Filter works by category"
         >
