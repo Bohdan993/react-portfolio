@@ -21,6 +21,15 @@
   background-position: center;
   background-repeat: repeat;
 
+  // The shared .app__container (index.css) has no explicit height, so it
+  // collapses to its content's height instead of filling `.home-container`'s
+  // 100vh. Confirmed via DevTools that `height: 100%` here is the fix -
+  // scoped to `#home` only, same reasoning as the `.app__wrapper` override
+  // below (shared HOC element, out of scope for a global index.css change).
+  .app__container {
+    height: 100%;
+  }
+
   // Disable the shared .app__wrapper's default page padding/copyright for
   // the hero section only - Header supplies its own padding via the
   // `.app__header` Tailwind classes in Header.jsx instead.
