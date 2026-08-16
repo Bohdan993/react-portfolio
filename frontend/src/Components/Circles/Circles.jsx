@@ -48,14 +48,15 @@ const CIRCLE_CLASS_MAP = {
 // itself via framer-motion, and an inline style always wins the cascade over
 // a Tailwind utility class - keeping opacity as a static class here would
 // have made the animated value silently override each circle-type's
-// intentional resting opacity (0.28/0.35/0.53/0.84) with whatever the
-// animation happened to be mid-cycle.
+// intentional resting opacity (0.14/0.18/0.27/0.42 - halved from an earlier
+// 0.28/0.35/0.53/0.84 pass to read ~50% paler while preserving each type's
+// relative weight) with whatever the animation happened to be mid-cycle.
 const CIRCLE_TYPE_MAP = {
-    'circle-type-1': { gradient: 'bg-[linear-gradient(to_right_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.53 },
-    'circle-type-2': { gradient: 'bg-[linear-gradient(to_left,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.28 },
-    'circle-type-3': { gradient: 'bg-[linear-gradient(to_right_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.35 },
-    'circle-type-4': { gradient: 'bg-[linear-gradient(to_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.53 },
-    'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.84 },
+    'circle-type-1': { gradient: 'bg-[linear-gradient(to_right_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.27 },
+    'circle-type-2': { gradient: 'bg-[linear-gradient(to_left,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.14 },
+    'circle-type-3': { gradient: 'bg-[linear-gradient(to_right_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.18 },
+    'circle-type-4': { gradient: 'bg-[linear-gradient(to_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.27 },
+    'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.42 },
 };
 
 // Parallax depth cue (scroll-linked, on top of the appear/float animation
@@ -84,10 +85,14 @@ const CIRCLE_TYPE_MAP = {
 // movement roughly an order of magnitude above the ambient float during an
 // actual scroll gesture, so it reads as scroll-driven - while staying inside
 // the "gentle depth shift, not a swoop" band the design ask called for.
+//
+// Tripled (30/75 -> 90/225) per a later design pass asking for a
+// noticeably larger parallax shift: largest circles now travel 450px over
+// that ~1200px window, smallest 180px over their ~940px window.
 const PARALLAX_MIN_SIZE = 40;
 const PARALLAX_MAX_SIZE = 300;
-const PARALLAX_MIN_HALF_RANGE = 30; // => 60px total travel, smallest circles
-const PARALLAX_MAX_HALF_RANGE = 75; // => 150px total travel, largest circles
+const PARALLAX_MIN_HALF_RANGE = 90; // => 180px total travel, smallest circles
+const PARALLAX_MAX_HALF_RANGE = 225; // => 450px total travel, largest circles
 
 // Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
 // utility (already resolved per-circle from CIRCLE_CLASS_MAP by the Circles
