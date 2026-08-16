@@ -121,7 +121,7 @@ const Work = () => {
                         // than its column (100% + horizontal margins), reintroducing the
                         // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
                         // just closed one layer up.
-                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full min-[2000px]:rounded-lg'
+                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full min-[2000px]:rounded-2xl'
                             key={work._id}
                             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
                             animate={{ opacity: 1, y: 0 }}

@@ -179,7 +179,7 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
             }}
             aria-current={isCenter ? 'true' : undefined}
             data-testid={isCenter ? 'testimonial-card-center' : undefined}
-            className={`flex flex-col justify-between rounded-none border p-8 w-full md:w-[300px] shrink-0 overflow-hidden ${
+            className={`flex flex-col justify-between rounded-xl border p-8 w-full md:w-[300px] shrink-0 overflow-hidden ${
                 isCenter
                     ? 'bg-secondary border-secondary text-text-on-accent z-20'
                     : 'hidden md:flex bg-white border-lightGray text-gray z-0'
