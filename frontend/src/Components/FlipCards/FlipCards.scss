@@ -1,7 +1,7 @@
 @import '../../styles/focus';
 
-// Bare marker class (same convention as Navigation.scss/SocialMedia.scss/
-// Work.scss - see each of their own header comments): every other visual
+// Bare marker class (same convention as Navigation.scss/Work.scss - see
+// each of their own header comments): every other visual
 // property of this card lives inline as Tailwind classes on FlipCards.jsx,
 // this file exists only so the shared `_focus.scss` mixin's exact 3-rule
 // focus-ring sequence (outline + box-shadow halo, using this app's own

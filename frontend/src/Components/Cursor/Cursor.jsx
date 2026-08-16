@@ -9,7 +9,7 @@ import { useReducedMotion } from 'framer-motion';
 // comment there), the app's established home for exactly this class of
 // global, non-component-scoped rule (prefers-reduced-motion, .app__section
 // scroll-margin-top). z-20: current max in the stack is 10 (Navigation
-// dot-rail / SocialMedia rail) - 20 clears that with headroom. pointer-events
+// dot-rail) - 20 clears that with headroom. pointer-events
 // -none is mandatory on both - without it this overlay would swallow every
 // click on the page.
 const SHARED_CURSOR_CLASSES = 'fixed top-0 left-0 z-20 pointer-events-none rounded-full';
@@ -18,7 +18,7 @@ const SHARED_CURSOR_CLASSES = 'fixed top-0 left-0 z-20 pointer-events-none round
 // gate-check below - native <a>/<button>, ARIA role="button" custom
 // controls, and MUI's .MuiButtonBase-root (Work filter chips, Testimonial
 // prev/next arrows, and any other ButtonBase-driven control). Covers
-// Navbar links, Navigation scroll-spy dots, SocialMedia icons, Work filter
+// Navbar links, Navigation scroll-spy dots, SiteFooter icons, Work filter
 // chips, Testimonial controls, and Footer links with zero per-component
 // wiring - purely via document-level event delegation.
 const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .MuiButtonBase-root';

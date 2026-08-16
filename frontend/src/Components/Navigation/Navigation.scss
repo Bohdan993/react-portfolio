@@ -5,7 +5,7 @@
 // Navigation.jsx instead of staying shared). What remains is genuinely NOT
 // expressible as a Tailwind className, for the same reason documented in
 // Header.scss/Skills.scss/Work.scss/Testimonial.scss/Footer.scss/
-// SocialMedia.scss for their own focus-ring residuals.
+// SiteFooter.scss for their own focus-ring residuals.
 //
 // The scroll-spy dots' focus-ring needs the shared _focus.scss mixin's exact
 // 3-rule sequence (:focus / :focus:not(:focus-visible) / :focus-visible) -

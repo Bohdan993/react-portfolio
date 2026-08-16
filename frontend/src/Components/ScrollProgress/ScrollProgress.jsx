@@ -21,11 +21,11 @@ const ScrollProgress = () => {
 
     return (
         // Fixed to the viewport, above the glass Navbar (z-[2]) but below the
-        // Navigation dot-rail / SocialMedia rail (z-index: 10, both vertically
-        // centered / bottom-pinned so they never overlap this thin top strip
-        // anyway). origin-left (transform-origin: 0% 50%, same as "left")
-        // + scaleX (rather than animating width) keeps this GPU-composited
-        // instead of triggering layout on every scroll frame.
+        // Navigation dot-rail (z-index: 10, vertically centered so it never
+        // overlaps this thin top strip anyway). origin-left
+        // (transform-origin: 0% 50%, same as "left") + scaleX (rather than
+        // animating width) keeps this GPU-composited instead of triggering
+        // layout on every scroll frame.
         <motion.div
             className="fixed top-0 left-0 w-full h-[3px] z-[3] bg-secondary-dark origin-left"
             style={{ scaleX: scrollYProgress }}

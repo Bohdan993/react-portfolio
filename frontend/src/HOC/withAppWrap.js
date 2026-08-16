@@ -4,16 +4,19 @@ import {Circles} from '../Components/Circles';
 // Full-bleed background / constrained content split (Round 6 follow-up to the
 // 1440px content cap). Before this, `.app__container` alone carried BOTH the
 // section's id/background-color className AND the max-w-[1440px] mx-auto cap,
-// so a colored section's background (e.g. Footer's `bg-secondary`) was
+// so a colored section's background (e.g. Footer's old `bg-secondary`) was
 // clipped to the same 1440px box as its content instead of spanning the full
 // viewport edge-to-edge. Now split into two nested elements:
 // - OUTER (`.app__section`): carries the section's id (anchor-scroll target,
 //   e.g. Header.scss's `#home`) and any background-color classNames passed
-//   into withAppWrap (only Footer passes one - `bg-secondary`; Header/About/
-//   Skills/Work/Testimonial only pass their own scoped SCSS hook class, e.g.
-//   `home-container`/`work-container`, which sets no background). `w-full`
-//   with no max-width so the background (when present) fills the full
-//   viewport width regardless of the 1440px cap below.
+//   into withAppWrap. Every section (Header/About/Skills/Work/Testimonial/
+//   Footer) currently passes only its own scoped SCSS hook class (e.g.
+//   `home-container`/`work-container`/`footer-container`), none of which set
+//   a background - Footer's contact section reverted from a `bg-secondary`
+//   background-color className back to this same hook-class convention once
+//   its background became transparent (see Footer.jsx/Footer.scss). `w-full`
+//   with no max-width so a background (if a future section passes one) would
+//   still fill the full viewport width regardless of the 1440px cap below.
 // - INNER (`.app__container`): keeps the pre-existing max-w-[1440px] mx-auto
 //   cap + `relative` (Circles' positioning root) + the new responsive
 //   horizontal padding, and is what actually renders Circles + the section's

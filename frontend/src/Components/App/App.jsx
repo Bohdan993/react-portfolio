@@ -8,7 +8,6 @@ import { Skills } from '../../Container/Skills';
 import { Testimonial } from '../../Container/Testimonial';
 import { Work } from '../../Container/Work';
 import { Navbar } from '../Navbar';
-import { SocialMedia } from '../SocialMedia';
 import { Navigation } from '../Navigation';
 import { ScrollProgress } from '../ScrollProgress';
 import { Cursor } from '../Cursor';
@@ -107,7 +106,6 @@ function App() {
           <div className="bg-primary font-base overflow-hidden">
             <ScrollProgress/>
             <Cursor/>
-            <SocialMedia/>
             <Navigation active={activeSection}/>
             <Navbar active={activeSection}></Navbar>
             <Header></Header>

@@ -63,9 +63,10 @@
      measures 4.549:1 - clears 4.5:1 with margin. Every other call site uses
      this token as a heading/accent color against white/light backgrounds
      (`head-text span`, ScrollProgress bar, Navigation active dot, Header
-     hero span, Testimonial name, Skills experience-year label, Navbar/
-     SocialMedia hover) or as a button/chip background under white text
-     (Header CTA, Work.jsx active filter chip) - re-verified all of these
+     hero span, Testimonial name, Skills experience-year label, Navbar
+     hover) or as a button/chip background under white text (Header CTA,
+     Work.jsx active filter chip, SiteFooter's own bar background) -
+     re-verified all of these
      read as more saturated/intentional at the darker L, and white-on-bg
      contrast improved too (4.0:1 -> 5.17:1), not regressed. */
   --secondary-color-dark: oklch(0.51 0.19 149.579);
@@ -128,9 +129,9 @@
   --tracking-none: 0;
 
   /* Round 4a motion foundation - durations/easings codify conventions already
-     in use across the app (Navbar/SocialMedia/Skills/Footer/Testimonial/
-     LanguageSelect use 0.3s; the nav-rail dot uses 0.2s; withMotionWrap used
-     0.5s), plus two new primitives for the Round 4a reveal system. */
+     in use across the app (Navbar/Skills/Footer/Testimonial/LanguageSelect
+     use 0.3s; the nav-rail dot uses 0.2s; withMotionWrap used 0.5s), plus
+     two new primitives for the Round 4a reveal system. */
   --duration-fast: 0.2s;
   --duration-base: 0.3s;
   --duration-slow: 0.5s;
@@ -198,13 +199,17 @@ html, body {
    `.app__container` used to be the single element wrapping every section AND
    carrying the id + any background-color className (see withAppWrap.js's
    pre-Round-6 history), which clipped a colored section's background (e.g.
-   Footer's `bg-secondary`) to the same 1440px cap as its content. Now split
-   into `.app__section` (new - full-width outer, carries id + background
+   Footer's old `bg-secondary`) to the same 1440px cap as its content. Now
+   split into `.app__section` (new - full-width outer, carries id + background
    className, see withAppWrap.js) and `.app__container` (inner, keeps the
-   1440px cap and gains the responsive content padding below). The per-section
-   `classNames` strings passed into withAppWrap are either scoped SCSS hook
-   classes or, for Footer, `bg-secondary` - both now land on `.app__section`,
-   never combined with a conflicting utility there either. */
+   1440px cap and gains the responsive content padding below). The
+   per-section `classNames` strings passed into withAppWrap are all scoped
+   SCSS hook classes today (Footer's contact section reverted from a
+   `bg-secondary` background-color className back to a `footer-container`
+   hook, matching every other section, once the section's background became
+   transparent - see Footer.jsx/Footer.scss) - the split itself is kept
+   generic so a future section can still pass a real background-color
+   className through the same mechanism. */
 @layer components {
   .app__flex {
     @apply flex justify-center items-center;
@@ -215,9 +220,11 @@ html, body {
   }
 
   /* Full-width outer wrapper (see withAppWrap.js) - deliberately no
-     max-width, so a section's background-color className (only Footer's
-     `bg-secondary` today) fills the entire viewport width edge-to-edge
-     instead of being capped to the 1440px content box below. */
+     max-width, so a section's background-color className (none currently
+     in use - every section, including Footer's contact section, passes
+     only a scoped SCSS hook class today) would still fill the entire
+     viewport width edge-to-edge instead of being capped to the 1440px
+     content box below, if one were reintroduced. */
   .app__section {
     @apply w-full;
   }
@@ -231,7 +238,7 @@ html, body {
      below 1440px (mx-auto has no visible effect until the viewport exceeds
      the cap); above 1440px it centers with equal margins instead of spanning
      the full viewport. Deliberately NOT applied to the fixed-position chrome
-     (Navbar/SocialMedia/Navigation dot-rail/ScrollProgress bar/Cursor) -
+     (Navbar/Navigation dot-rail/ScrollProgress bar/Cursor) -
      those render in App.jsx as siblings of the wrapped sections, outside any
      `.app__section`/`.app__container`, and stay pinned to the real viewport
      edges as designed. Circles.jsx's decorative absolute-positioned dots are
@@ -283,9 +290,15 @@ html, body {
   color: var(--secondary-color-dark);
 }
 
-.head-text span.variant-2 {
-  color: var(--text-on-accent);
-}
+/* `.head-text span.variant-2` (color: var(--text-on-accent), i.e. black) used
+   to live here - Footer.jsx's only consumer, needed only while that
+   section's background was the solid accent green (`bg-secondary`), where
+   this span's default green would have disappeared into it. Removed as dead
+   code now that Footer.jsx dropped the `variant-2` class and reverted to the
+   plain default `.head-text span` green - the same accent-on-primary-bg
+   pairing every other section's heading span already uses (About/Skills/
+   Testimonial/Work), now that Footer's contact section shares that same
+   transparent/primary background too. */
 
 @media screen and (min-width: 2000px) {
   .head-text {

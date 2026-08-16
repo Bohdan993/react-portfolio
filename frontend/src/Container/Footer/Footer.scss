@@ -23,13 +23,17 @@
 //
 // The old `.footer-container { background-color: var(--secondary-color); }`
 // rule (which targeted the shared withAppWrap HOC's outer wrapper element,
-// not anything Footer.jsx renders itself) did NOT need this same treatment -
-// unlike Work.scss's `.work-container .app__wrapper` override, it styled
-// only the element that directly receives the `classNames` string (no
-// descendant selector into a nested HOC-rendered element), so it converts
-// cleanly to a plain `bg-secondary` utility passed straight into the
-// `withAppWrap(...)` call at the bottom of Footer.jsx instead of staying
-// here.
+// not anything Footer.jsx renders itself) was previously converted to a
+// plain `bg-secondary` utility passed straight into the `withAppWrap(...)`
+// call at the bottom of Footer.jsx. That utility has since been removed
+// entirely (this section's background is transparent/`bg-primary` now, like
+// every other section) and the call reverted to passing the bare
+// `footer-container` hook string instead - matching the scoped-SCSS-hook
+// convention every other section's withAppWrap call already uses (see that
+// file's own header comment). No rule targets `.footer-container` here
+// today; the hook exists only so a future Footer-specific override has
+// somewhere established to land, the same way `work-container`/
+// `home-container` do for their own sections.
 @import '../../styles/focus';
 
 .app__footer-link {
