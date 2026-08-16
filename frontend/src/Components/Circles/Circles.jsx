@@ -1,5 +1,5 @@
-import React, { useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
 // Testimonial) is OUT OF SCOPE for this pass and keeps passing the same
@@ -60,17 +60,34 @@ const CIRCLE_TYPE_MAP = {
 
 // Parallax depth cue (scroll-linked, on top of the appear/float animation
 // below). Bigger circles read as "closer" to the viewer, so they get a
-// slightly larger vertical travel than small ones - a natural depth cue
-// rather than every circle drifting at one uniform rate. Range picked to
-// stay subtle per the design ask: total peak-to-peak travel (as a circle
-// crosses the viewport, `start end` -> `end start`) spans ~12px for the
-// smallest circles (40px) up to ~30px for the largest (300px) - verified
-// live via Playwright (see Circle below) to read as a gentle depth shift,
-// not a swoop.
+// larger vertical travel than small ones - a natural depth cue rather than
+// every circle drifting at one uniform rate.
+//
+// Amplitude (raised from an earlier 6/15 pair that measured as present but
+// imperceptible): a circle's parallax window is the whole time it crosses
+// the viewport, i.e. `viewportHeight + circleHeight` of scrolling - roughly
+// 1200px for a 300px circle in a 900px viewport. At the old +/-15px the
+// circle moved 30px per 1200px of scroll: a ~2.5% deviation from the page,
+// or ~2.5px per 100px scrolled. Two things swallowed that whole:
+//   1. Perception - 2.5% lag on a soft, edgeless, blurred gradient blob with
+//      no hard reference edge nearby is below the threshold at which a
+//      viewer can attribute the movement to their own scrolling.
+//   2. The float animation on the INNER element (see Circle below) is a
+//      *larger* continuous movement (+/-8px drift plus a 1 -> 1.06 scale
+//      breath, which on a 300px circle moves its edges ~+/-9px) that runs
+//      whether or not the page scrolls. It therefore masked the scroll-linked
+//      motion entirely: any shift a viewer noticed read as the ambient float,
+//      not as parallax.
+// The values below give the largest circles 150px of travel over that ~1200px
+// window (a ~12.5% lag behind the page, ~12.5px per 100px scrolled) and the
+// smallest 60px over their ~940px window (~6.4%). That puts the scroll-linked
+// movement roughly an order of magnitude above the ambient float during an
+// actual scroll gesture, so it reads as scroll-driven - while staying inside
+// the "gentle depth shift, not a swoop" band the design ask called for.
 const PARALLAX_MIN_SIZE = 40;
 const PARALLAX_MAX_SIZE = 300;
-const PARALLAX_MIN_HALF_RANGE = 6; // => 12px total travel, smallest circles
-const PARALLAX_MAX_HALF_RANGE = 15; // => 30px total travel, largest circles
+const PARALLAX_MIN_HALF_RANGE = 30; // => 60px total travel, smallest circles
+const PARALLAX_MAX_HALF_RANGE = 75; // => 150px total travel, largest circles
 
 // Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
 // utility (already resolved per-circle from CIRCLE_CLASS_MAP by the Circles
@@ -83,6 +100,123 @@ const getParallaxHalfRange = (positionClassName) => {
     const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
     const t = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
     return PARALLAX_MIN_HALF_RANGE + t * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
+};
+
+// ---------------------------------------------------------------------------
+// Shared page-scroll ticker
+// ---------------------------------------------------------------------------
+// Replaces framer-motion's `useScroll({ target, offset })`. That hook DOES
+// exist in this project's pinned framer-motion (6.5.1 - verified in
+// node_modules, not assumed from the "^6.2.8" range), and it does emit
+// changing values, but it delegates to @motionone/dom@10.12.0's `scroll()`,
+// whose target-relative measurement is only taken:
+//   * once, in a single requestAnimationFrame scheduled at subscribe time, and
+//   * thereafter inside the window `scroll`/`resize` handlers.
+// There is no observer on the document's own size. On this page the sections
+// below the fold grow *after* mount (fonts, images, Sanity-fetched Work/
+// Testimonial cards), so that one mount-time measurement is taken against a
+// far shorter document and is simply wrong - measured live, every circle
+// resolved to progress = 1 and sat pinned at +halfRange on first paint, and
+// the values only became correct after the first scroll event forced a
+// re-measure. Proof: reading the applied translateY at scrollY = 0 right
+// after load, then scrolling away and back to the exact same scrollY = 0,
+// produced different values for all 19 circles - e.g. +10.67px -> -10.67px,
+// a full 100% of that circle's range.
+//
+// This ticker fixes that by (a) re-measuring whenever the document's size
+// changes, not just on scroll/resize, and (b) deriving each circle's
+// untransformed document position from an `offsetTop` walk rather than
+// `getBoundingClientRect()`. `offsetTop` is a layout property and CSS
+// transforms do not affect it, so the measurement can never be polluted by
+// the parallax transform this very code applies - a `getBoundingClientRect()`
+// read would feed each frame's output back into the next frame's input.
+// (Verified live: the walk returns exactly `rect.top - appliedTranslateY`.)
+//
+// One passive scroll listener + one rAF for the whole page, shared by all 19
+// circles, instead of 19 independent subscriptions. Measurement and update
+// are separate passes so that all DOM reads for a frame happen together,
+// before any writes - no layout thrashing.
+const scrollSubscribers = new Set();
+let scrollFrameId = null;
+let measurePending = false;
+let documentObserver = null;
+
+const flushScrollFrame = () => {
+    scrollFrameId = null;
+    if (measurePending) {
+        measurePending = false;
+        scrollSubscribers.forEach((subscriber) => subscriber.measure());
+    }
+    const viewportHeight = window.innerHeight;
+    const scrollY = window.pageYOffset;
+    scrollSubscribers.forEach((subscriber) => subscriber.update(viewportHeight, scrollY));
+};
+
+const scheduleScrollFrame = (withMeasure) => {
+    if (withMeasure) {
+        measurePending = true;
+    }
+    if (scrollFrameId === null) {
+        scrollFrameId = window.requestAnimationFrame(flushScrollFrame);
+    }
+};
+
+const handlePageScroll = () => scheduleScrollFrame(false);
+const handlePageResize = () => scheduleScrollFrame(true);
+
+// Each subscriber is `{ measure(), update(viewportHeight, scrollY) }`.
+const subscribeToPageScroll = (subscriber) => {
+    const isFirst = scrollSubscribers.size === 0;
+    scrollSubscribers.add(subscriber);
+
+    if (isFirst) {
+        window.addEventListener('scroll', handlePageScroll, { passive: true });
+        window.addEventListener('resize', handlePageResize, { passive: true });
+        // The piece @motionone/dom's `scroll()` is missing: late-arriving
+        // content (fonts, images, Sanity-fetched cards) changes every
+        // circle's document position long after mount without ever firing a
+        // scroll or resize event.
+        if (typeof ResizeObserver !== 'undefined') {
+            documentObserver = new ResizeObserver(handlePageResize);
+            documentObserver.observe(document.body);
+        }
+    }
+
+    // Measure + position immediately rather than waiting for the first rAF,
+    // so a circle is never painted at the wrong offset even for one frame.
+    subscriber.measure();
+    subscriber.update(window.innerHeight, window.pageYOffset);
+
+    return () => {
+        scrollSubscribers.delete(subscriber);
+        if (scrollSubscribers.size > 0) {
+            return;
+        }
+        window.removeEventListener('scroll', handlePageScroll);
+        window.removeEventListener('resize', handlePageResize);
+        if (documentObserver) {
+            documentObserver.disconnect();
+            documentObserver = null;
+        }
+        if (scrollFrameId !== null) {
+            window.cancelAnimationFrame(scrollFrameId);
+            scrollFrameId = null;
+        }
+        measurePending = false;
+    };
+};
+
+// Distance from the top of the document to the element's top border edge,
+// ignoring any CSS transform on the element or its ancestors (see the ticker
+// comment above for why that matters).
+const getDocumentTop = (node) => {
+    let top = 0;
+    let current = node;
+    while (current) {
+        top += current.offsetTop;
+        current = current.offsetParent;
+    }
+    return top;
 };
 
 // Adapted (technique only, not literal code) from a Next.js/TSX
@@ -161,15 +295,44 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
     const halfRange = halfRangeRef.current;
 
     // Scoped to this circle's OWN wrapper box (not a global page-scroll
-    // percentage, which would barely move across a long page). `offset`
-    // spans the entire time the circle is passing through the viewport:
-    // from the moment its top edge reaches the viewport bottom, to the
-    // moment its bottom edge reaches the viewport top.
-    const { scrollYProgress } = useScroll({
-        target: wrapperRef,
-        offset: ['start end', 'end start'],
-    });
-    const parallaxY = useTransform(scrollYProgress, [0, 1], [-halfRange, halfRange]);
+    // percentage, which would barely move across a long page). The progress
+    // window spans the entire time the circle is passing through the
+    // viewport: 0 the moment its top edge reaches the viewport bottom, 1 the
+    // moment its bottom edge reaches the viewport top - the same window the
+    // previous `useScroll({ offset: ['start end', 'end start'] })` described,
+    // just measured by the ticker above instead (see its comment for why the
+    // hook's own measurement was unreliable here).
+    const parallaxY = useMotionValue(0);
+
+    useEffect(() => {
+        const node = wrapperRef.current;
+        if (shouldReduceMotion || !node) {
+            parallaxY.set(0);
+            return undefined;
+        }
+
+        // Re-measured only when the page's geometry actually changes; the
+        // per-scroll path below is then pure arithmetic with zero DOM reads.
+        const base = { top: 0, height: 0 };
+
+        const measure = () => {
+            base.top = getDocumentTop(node);
+            base.height = node.offsetHeight;
+        };
+
+        const update = (viewportHeight, scrollY) => {
+            const travel = viewportHeight + base.height;
+            if (travel <= 0) {
+                return;
+            }
+            const topInViewport = base.top - scrollY;
+            const rawProgress = (viewportHeight - topInViewport) / travel;
+            const progress = Math.min(Math.max(rawProgress, 0), 1);
+            parallaxY.set((progress * 2 - 1) * halfRange);
+        };
+
+        return subscribeToPageScroll({ measure, update });
+    }, [shouldReduceMotion, halfRange, parallaxY]);
 
     const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
     const floatAnimate = {
