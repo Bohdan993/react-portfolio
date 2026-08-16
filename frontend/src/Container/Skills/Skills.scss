@@ -43,3 +43,24 @@
     @include focus-ring;
   }
 }
+
+// Round 6 (cursor-tooltip): the skill-icon circle became focusable
+// (tabIndex injected by Components/CursorTooltip) once its name stopped
+// being an always-visible <p> label - needs the same shared focus-ring
+// mixin every other focusable custom control in this app uses (see this
+// file's `.app__skills-exp-work-toggle` above and Header.scss's
+// `.button--split`), rather than a fourth ad hoc focus style.
+.app__skills-icon-trigger {
+  &:focus {
+    @include focus-ring;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

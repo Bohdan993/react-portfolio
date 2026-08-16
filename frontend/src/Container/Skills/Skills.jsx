@@ -2,6 +2,7 @@ import React, {useState, useEffect, Fragment} from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { HiChevronDown } from 'react-icons/hi';
 import withAppWrap from '../../HOC/withAppWrap';
+import { CursorTooltip } from '../../Components/CursorTooltip';
 
 import { urlFor, client } from '../../Api/sanity';
 
@@ -129,13 +130,31 @@ const Skills = () => {
                             className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard min-[2000px]:mx-8"
                             key={skill._id}
                         >
-                        <div
-                            className="app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover min-[2000px]:w-[150px] min-[2000px]:h-[150px] max-[450px]:w-[70px] max-[450px]:h-[70px]"
-                            style={{backgroundColor: skill.bgColor}}
-                        >
-                            {skill.icon && <img className="w-1/2 h-1/2" src={urlFor(skill.icon).url()} alt={skill.name}/>}
-                        </div>
-                        <p className="p-text font-semibold mt-2 min-[2000px]:mt-4">{skill.name}</p>
+                        {/* Round 6: the name used to render as an always-visible
+                            <p> label below the circle - now surfaced only via a
+                            cursor-following tooltip on hover (mouse) or on focus
+                            (keyboard), see Components/CursorTooltip. CursorTooltip
+                            clones its child and injects `aria-label`/`tabIndex`
+                            itself, so the icon's accessible name doesn't disappear
+                            for keyboard/screen-reader users just because the
+                            always-visible text is gone - see that component's own
+                            header comment for the full accessibility rationale
+                            (why the floating box itself is aria-hidden instead of
+                            wired as a WAI-ARIA "tooltip" pattern). */}
+                        <CursorTooltip label={skill.name}>
+                            <div
+                                className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover min-[2000px]:w-[150px] min-[2000px]:h-[150px] max-[450px]:w-[70px] max-[450px]:h-[70px]"
+                                style={{backgroundColor: skill.bgColor}}
+                            >
+                                {/* aria-hidden: the accessible name now lives on this
+                                    div's own aria-label (injected by CursorTooltip),
+                                    not here - kept as a decorative image (with `alt`
+                                    still set, so a broken-image fallback still reads
+                                    sensibly) rather than exposing the same name to
+                                    assistive tech twice from two different elements. */}
+                                {skill.icon && <img aria-hidden="true" className="w-1/2 h-1/2" src={urlFor(skill.icon).url()} alt={skill.name}/>}
+                            </div>
+                        </CursorTooltip>
                     </motion.div>
                     )
                 })}

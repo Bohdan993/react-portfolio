@@ -78,9 +78,18 @@ afterEach(() => {
     jest.clearAllMocks();
 });
 
+// Round 6 (cursor-tooltip): each skill icon's name is no longer rendered as
+// permanently-visible text - it moved to an `aria-label` on the icon's
+// circle div (injected by Components/CursorTooltip, see that component's
+// own header comment), only surfaced visually via the hover/focus-tracking
+// tooltip. `findByLabelText` (an accessible-name query) is the correct
+// replacement for the old `findByText` used to wait for data here - it
+// still waits for the real skill tile to mount, just via its new
+// accessible-name contract instead of visible text.
 async function renderSkillsAndWaitForData() {
-    render(<Skills />);
-    await screen.findByText('With Icon');
+    const view = render(<Skills />);
+    await screen.findByLabelText('With Icon');
+    return view;
 }
 
 describe('Skills - icon-less skill documents (crash regression guard)', () => {
@@ -98,22 +107,48 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
     });
 
     test('renders exactly one <img> per skill that actually has an icon', async () => {
-        await renderSkillsAndWaitForData();
+        const { container } = await renderSkillsAndWaitForData();
 
         // Wait for all three skill tiles to be present before counting images.
-        await screen.findByText('Undefined Icon');
-        await screen.findByText('Null Icon');
+        await screen.findByLabelText('Undefined Icon');
+        await screen.findByLabelText('Null Icon');
 
-        const images = screen.getAllByRole('img');
+        // Round 6: the rendered <img> is now `aria-hidden="true"` (the
+        // circle div's aria-label is the single source of the accessible
+        // name - see CursorTooltip's own comment on why), so
+        // `getAllByRole('img')` would no longer find it (aria-hidden
+        // elements are excluded from the accessibility tree). Query the
+        // real DOM directly instead - `alt` is still asserted below since
+        // it's kept intentionally, as a broken-image-fallback affordance.
+        const images = container.querySelectorAll('img');
         expect(images).toHaveLength(1);
         expect(images[0]).toHaveAttribute('alt', 'With Icon');
+        expect(images[0]).toHaveAttribute('aria-hidden', 'true');
     });
 
-    test('icon-less skills still render their colored circle and name label', async () => {
+    test('icon-less skills still render their colored circle with an accessible name (no permanently-visible label)', async () => {
         await renderSkillsAndWaitForData();
 
-        expect(await screen.findByText('Undefined Icon')).toBeInTheDocument();
-        expect(await screen.findByText('Null Icon')).toBeInTheDocument();
+        // The accessible name (aria-label) is present for every skill,
+        // regardless of whether it has an icon image.
+        expect(await screen.findByLabelText('Undefined Icon')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Null Icon')).toBeInTheDocument();
+
+        // The old always-visible <p>{skill.name}</p> label is gone -
+        // these must NOT be findable as plain visible text any more.
+        expect(screen.queryByText('With Icon')).not.toBeInTheDocument();
+        expect(screen.queryByText('Undefined Icon')).not.toBeInTheDocument();
+        expect(screen.queryByText('Null Icon')).not.toBeInTheDocument();
+    });
+
+    test('skill icon circles are keyboard-focusable (tabIndex 0) so the tooltip name is discoverable without a mouse', async () => {
+        await renderSkillsAndWaitForData();
+
+        const icon = screen.getByLabelText('With Icon');
+        expect(icon).toHaveAttribute('tabIndex', '0');
+
+        icon.focus();
+        expect(icon).toHaveFocus();
     });
 });
 
