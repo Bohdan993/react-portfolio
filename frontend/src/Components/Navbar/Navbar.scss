@@ -33,3 +33,37 @@
     @include focus-ring;
   }
 }
+
+// Desktop nav underline indicator (adapted from the reference site's
+// stellarnav plugin mechanic: quomodosoft.com/html/glint - confirmed via
+// live computed-style inspection, not guessed from a screenshot). Not
+// expressible as Tailwind utilities without a long arbitrary-variant chain
+// (one pseudo-element x 3 animated properties x 2 independent trigger
+// states - `:hover` AND this app's own `.active` class, which isn't
+// Tailwind's native `active:` pseudo-class variant) - same "residual SCSS
+// for pseudo-element state combos" tradeoff as the focus-ring block above
+// and Header.scss's `.button--split` comment.
+//
+// `.active` is asserted on the `<li>` (see Navbar.test.js), not the `<a>`,
+// so the selector reaches through to the link's own pseudo-element.
+.app__navbar-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 0;
+  background-color: var(--secondary-color);
+  opacity: 0;
+  visibility: hidden;
+  transition: width var(--duration-base) var(--ease-standard),
+    opacity var(--duration-base) var(--ease-standard),
+    visibility var(--duration-base) var(--ease-standard);
+}
+
+.app__navbar-link:hover::after,
+li.active > .app__navbar-link::after {
+  width: 100%;
+  opacity: 1;
+  visibility: visible;
+}

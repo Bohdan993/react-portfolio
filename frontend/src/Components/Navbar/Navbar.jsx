@@ -55,20 +55,24 @@ const Navbar = ({ active }) => {
             >
                 { menuItems.map(item=>{
                     const isActive = item.id === active;
-                    // Active-pill fill (Green/500) persists through hover (see
-                    // Navbar.scss history); inactive links get the lighter
-                    // Green/600 hover fill instead - same conditional split as
-                    // the pre-Tailwind `&.active a` / `&:hover` SCSS rules.
-                    const linkStateClasses = isActive
-                        ? 'bg-secondary text-text-on-accent hover:bg-secondary hover:text-text-on-accent'
-                        : 'text-black hover:bg-secondary-hover hover:text-text-on-accent';
+                    // Underline-slide indicator (stellarnav-style, see PR
+                    // description): text color never changes between
+                    // resting/hover/active - only a bottom-aligned bar under
+                    // the link fades in and grows to full width (::after in
+                    // Navbar.scss, keyed off this <li>'s `.active` class and
+                    // `:hover`, both already asserted on in Navbar.test.js).
+                    // `text-black` here resolves to the exact same
+                    // `--black-color` CSS var as the old active state's
+                    // `text-text-on-accent` (see tailwind.config.js), so this
+                    // is a zero-change color for the active item and the
+                    // pre-existing color for inactive/hover.
                     return (
                     <li
                         key={item.id}
                         className={`app__flex p-text mx-4 cursor-pointer${isActive ? ' active' : ''}`}
                     >
                         <a
-                            className={`app__navbar-link inline-block py-2 px-4 rounded-full no-underline uppercase font-semibold transition-[background-color,color] duration-base ease-standard min-[2000px]:py-4 min-[2000px]:px-8 ${linkStateClasses}`}
+                            className="app__navbar-link relative inline-block py-2 px-4 no-underline uppercase font-semibold text-black min-[2000px]:py-4 min-[2000px]:px-8"
                             href={`#${item.id}`}
                             aria-current={isActive ? 'page' : undefined}
                         >
