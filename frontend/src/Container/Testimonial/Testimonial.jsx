@@ -1,8 +1,8 @@
-import React, {useState, useEffect} from 'react';
+import React, {useState, useEffect, useMemo} from 'react';
 import { motion } from 'framer-motion';
 import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
-import { TestimonialCarousel } from '../../Components/TestimonialCarousel';
+import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
 
 import './Testimonial.scss';
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
@@ -39,6 +39,28 @@ const Testimonial = () => {
     const [brands, setBrands] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
 
+    // Mapped once per `testimonials` change (rather than inline in JSX) so
+    // `useTestimonialCarousel` below receives a stable array reference across
+    // re-renders that don't actually change the underlying data - avoids
+    // needlessly recomputing its `visibleItems` memo every render.
+    const carouselItems = useMemo(
+        () =>
+            testimonials.map((t) => ({
+                id: t._id,
+                name: t.name,
+                role: t.company,
+                imageUrl: t.image ? urlFor(t.image).url() : undefined,
+                quote: t.feedback,
+            })),
+        [testimonials]
+    );
+
+    // Lifted state: this hook used to live inside TestimonialCarousel itself.
+    // Calling it here lets the nav buttons (rendered next to the heading,
+    // below) and the sliding card row (rendered further down) share the same
+    // `currentIndex` - see useTestimonialCarousel.js's own header comment.
+    const { visibleItems, total, handlePrev, handleNext } = useTestimonialCarousel(carouselItems);
+
     useEffect(()=>{
         const query = '*[_type == "testimonials"]';
         const brandsnceQuery = '*[_type == "brands"]';
@@ -57,17 +79,20 @@ const Testimonial = () => {
 
     return (
         <>
-            <h2 className="head-text">Testimonial</h2>
+            {/* Heading + nav buttons share one fixed-position row at the top of
+                the section (per the reference screenshot's layout idea only -
+                NOT its serif heading styling, which this site doesn't use).
+                The buttons no longer live below the card row, so they can't
+                shift position as differently-sized testimonials slide through
+                the center card below - the whole point of this move. Guarded
+                by the same `total > 1` condition TestimonialCarousel's nav
+                buttons used to check internally. */}
+            <div className="w-full flex flex-row items-center justify-between">
+                <h2 className="head-text">Testimonial</h2>
+                {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} />}
+            </div>
             {testimonials.length > 0 && (
-                <TestimonialCarousel
-                    items={testimonials.map((t) => ({
-                        id: t._id,
-                        name: t.name,
-                        role: t.company,
-                        imageUrl: t.image ? urlFor(t.image).url() : undefined,
-                        quote: t.feedback,
-                    }))}
-                />
+                <TestimonialCarousel visibleItems={visibleItems} total={total} />
             )}
             <div
                 className="app__flex flex-wrap w-full mt-8"

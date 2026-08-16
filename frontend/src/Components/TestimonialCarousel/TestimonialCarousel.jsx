@@ -1,6 +1,5 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React from 'react';
 import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-motion';
-import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
@@ -177,60 +176,16 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
     );
 };
 
-const TestimonialCarousel = ({ items }) => {
-    const [currentIndex, setCurrentIndex] = useState(0);
+// `currentIndex`/`handleNext`/`handlePrev`/`visibleItems`/`showSideCards`/
+// `total` used to live inside this component (own `useState`/`useCallback`/
+// `useEffect`/`useMemo` + the arrow-key listener). They're now lifted into
+// the `useTestimonialCarousel` hook (same folder) so Testimonial.jsx can call
+// that hook once and share the resulting state with both this card row AND
+// the nav buttons rendered next to its heading, above the carousel. This
+// component now just renders the animated card row from whatever state it's
+// handed - no behavior change to the sliding/AnimatePresence mechanics below.
+const TestimonialCarousel = ({ visibleItems, total }) => {
     const shouldReduceMotion = useReducedMotion();
-    const total = items.length;
-    const showSideCards = total >= 3;
-
-    const handleNext = useCallback(() => {
-        setCurrentIndex((prev) => (prev + 1) % total);
-    }, [total]);
-
-    const handlePrev = useCallback(() => {
-        setCurrentIndex((prev) => (prev - 1 + total) % total);
-    }, [total]);
-
-    // Global arrow-key navigation, matching the reference. Verified this
-    // doesn't collide with anything else in the app: the only other
-    // `onKeyDown` in the codebase (Work.jsx's filter chips) is a scoped
-    // per-element handler, not a window-level listener, and nothing else in
-    // src/ attaches a global keydown handler.
-    useEffect(() => {
-        if (total <= 1) {
-            return undefined;
-        }
-
-        const handleKeyDown = (event) => {
-            if (event.key === 'ArrowLeft') {
-                handlePrev();
-            } else if (event.key === 'ArrowRight') {
-                handleNext();
-            }
-        };
-
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleNext, handlePrev, total]);
-
-    const visibleItems = useMemo(() => {
-        if (total === 0) {
-            return [];
-        }
-
-        if (!showSideCards) {
-            return [{ ...items[currentIndex], position: 'center' }];
-        }
-
-        const leftIndex = (currentIndex - 1 + total) % total;
-        const rightIndex = (currentIndex + 1) % total;
-
-        return [
-            { ...items[leftIndex], position: 'left' },
-            { ...items[currentIndex], position: 'center' },
-            { ...items[rightIndex], position: 'right' },
-        ];
-    }, [items, currentIndex, total, showSideCards]);
 
     if (total === 0) {
         return null;
@@ -269,32 +224,6 @@ const TestimonialCarousel = ({ items }) => {
                     </AnimatePresence>
                 </div>
             </div>
-            {total > 1 && (
-                <div className="app__flex flex-row mt-4">
-                    {/* Reuses Testimonial.jsx's own `.app__testimonial-nav-btn` class
-                        verbatim (defined in Testimonial.scss, imported globally by
-                        Testimonial.jsx, which is this component's only real caller) so
-                        the focus-ring treatment stays byte-for-byte identical to the
-                        rest of the app's shared `_focus.scss` mixin convention rather
-                        than introducing a third focus style. */}
-                    <button
-                        type="button"
-                        className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent min-[2000px]:w-[100px] min-[2000px]:h-[100px] min-[2000px]:[&>svg]:w-10 min-[2000px]:[&>svg]:h-10"
-                        aria-label="Previous testimonial"
-                        onClick={handlePrev}
-                    >
-                        <HiChevronLeft />
-                    </button>
-                    <button
-                        type="button"
-                        className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent min-[2000px]:w-[100px] min-[2000px]:h-[100px] min-[2000px]:[&>svg]:w-10 min-[2000px]:[&>svg]:h-10"
-                        aria-label="Next testimonial"
-                        onClick={handleNext}
-                    >
-                        <HiChevronRight />
-                    </button>
-                </div>
-            )}
         </div>
     );
 };
