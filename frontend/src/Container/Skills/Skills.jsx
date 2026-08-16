@@ -167,7 +167,7 @@ const Skills = () => {
                                 key={experience._id}
                             >
                                 <div className="mr-12 max-[450px]:mr-4">
-                                    <p className="bold-text text-secondary-dark">{experience.year}</p>
+                                    <p className="text-sm font-bold text-secondary-dark">{experience.year}</p>
                                 </div>
                                 <motion.div
                                     // Round 5 fix: this className was a pre-existing typo
@@ -258,7 +258,7 @@ const Skills = () => {
                                                                 exit={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
                                                                 transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeInOut' }}
                                                             >
-                                                                <ul className="list-disc mt-3 ml-5 p-0 min-[2000px]:text-lg">
+                                                                <ul className="list-disc mt-3 ml-5 p-0 text-base min-[2000px]:text-lg">
                                                                     {bullets.map((bullet, bulletIndex) => (
                                                                         // eslint-disable-next-line react/no-array-index-key
                                                                         <li key={bulletIndex} className="font-normal text-gray leading-body mb-2 last:mb-0">{bullet}</li>

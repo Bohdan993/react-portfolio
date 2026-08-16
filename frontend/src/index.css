@@ -105,18 +105,20 @@
   --shadow-hover: 0 2px 4px rgba(3, 3, 3, 0.08), 0 8px 24px rgba(3, 3, 3, 0.12);
   --shadow-overlay: 0 4px 8px rgba(3, 3, 3, 0.08), 0 16px 32px rgba(3, 3, 3, 0.14);
 
-  --font-size-xs: 12px;
-  --font-size-sm: 14px;
-  --font-size-base: 16px;
-  --font-size-md: 20px;
-  --font-size-lg: 24px;
-  --font-size-xl: 32px;
-  /* Figma Scale 07 - reserved, not yet wired to a consumer (likely needed
-     for Round 3b/3c heading work). */
-  --font-size-xxl: 40px;
-  --font-size-2xl: 48px;
-  --font-size-3xl: 64px;
-  --font-size-hero: 72px;
+  /* 1.25 modular scale (Major Third+ / "Golden ratio-ish") from a 16px base -
+     each step is the previous x1.25 (or /1.25 below base), replacing the
+     prior ad hoc scale. Font-size audit (Round 3b/3c-font) confirmed the
+     unitless line-height tokens above and the em-relative tracking tokens
+     below don't need retuning for these new steps. */
+  --font-size-xs: 0.625rem;    /* 10px  - reserved, not yet consumed */
+  --font-size-sm: 0.8rem;      /* 12.8px - small label/caption/badge */
+  --font-size-base: 1rem;      /* 16px  - body anchor */
+  --font-size-lg: 1.25rem;     /* 20px  - card/item title; hero callout paragraph */
+  --font-size-xl: 1.5625rem;   /* 25px  - large expressive statement (testimonial quote) */
+  --font-size-2xl: 1.953125rem;/* 31.25px - hero subline */
+  --font-size-3xl: 2.4375rem;  /* 39px  - section heading, mobile */
+  --font-size-4xl: 3rem;       /* 48px  - section heading, base */
+  --font-size-5xl: 3.75rem;    /* 60px  - hero/display name; section heading >=2000px */
 
   --line-height-tight: 1.2;
   --line-height-body: 1.4;
@@ -274,7 +276,7 @@ html, body {
    identical rendering to the old App.scss versions, zero cascade-layer
    change from today. */
 .head-text {
-  @apply text-2xl tracking-title font-bold text-center text-black capitalize;
+  @apply text-4xl tracking-title font-bold text-center text-black capitalize;
 }
 
 .head-text span {
@@ -287,13 +289,13 @@ html, body {
 
 @media screen and (min-width: 2000px) {
   .head-text {
-    @apply text-3xl;
+    @apply text-5xl;
   }
 }
 
 @media screen and (max-width: 450px) {
   .head-text {
-    @apply text-xl;
+    @apply text-3xl;
   }
 }
 
@@ -308,7 +310,7 @@ html, body {
 }
 
 .bold-text {
-  @apply text-base font-bold text-black text-left;
+  @apply text-lg font-bold text-black text-left;
 }
 
 @media screen and (min-width: 2000px) {
@@ -319,7 +321,7 @@ html, body {
 
 @media screen and (max-width: 450px) {
   .bold-text {
-    @apply text-sm;
+    @apply text-base;
   }
 }
 

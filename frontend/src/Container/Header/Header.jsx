@@ -67,7 +67,7 @@ const Header = () => {
                             better un-shouted; About/Work keep their own capitalize
                             default untouched since their own .head-text/h1 usages are
                             unaffected by this component-scoped Tailwind conversion. */}
-            <h1 className="text-hero tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center">
+            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center">
               {t("bohdan")}
             </h1>
             {/* Colored "role + location" subline (replaces the old stacked
@@ -75,7 +75,7 @@ const Header = () => {
                             Role phrase in accent green, connecting words/location in
                             body gray. EN/UK compositions intentionally differ in word
                             order (see the isUkrainian comment above). */}
-            <p className="text-xl leading-tight text-gray mb-4 max-[450px]:text-md">
+            <p className="text-2xl leading-tight text-gray mb-4 max-[450px]:text-xl">
               {isUkrainian ? (
                 <>
                   <span className="text-secondary-dark font-bold">
@@ -93,7 +93,7 @@ const Header = () => {
                 </>
               )}
             </p>
-            <p className="text-md text-gray leading-body text-left border-l-[3px] border-secondary pl-4 max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
+            <p className="text-lg text-gray leading-body text-left border-l-[3px] border-secondary pl-4 max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
               {t("hero_subtext")}
             </p>
           </div>
@@ -116,11 +116,11 @@ const Header = () => {
             className="button--split inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px"
             href="#footer"
           >
-            <span className="inline-flex items-center justify-center text-md py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+            <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
               Let's talk
             </span>
             <span
-              className="inline-flex items-center justify-center text-md py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+              className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
               aria-hidden="true"
             >
               <FaArrowRight />

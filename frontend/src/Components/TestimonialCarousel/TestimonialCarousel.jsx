@@ -140,7 +140,7 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
                 existing exact-text assertions, e.g. getByText('Feedback one')),
                 rather than polluting it with decorative punctuation. */}
             <p
-                className={`text-xl md:text-[1.6rem] font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
+                className={`text-xl font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
                     isCenter ? 'text-text-on-accent' : 'text-black blur-[1px] opacity-70'
                 }`}
             >

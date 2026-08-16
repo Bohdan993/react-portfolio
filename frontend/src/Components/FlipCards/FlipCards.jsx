@@ -100,7 +100,7 @@ const FlipCards = ({ items, className = '', cardClassName = '' }) => (
                         {item.imageUrl && (
                             <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
                         )}
-                        <h4 className="relative p-6 text-base font-bold text-left leading-tight text-white min-[2000px]:text-xl">
+                        <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white min-[2000px]:text-xl">
                             {item.title}
                         </h4>
                     </div>
@@ -113,7 +113,7 @@ const FlipCards = ({ items, className = '', cardClassName = '' }) => (
                     <div
                         className="absolute inset-0 flex items-center overflow-hidden rounded-xl bg-secondary-dark p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]"
                     >
-                        <p className="text-sm text-left leading-body text-white min-[2000px]:text-base">
+                        <p className="text-base text-left leading-body text-white min-[2000px]:text-lg">
                             {item.description}
                         </p>
                     </div>

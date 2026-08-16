@@ -175,7 +175,7 @@ const Work = () => {
                                     {work.title}
                                 </h4>
                                 <p className="p-text">{work.description}</p>
-                                <div className="mt-3 flex items-center text-xs">
+                                <div className="mt-3 flex items-center text-sm">
                                     <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
                                         {work.tags[0]}
                                     </span>
