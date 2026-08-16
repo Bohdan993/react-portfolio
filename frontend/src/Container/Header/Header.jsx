@@ -49,9 +49,9 @@ const Header = () => {
           duration: shouldReduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="flex-[0.5] flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mx-0 max-[1200px]:items-center"
+        className="flex-1 flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mx-0 max-[1200px]:items-center"
       >
-        <article className="text-left max-[1200px]:text-center">
+        <article className="text-left max-[1200px]:text-center max-w-xl">
           <div className="mb-6">
             {/* Small greeting line - was the shared .p-text style (App.scss)
                             plus a scoped .hero-greeting margin; both replicated inline
@@ -93,7 +93,7 @@ const Header = () => {
                 </>
               )}
             </p>
-            <p className="text-lg text-gray leading-body text-left border-l-[3px] border-secondary pl-4 max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
+            <p className="text-lg text-gray leading-body text-left max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
               {t("hero_subtext")}
             </p>
           </div>
@@ -172,7 +172,7 @@ const Header = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
-        className="flex-[0.85] h-full flex justify-center items-end relative max-[1200px]:my-8"
+        className="flex-1 h-full flex justify-center items-end relative max-[1200px]:my-8"
       >
         {/* Static decorative glow behind the portrait (design refresh) -
                     intentionally not a motion element: no animation, so it
@@ -184,7 +184,7 @@ const Header = () => {
           aria-hidden="true"
         ></div>
         <img
-          className="w-full object-contain z-[1] max-w-[576px]"
+          className="w-full object-contain z-[1] max-w-full"
           src={images.profile}
           alt="Profile"
         ></img>
