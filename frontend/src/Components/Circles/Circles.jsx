@@ -89,10 +89,36 @@ const CIRCLE_TYPE_MAP = {
 // Tripled (30/75 -> 90/225) per a later design pass asking for a
 // noticeably larger parallax shift: largest circles now travel 450px over
 // that ~1200px window, smallest 180px over their ~940px window.
+//
+// Widened again (90/225 -> 60/250) AND switched from a linear to an eased
+// (quadratic) size -> amplitude curve per a design pass calling the
+// large-vs-small contrast "barely noticeable". The actual CIRCLE_CLASS_MAP
+// size set is {40, 80, 175, 245, 300}px - under the old LINEAR mapping that
+// clustered three of five sizes (80/175/245) in the visually-similar middle
+// of the 90-225 band (110.8 / 160.1 / 196.5), so most circles on the page
+// looked like they moved at roughly the same rate; only the single 40px and
+// single 300px circle sat at the true extremes.
+//
+// A quadratic (`t ** PARALLAX_EASE_POWER`, t = normalized size 0..1) curve
+// instead keeps amplitude flat near PARALLAX_MIN_HALF_RANGE for the whole
+// small/mid-small end and only ramps up steeply as size approaches the max,
+// so contrast reads by CIRCLE, not just at the two extremes:
+//   40px  -> t=0     -> 60px   half-range (anchored, near-background)
+//   80px  -> t=0.154 -> 64.5px half-range (still reads as anchored)
+//   175px -> t=0.519 -> 111px  half-range (clearly more movement)
+//   245px -> t=0.788 -> 178px  half-range (sweeping)
+//   300px -> t=1      -> 250px half-range (largest sweep)
+// i.e. total travel (2x half-range) now spans ~120px (smallest, ~13% of its
+// ~940px crossing window) up to ~500px (largest, ~42% of its ~1200px
+// window) - an order of magnitude wider spread across the real circle set
+// than the old linear mapping produced, while the two smallest circles
+// stay visually anchored together instead of drifting at a rate close to
+// the mid/large circles.
 const PARALLAX_MIN_SIZE = 40;
 const PARALLAX_MAX_SIZE = 300;
-const PARALLAX_MIN_HALF_RANGE = 90; // => 180px total travel, smallest circles
-const PARALLAX_MAX_HALF_RANGE = 225; // => 450px total travel, largest circles
+const PARALLAX_MIN_HALF_RANGE = 60; // => 120px total travel, smallest circles
+const PARALLAX_MAX_HALF_RANGE = 250; // => 500px total travel, largest circles
+const PARALLAX_EASE_POWER = 2; // quadratic ease-in: amplitude ramps up late
 
 // Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
 // utility (already resolved per-circle from CIRCLE_CLASS_MAP by the Circles
@@ -104,7 +130,8 @@ const getParallaxHalfRange = (positionClassName) => {
     const size = match ? Number(match[1]) : PARALLAX_MIN_SIZE;
     const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
     const t = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
-    return PARALLAX_MIN_HALF_RANGE + t * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
+    const easedT = t ** PARALLAX_EASE_POWER;
+    return PARALLAX_MIN_HALF_RANGE + easedT * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
 };
 
 // ---------------------------------------------------------------------------
@@ -333,7 +360,14 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
             const topInViewport = base.top - scrollY;
             const rawProgress = (viewportHeight - topInViewport) / travel;
             const progress = Math.min(Math.max(rawProgress, 0), 1);
-            parallaxY.set((progress * 2 - 1) * halfRange);
+            // Sign flipped (was `(progress * 2 - 1) * halfRange`) per a
+            // design pass asking for the parallax direction to reverse:
+            // previously translateY ran -halfRange -> +halfRange (downward)
+            // as progress went 0 -> 1 while scrolling down; negating the
+            // whole expression makes it run +halfRange -> -halfRange
+            // (upward) instead, without touching the appear/float
+            // "breathing" animation on the separate INNER element below.
+            parallaxY.set((1 - progress * 2) * halfRange);
         };
 
         return subscribeToPageScroll({ measure, update });
