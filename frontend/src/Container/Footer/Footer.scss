@@ -51,17 +51,29 @@
   }
 }
 
-.app__footer-input {
-  &:focus {
-    @include focus-ring;
-  }
-
-  &:focus:not(:focus-visible) {
-    outline: none;
-    box-shadow: none;
-  }
-
-  &:focus-visible {
+// Focus target moved from the inner <input>/<textarea> (the old
+// `.app__footer-input`) to this wrapping field <div> (see Footer.jsx's
+// `.app__footer-field` wrapper) - live-investigated fix for a harsh/doubled
+// focus box reported on the message textarea. Root cause: the input fills
+// its wrapper edge-to-edge (no gap between the input's own border-box and
+// the wrapper's `border-lightGray`), so with the ring on the input itself,
+// `outline-offset: 2px` measured out from the INPUT's edge landed almost
+// exactly on top of the wrapper's own border - two same-radius (`rounded-md`)
+// rectangles stacked ~1-2px apart read as one heavy doubled box rather than a
+// ring with breathing room. Targeting the wrapper instead means the same
+// offset is measured from the wrapper's OUTER edge, clearly outside its own
+// border, restoring real separation between the field's at-rest border and
+// its focus ring.
+// `:has(:focus-visible)` (not `:focus-within`) preserves the exact
+// mouse-vs-keyboard distinction the original 3-rule `:focus` /
+// `:focus:not(:focus-visible)` / `:focus-visible` sequence existed for -
+// `:focus-within` would also fire on a mouse click, which the shared mixin's
+// keyboard-only intent (`_focus.scss`) is not meant to do. Only one rule is
+// needed here (unlike that 3-rule pattern) because the ring is never applied
+// in the first place outside of `:focus-visible` - there is no `:focus` case
+// to un-ring.
+.app__footer-field {
+  &:has(:focus-visible) {
     @include focus-ring;
   }
 }

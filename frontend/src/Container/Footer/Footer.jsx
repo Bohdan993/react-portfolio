@@ -1,4 +1,5 @@
 import React, {useState} from 'react';
+import {FaArrowRight} from 'react-icons/fa';
 
 import {images} from '../../Constants';
 import {withAppWrap, withMotionWrap} from '../../HOC';
@@ -173,114 +174,58 @@ const Footer = () => {
 
     return (
         <>
-            {/* Round (dizme.vercel.app/#contact adaptation): centered
-                eyebrow + heading + subtext header, then a two-column
-                info-list/form layout below - replaces the old evenly-wrapped
-                icon-tile row + centered form. The reference's decorative
-                hand-drawn circle/brush-stroke doodles are intentionally NOT
-                reproduced here - this section already renders the shared
-                Circles background via withAppWrap (see the bottom of this
-                file), so no bespoke SVGs are added.
+            {/* Two-column layout restructure (title+description+email on the
+                left, form on the right - reference-style proportions, not
+                reference colors/fonts/button treatment): the heading block
+                used to be centered above both columns; it now opens the LEFT
+                column, left-aligned, immediately followed by the email link,
+                matching the reference's "title top-left, description below
+                it, contact info near the bottom of that column" rhythm. The
+                phone tile that used to sit under the email tile is dropped
+                entirely here (not relocated) - only the email was asked for
+                in this column.
 
-                The reference's right-column form is a 2x2 grid (Name+Email,
-                Phone+Subject) above a full-width message textarea - this
-                site's real contact form only ever had Name/Email/Message
-                (no Phone/Subject field, and no backend handling for either),
-                so the grid *technique* is kept (Name+Email share one row)
-                without inventing fake fields with nowhere to go - same
-                "adapt the layout technique to the real field set, don't
-                literally port placeholder fields" call TestimonialCarousel.jsx
-                and FlipCards.jsx document at their own header comments for
-                their own reference integrations.
+                Row uses `items-stretch` (not the old `items-start`) so both
+                columns share one height once the form (naturally taller,
+                three fields + a button) sits beside the shorter title/
+                description/email column; the left column then uses its own
+                `justify-between` to let that extra height push the email
+                down toward the bottom of the column, the same "info near the
+                bottom" placement the reference shows, without needing a
+                fixed/guessed pixel height on either side. */}
+            <div className="flex flex-row items-stretch justify-between gap-10 w-full max-[1200px]:flex-col">
+                {/* LEFT: heading + description + email, left-aligned. */}
+                <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-[1200px]:max-w-full">
+                    <div className="text-left">
+                        <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
+                            Contact Me
+                        </p>
+                        <h2 className="head-text !text-left">
+                            I Want To Hear <span>From You</span>
+                        </h2>
+                        <p className="text-base leading-body text-black mt-4">
+                            Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.
+                        </p>
+                    </div>
 
-                Contrast note (re-verified after this section's background
-                went from the solid accent green `bg-secondary` to
-                transparent/`bg-primary` - see the withAppWrap call at the
-                bottom of this file): the `.p-text` class's `--gray-color`
-                is still not used directly on the page background here (it's
-                only used inside the light `bg-primary` form-field chips
-                below, where it's always been fine), but the reasoning for
-                the eyebrow/heading/subtext colors changed. This section's
-                background is now the same light `bg-primary` every other
-                section (About/Skills/Testimonial/Work) already renders its
-                `text-black` heading text and green `.head-text span` accent
-                on, so this file now uses that same established
-                default-on-primary-background pairing instead of the
-                green-background-specific overrides it used to need:
-                - The eyebrow and subtext use plain `text-black` (not the
-                  `--text-on-accent` token) - both tokens resolve to the
-                  exact same color today, but `--text-on-accent` specifically
-                  means "safe text color for content sitting on the accent
-                  green" (see its own definition comment in index.css), which
-                  no longer describes this section's background.
-                - The heading's accent span dropped the `variant-2` class
-                  (which forced it to `--text-on-accent`/black, to avoid a
-                  green-on-green disappearing act against the old green
-                  background) and now renders as a plain `.head-text span`,
-                  picking up the default green (`--secondary-color-dark`) -
-                  the same accent-on-primary-background pairing every other
-                  section's heading already uses. */}
-            <div className="text-center max-w-2xl mx-auto mb-12">
-                <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
-                    Contact Me
-                </p>
-                <h2 className="head-text">
-                    I Want To Hear <span>From You</span>
-                </h2>
-                <p className="text-base leading-body text-black mt-4">
-                    Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.
-                </p>
-            </div>
-
-            <div className="flex flex-row items-start justify-between gap-10 w-full max-[1200px]:flex-col">
-                {/* LEFT: contact-info list. Each row is a single real <a>
-                    (mailto:/tel:) rather than a plain-text label sitting next
-                    to a separate link - the label + value both describe the
-                    same action, so folding them into one focusable element
-                    gives a single, larger (>=40px tall) hit area instead of
-                    two small independent targets. Kept on the same
-                    `bg-surface-secondary` card treatment the original tiles
-                    used (proven-safe contrast for the black label/value text,
-                    see the comment above) - only the arrangement (stacked
-                    list instead of a wrapped row) and the circular icon badge
-                    are new. Badge tint differs per row using two more of this
-                    project's own existing tokens (`secondary-light`/`white`)
-                    rather than invented pastel colors.
-
-                    Re-verified against this section's new transparent/
-                    `bg-primary` background: `--surface-secondary`
-                    (oklch(0.951 0.025 236.824)) is already this project's
-                    established "sit apart from the page background" token
-                    against `--primary-color` (oklch(0.975 0.013 244.251)) -
-                    see index.css's own definition comment, and Skills.jsx's
-                    icon-trigger circles, which already render this exact
-                    `bg-surface-secondary` on `bg-primary` today. Paired with
-                    `border border-lightGray` (already present), these cards
-                    still read as distinct tiles rather than blending into
-                    the page background. */}
-                <div className="flex flex-col gap-4 w-full max-w-[360px] max-[1200px]:max-w-full">
+                    {/* Email link: simplified from the old two-tile info-list
+                        (that treatment made sense for a *list* of two rows;
+                        here it's the column's one remaining contact detail,
+                        folded into the text flow instead of a standalone
+                        card) while still keeping the same icon-badge language
+                        Skills.jsx's icon-trigger circles already establish
+                        elsewhere in this app, and the same "single real <a>
+                        as one full hit area" pattern the old tiles used. */}
                     <a
                         href="mailto:bohdan1trush@gmail.com"
-                        className="app__footer-link flex flex-row items-center gap-4 p-4 rounded-md no-underline cursor-pointer bg-surface-secondary border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm"
+                        className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit transition-[transform] duration-base ease-standard hover:translate-y-lift-sm"
                     >
-                        <span className="flex-shrink-0 w-14 h-14 rounded-full bg-secondary-light flex justify-center items-center" aria-hidden="true">
-                            <img className="w-7 h-7" src={images.email} alt=""/>
+                        <span className="flex-shrink-0 w-11 h-11 rounded-full bg-secondary-light flex justify-center items-center" aria-hidden="true">
+                            <img className="w-5 h-5" src={images.email} alt=""/>
                         </span>
                         <span className="flex flex-col items-start">
                             <span className="text-sm font-bold text-black">Email</span>
                             <span className="text-base font-semibold text-black">bohdan1trush@gmail.com</span>
-                        </span>
-                    </a>
-                    <a
-                        href="tel:+380974140212"
-                        className="app__footer-link flex flex-row items-center gap-4 p-4 rounded-md no-underline cursor-pointer bg-surface-secondary border border-lightGray transition-[box-shadow,transform] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm"
-                    >
-                        <span className="flex-shrink-0 w-14 h-14 rounded-full bg-white flex justify-center items-center" aria-hidden="true">
-                            <img className="w-7 h-7" src={images.mobile} alt=""/>
-                        </span>
-                        <span className="flex flex-col items-start">
-                            <span className="text-sm font-bold text-black">Phone</span>
-                            <span className="text-base font-semibold text-black">+38 (097) 414-02-12</span>
                         </span>
                     </a>
                 </div>
@@ -298,39 +243,23 @@ const Footer = () => {
                                 `border-none` a field was genuinely invisible until
                                 `hover:shadow-hover` kicked in. Reuses this section's own
                                 already-established "distinct tile" border token
-                                (`border-lightGray`, the exact class the email/phone
-                                info-cards above already use) rather than inventing a new
-                                gray.
-                                Kept `bg-primary` (NOT switched to the info-cards'
-                                `bg-surface-secondary`) deliberately, checked both live:
-                                `bg-surface-secondary` made a field read as "one more info
-                                tile" (same tint, same border - a fillable box should look
-                                like a distinct kind of control, not a clone of the static
-                                info-cards beside it). Kept as-is it also renders a MORE
-                                visible border than the info-cards get: `border-lightGray`
-                                (oklch L 0.928) against `bg-primary` (L 0.975) is a bigger
-                                lightness step than the same border against
-                                `bg-surface-secondary` (L 0.951), so the field reads as a
-                                real bordered box at rest without copying the info-card
-                                treatment wholesale.
-                                Focus is intentionally left to the existing
-                                `.app__footer-input`/`_focus.scss` outline+halo ring (see
-                                Footer.scss) rather than also recoloring this wrapper's
-                                border - that ring already renders a full accent-colored
-                                outline around the input on `:focus-visible`, unambiguous
-                                on its own; adding a second, competing border-color change
-                                here would be redundant, not clearer. */}
+                                (`border-lightGray`) rather than inventing a new gray.
+                                Focus target moved from the inner `<input>`/`<textarea>` to
+                                this wrapper `<div>` (see Footer.scss/`.app__footer-field`)
+                                so the shared focus-ring wraps the whole bordered field
+                                instead of sitting flush against the wrapper's own border -
+                                see that file for the full investigation. */}
                             <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
-                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
-                                    <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
+                                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
+                                    <input className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
                                 </div>
-                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
-                                    <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
+                                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
+                                    <input className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
                                 </div>
                             </div>
-                            <div className="w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
+                            <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
                                 <textarea
-                                    className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
+                                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
                                     placeholder="Your Message"
                                     value={message}
                                     name="message"
@@ -354,69 +283,50 @@ const Footer = () => {
                             {error && (
                                 <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]">{error}</p>
                             )}
-                            {/* Submit CTA recolored to this app's established
-                                accent-button convention instead of the old
-                                neutral bg-primary/text-gray treatment - the
-                                exact same two-tone pairing Header.jsx's
-                                `button--split` CTA already uses
-                                (`bg-secondary-dark`+`text-white` at rest,
-                                `bg-secondary`+`text-text-on-accent` on
-                                hover), both verified-safe pairings per
-                                index.css's `--secondary-color-dark`/
-                                `--text-on-accent` comments. NOT the old
-                                `p-text` class (would silently force gray
-                                text back via the cascade-tie the
-                                head-text/p-text migration comment above
-                                documents).
-
-                                Re-verified after this section's background
-                                went transparent: the original reason to avoid
-                                a plain `bg-secondary` button here (this
-                                section's own matching green background - the
-                                button would disappear into it) no longer
-                                applies, since the background is `bg-primary`
-                                now. Kept `bg-secondary-dark`+`text-white`
-                                anyway rather than switching to plain
-                                `bg-secondary` - this is still the correct
-                                call on its own merits: it's the exact same
-                                pairing already used elsewhere in the app for
-                                a "primary/high-emphasis" accent button
-                                (Header CTA's own right/trailing segment,
-                                FlipCards' back-face), while plain
-                                `bg-secondary` is this app's "secondary/
-                                lower-emphasis" accent surface (Header CTA's
-                                left segment, Work.jsx's active filter chip) -
-                                a form submit action reads as the
-                                higher-emphasis case. */}
-                            {/* Hover-lift + shadow + active-press (button audit fix):
-                                this was the one CONFIRMED-missing case in the audit - every
-                                other property (background/text-color transition on hover)
-                                was already themed, but there was no shadow, no lift, and no
-                                pressed-down feedback at all, unlike this app's established
-                                action-button reference (Header.jsx's "Let's talk" CTA:
-                                `hover:shadow-hover hover:translate-y-lift-sm
-                                active:translate-y-px` on a `transition-[transform,box-shadow]`
-                                base). A true action-button-to-action-button comparison (this
-                                submit button vs. that CTA - both single, real "do a thing"
-                                controls) with no distinguishing UI role, so it gets the exact
-                                same treatment: `box-shadow`/`transform` added to the
-                                transitioned-properties list alongside the pre-existing
-                                `background-color`/`color`, plus the same
-                                `hover:shadow-hover hover:translate-y-lift-sm
-                                active:translate-y-px` utilities Header's CTA uses. The
-                                `aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0
-                                aria-disabled:active:translate-y-0` additions extend this file's
-                                own pre-existing "neutralize hover/active during the loading
-                                state" pattern (previously only reasserting
-                                bg-secondary-dark/text-white) to the two new properties, so a
-                                disabled/loading button doesn't lift or shadow either. */}
+                            {/* Split two-tone button (theme unification, live user
+                                feedback): rebuilt to genuinely match Header.jsx's
+                                "Let's talk" CTA structure - not just its color
+                                tokens - since these are the app's only two real
+                                rectangular/text-labeled action buttons (a
+                                just-completed button-theme audit confirmed every
+                                other clickable control is a selection/toggle/
+                                icon-button, a different UI category left alone on
+                                purpose). Same division of responsibility as
+                                Header's outer `<a>` vs its two inner `<span>`s:
+                                this outer `<button>` carries the shared
+                                `transition-[transform,box-shadow]
+                                duration-base ease-standard hover:shadow-hover
+                                hover:translate-y-lift-sm active:translate-y-px`
+                                lift/shadow/press treatment (plus `aria-disabled`
+                                neutralization of the same three during loading),
+                                while the two inner spans carry the static
+                                two-tone fill + one-sided corner rounding
+                                (`bg-secondary`/`text-text-on-accent` label span,
+                                `bg-secondary-dark`/`text-white` icon span) - the
+                                exact same `FaArrowRight` icon Header's CTA uses,
+                                so the two buttons read as one shared design
+                                token rather than a similar-but-different pair.
+                                No hover color-swap here (Header's CTA never had
+                                one either - a genuine two-segment split already
+                                reads as two-tone without needing one). The icon
+                                span stays `aria-hidden="true"`, so the button's
+                                accessible name still comes from the visible
+                                label text inside the first span. */}
                             <button
                                 type="button"
                                 aria-disabled={loading}
-                                className="app__footer-submit-btn font-base text-base leading-body font-semibold text-white bg-secondary-dark border-none rounded-md py-4 px-8 mt-8 cursor-pointer transition-[background-color,color,transform,box-shadow] duration-base ease-standard hover:bg-secondary hover:text-text-on-accent hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-secondary-dark aria-disabled:hover:text-white aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
+                                className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
                                 onClick={handleSubmit}
                             >
-                                {loading ? 'Sending...' : 'Send Message'}
+                                <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+                                    {loading ? 'Sending...' : 'Send Message'}
+                                </span>
+                                <span
+                                    className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+                                    aria-hidden="true"
+                                >
+                                    <FaArrowRight />
+                                </span>
                             </button>
                         </div>
                     ) : (
