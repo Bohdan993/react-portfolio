@@ -117,6 +117,7 @@ const Skills = () => {
            <h2 className="head-text">Skills & <span>Experience</span></h2>
            <div className="flex flex-row w-full mt-12 max-[900px]:w-full max-[900px]:flex-col">
             <motion.div
+                key={skills.length}
                 className="flex-1 flex flex-wrap justify-start items-start mr-20 max-[900px]:mr-0 max-[900px]:justify-center max-[900px]:items-center"
                 initial="hidden"
                 whileInView="visible"
@@ -170,6 +171,7 @@ const Skills = () => {
                                     <p className="text-sm font-bold text-secondary-dark">{experience.year}</p>
                                 </div>
                                 <motion.div
+                                    key={experience?.works?.length ?? 0}
                                     // Round 5 fix: this className was a pre-existing typo
                                     // ("slills" instead of "skills"), meaning every rule in
                                     // Skills.scss scoped under the correctly-spelled
