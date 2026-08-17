@@ -1,10 +1,10 @@
-import React, {useState} from 'react';
-import {FaArrowRight} from 'react-icons/fa';
+import React, { useState } from "react";
+import { FaArrowRight } from "react-icons/fa";
 
-import {images} from '../../Constants';
-import {withAppWrap, withMotionWrap} from '../../HOC';
+import { images } from "../../Constants";
+import { withAppWrap, withMotionWrap } from "../../HOC";
 
-import './Footer.scss';
+import "./Footer.scss";
 
 // Decorative background circles (withAppWrap's 4th arg - see Header.jsx/
 // Work.jsx for the same convention). This section previously passed none at
@@ -98,83 +98,88 @@ import './Footer.scss';
 //     (via the same sweep) to clear both the section's own bottom edge and
 //     the SiteFooter bar at every scroll depth, at both breakpoints.
 const classNames = [
-    ['circle-3', 'circle-position-1', 'circle-type-5'],
-    ['circle-1', 'circle-position-10', 'circle-type-2'],
-    ['circle-2', 'circle-position-3', 'circle-type-1'],
-    ['circle-4', 'circle-position-6', 'circle-type-3'],
-    ['circle-3', 'circle-position-8', 'circle-type-4'],
-    ['circle-5', 'circle-position-9', 'circle-type-5'],
+  ["circle-3", "circle-position-1", "circle-type-5"],
+  ["circle-1", "circle-position-10", "circle-type-2"],
+  ["circle-2", "circle-position-3", "circle-type-1"],
+  ["circle-4", "circle-position-6", "circle-type-3"],
+  ["circle-3", "circle-position-8", "circle-type-4"],
+  ["circle-5", "circle-position-9", "circle-type-5"],
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        message: ''
-    });
-    const [isFormSubmitted, setIsFormSubmitted] = useState(false);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState('');
-    const { email, name, message} = formData;
-    const handleChangeInput = (e) => {
-        const {name, value} = e.target;
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    message: "",
+  });
+  const [isFormSubmitted, setIsFormSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const { email, name, message } = formData;
+  const handleChangeInput = (e) => {
+    const { name, value } = e.target;
 
-        setFormData({...formData, [name]: value})
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const validateForm = () => {
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      return "Please fill in your name, email, and message.";
     }
 
-    const validateForm = () => {
-        if (!name.trim() || !email.trim() || !message.trim()) {
-            return 'Please fill in your name, email, and message.';
-        }
-
-        if (!EMAIL_REGEX.test(email.trim())) {
-            return 'Please provide a valid email address.';
-        }
-
-        return '';
+    if (!EMAIL_REGEX.test(email.trim())) {
+      return "Please provide a valid email address.";
     }
 
-    const handleSubmit = (e) => {
-        if (loading) {
-            return;
-        }
+    return "";
+  };
 
-        const validationError = validateForm();
-
-        if (validationError) {
-            setError(validationError);
-            return;
-        }
-
-        setError('');
-        setLoading(true);
-
-        fetch('/api/contact', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({name, email, message})
-        })
-        .then(async (response) => {
-            const data = await response.json().catch(() => ({}));
-
-            if (!response.ok || !data.success) {
-                throw new Error(data.error || 'Something went wrong. Please try again later.');
-            }
-
-            setLoading(false);
-            setIsFormSubmitted(true);
-        })
-        .catch((submitError) => {
-            setLoading(false);
-            setError(submitError.message || 'Something went wrong. Please try again later.');
-        })
+  const handleSubmit = (e) => {
+    if (loading) {
+      return;
     }
 
-    return (
-        <>
-            {/* Two-column layout restructure (title+description+email on the
+    const validationError = validateForm();
+
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
+    fetch("/api/contact", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, message }),
+    })
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok || !data.success) {
+          throw new Error(
+            data.error || "Something went wrong. Please try again later.",
+          );
+        }
+
+        setLoading(false);
+        setIsFormSubmitted(true);
+      })
+      .catch((submitError) => {
+        setLoading(false);
+        setError(
+          submitError.message ||
+            "Something went wrong. Please try again later.",
+        );
+      });
+  };
+
+  return (
+    <>
+      {/* Two-column layout restructure (title+description+email on the
                 left, form on the right - reference-style proportions, not
                 reference colors/fonts/button treatment): the heading block
                 used to be centered above both columns; it now opens the LEFT
@@ -193,22 +198,23 @@ const Footer = () => {
                 down toward the bottom of the column, the same "info near the
                 bottom" placement the reference shows, without needing a
                 fixed/guessed pixel height on either side. */}
-            <div className="flex flex-row items-stretch justify-between gap-10 w-full max-[1200px]:flex-col">
-                {/* LEFT: heading + description + email, left-aligned. */}
-                <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-[1200px]:max-w-full">
-                    <div className="text-left">
-                        <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
-                            Contact Me
-                        </p>
-                        <h2 className="head-text !text-left">
-                            I Want To Hear <span>From You</span>
-                        </h2>
-                        <p className="text-base leading-body text-black mt-4">
-                            Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.
-                        </p>
-                    </div>
+      <div className="flex flex-row items-stretch justify-between gap-10 w-full max-[1200px]:flex-col">
+        {/* LEFT: heading + description + email, left-aligned. */}
+        <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-[1200px]:max-w-full">
+          <div className="text-left">
+            <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
+              Contact Me
+            </p>
+            <h2 className="head-text !text-left">
+              I Want To Hear <span>From You</span>
+            </h2>
+            <p className="text-base leading-body text-black mt-4">
+              Have a project in mind or just want to say hello? Send a message
+              below and I'll get back to you as soon as I can.
+            </p>
+          </div>
 
-                    {/* Email link: simplified from the old two-tile info-list
+          {/* Email link: simplified from the old two-tile info-list
                         (that treatment made sense for a *list* of two rows;
                         here it's the column's one remaining contact detail,
                         folded into the text flow instead of a standalone
@@ -216,25 +222,30 @@ const Footer = () => {
                         Skills.jsx's icon-trigger circles already establish
                         elsewhere in this app, and the same "single real <a>
                         as one full hit area" pattern the old tiles used. */}
-                    <a
-                        href="mailto:bohdan1trush@gmail.com"
-                        className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit transition-[transform] duration-base ease-standard hover:translate-y-lift-sm"
-                    >
-                        <span className="flex-shrink-0 w-11 h-11 rounded-full bg-secondary-light flex justify-center items-center" aria-hidden="true">
-                            <img className="w-5 h-5" src={images.email} alt=""/>
-                        </span>
-                        <span className="flex flex-col items-start">
-                            <span className="text-sm font-bold text-black">Email</span>
-                            <span className="text-base font-semibold text-black">bohdan1trush@gmail.com</span>
-                        </span>
-                    </a>
-                </div>
+          <a
+            href="mailto:bohdan1trush@gmail.com"
+            className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit transition-[transform] duration-base ease-standard hover:translate-y-lift-sm"
+          >
+            <span
+              className="flex-shrink-0 w-11 h-11 rounded-full bg-secondary-light flex justify-center items-center"
+              aria-hidden="true"
+            >
+              <img className="w-5 h-5" src={images.email} alt="" />
+            </span>
+            <span className="flex flex-col items-start">
+              <span className="text-sm font-bold text-black">Email</span>
+              <span className="text-base font-semibold text-black">
+                bohdan1trush@gmail.com
+              </span>
+            </span>
+          </a>
+        </div>
 
-                {/* RIGHT: the real contact form. */}
-                <div className="flex-1 w-full">
-                    {!isFormSubmitted ? (
-                        <div className="app__flex flex-col w-full">
-                            {/* Visible-at-rest field borders (live user feedback fix):
+        {/* RIGHT: the real contact form. */}
+        <div className="flex-1 w-full">
+          {!isFormSubmitted ? (
+            <div className="app__flex flex-col w-full">
+              {/* Visible-at-rest field borders (live user feedback fix):
                                 this section's background went from a solid green fill to
                                 transparent/`bg-primary` in an earlier pass (see the
                                 withAppWrap-call comment at the bottom of this file), but
@@ -249,24 +260,38 @@ const Footer = () => {
                                 so the shared focus-ring wraps the whole bordered field
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
-                            <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
-                                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
-                                    <input className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
-                                </div>
-                                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
-                                    <input className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
-                                </div>
-                            </div>
-                            <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
-                                <textarea
-                                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
-                                    placeholder="Your Message"
-                                    value={message}
-                                    name="message"
-                                    onChange={handleChangeInput}
-                                ></textarea>
-                            </div>
-                            {/* Not `p-text text-danger` (the original class
+              <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+                  <input
+                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
+                    type="text"
+                    placeholder="Your Name"
+                    name="name"
+                    value={name}
+                    onChange={handleChangeInput}
+                  />
+                </div>
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+                  <input
+                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
+                    type="email"
+                    placeholder="Your Email"
+                    name="email"
+                    value={email}
+                    onChange={handleChangeInput}
+                  />
+                </div>
+              </div>
+              <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+                <textarea
+                  className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black h-[170px]"
+                  placeholder="Your Message"
+                  value={message}
+                  name="message"
+                  onChange={handleChangeInput}
+                ></textarea>
+              </div>
+              {/* Not `p-text text-danger` (the original class
                                 list): both fail here. `.p-text`'s gray
                                 currently wins that cascade tie (see the
                                 head-text/p-text migration comment in
@@ -280,10 +305,12 @@ const Footer = () => {
                                 light chip so the red renders at its intended
                                 color with real contrast (~3.8:1 large-bold on
                                 white). */}
-                            {error && (
-                                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]">{error}</p>
-                            )}
-                            {/* Split two-tone button (theme unification, live user
+              {error && (
+                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]">
+                  {error}
+                </p>
+              )}
+              {/* Split two-tone button (theme unification, live user
                                 feedback): rebuilt to genuinely match Header.jsx's
                                 "Let's talk" CTA structure - not just its color
                                 tokens - since these are the app's only two real
@@ -312,34 +339,32 @@ const Footer = () => {
                                 span stays `aria-hidden="true"`, so the button's
                                 accessible name still comes from the visible
                                 label text inside the first span. */}
-                            <button
-                                type="button"
-                                aria-disabled={loading}
-                                className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
-                                onClick={handleSubmit}
-                            >
-                                <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-                                    {loading ? 'Sending...' : 'Send Message'}
-                                </span>
-                                <span
-                                    className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
-                                    aria-hidden="true"
-                                >
-                                    <FaArrowRight />
-                                </span>
-                            </button>
-                        </div>
-                    ) : (
-                        <div>
-                            <h3 className="head-text">
-                                Thank you for getting in touch!
-                            </h3>
-                        </div>
-                    )}
-                </div>
+              <button
+                type="button"
+                aria-disabled={loading}
+                className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
+                onClick={handleSubmit}
+              >
+                <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+                  {loading ? "Sending..." : "Send Message"}
+                </span>
+                <span
+                  className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+                  aria-hidden="true"
+                >
+                  <FaArrowRight />
+                </span>
+              </button>
             </div>
-        </>
-    );
+          ) : (
+            <div>
+              <h3 className="head-text">Thank you for getting in touch!</h3>
+            </div>
+          )}
+        </div>
+      </div>
+    </>
+  );
 };
 
 // 'footer-container' (not the old 'bg-secondary' background-color
@@ -349,4 +374,9 @@ const Footer = () => {
 // matching the scoped-SCSS-hook-class convention documented in
 // HOC/withAppWrap.js's own header comment. See Footer.scss for why this
 // hook currently carries no CSS rule of its own.
-export default withAppWrap(withMotionWrap(Footer, 'flex-1 w-full flex-col'), 'footer', 'footer-container', classNames);
+export default withAppWrap(
+  withMotionWrap(Footer, "flex-1 w-full flex-col"),
+  "footer",
+  "footer-container",
+  classNames,
+);

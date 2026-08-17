@@ -27,8 +27,6 @@ import './Testimonial.scss';
 // reference only supplies a new visual mechanism for the cards/carousel
 // itself, not a full section rewrite.
 
-
-
 const classNames = [
     ['circle-1', 'circle-position-8', 'circle-type-5'],
     ['circle-3', 'circle-position-6', 'circle-type-3'],
@@ -36,7 +34,7 @@ const classNames = [
 ]
 
 const Testimonial = () => {
-    const [brands, setBrands] = useState([]);
+    // const [brands, setBrands] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
 
     // Mapped once per `testimonials` change (rather than inline in JSX) so
@@ -63,19 +61,18 @@ const Testimonial = () => {
 
     useEffect(()=>{
         const query = '*[_type == "testimonials"]';
-        const brandsnceQuery = '*[_type == "brands"]';
+        // const brandsnceQuery = '*[_type == "brands"]';
 
         client.fetch(query)
             .then((data)=> {
                 setTestimonials(data);
             })
 
-        client.fetch(brandsnceQuery)
-            .then((data)=> {
-                setBrands(data);
-            })
+        // client.fetch(brandsnceQuery)
+        //     .then((data)=> {
+        //         setBrands(data);
+        //     })
     }, []);
-
 
     return (
         <>
@@ -94,7 +91,7 @@ const Testimonial = () => {
             {testimonials.length > 0 && (
                 <TestimonialCarousel visibleItems={visibleItems} total={total} />
             )}
-            <div
+            {/* <div
                 className="app__flex flex-wrap w-full mt-8"
             >
                 {brands.map(brand => {
@@ -110,7 +107,7 @@ const Testimonial = () => {
                         </motion.div>
                     )
                 })}
-            </div>
+            </div> */}
         </>
     );
 };
