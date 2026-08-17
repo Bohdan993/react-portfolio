@@ -99,39 +99,116 @@ const CIRCLE_TYPE_MAP = {
 // looked like they moved at roughly the same rate; only the single 40px and
 // single 300px circle sat at the true extremes.
 //
-// A quadratic (`t ** PARALLAX_EASE_POWER`, t = normalized size 0..1) curve
-// instead keeps amplitude flat near PARALLAX_MIN_HALF_RANGE for the whole
-// small/mid-small end and only ramps up steeply as size approaches the max,
-// so contrast reads by CIRCLE, not just at the two extremes:
-//   40px  -> t=0     -> 60px   half-range (anchored, near-background)
-//   80px  -> t=0.154 -> 64.5px half-range (still reads as anchored)
-//   175px -> t=0.519 -> 111px  half-range (clearly more movement)
-//   245px -> t=0.788 -> 178px  half-range (sweeping)
-//   300px -> t=1      -> 250px half-range (largest sweep)
-// i.e. total travel (2x half-range) now spans ~120px (smallest, ~13% of its
-// ~940px crossing window) up to ~500px (largest, ~42% of its ~1200px
-// window) - an order of magnitude wider spread across the real circle set
-// than the old linear mapping produced, while the two smallest circles
-// stay visually anchored together instead of drifting at a rate close to
-// the mid/large circles.
+// A quadratic (`t ** 2`, t = normalized size 0..1) curve instead kept
+// amplitude flat near the min for the whole small/mid-small end and only
+// ramped up steeply as size approached the max:
+//   40px  -> t=0     -> 60px   half-range
+//   80px  -> t=0.154 -> 64.5px half-range
+//   175px -> t=0.519 -> 111px  half-range
+//   245px -> t=0.788 -> 178px  half-range
+//   300px -> t=1      -> 250px half-range
+// That fixed the two-extremes problem but created a NEW one, confirmed by a
+// later round of live feedback still calling the result "almost identical"
+// circle-to-circle: a smooth curve reproduces whatever unevenness the
+// *inputs* have, and the real size set's pixel gaps are themselves uneven
+// (40->80 is +40, 80->175 is +95, 175->245 is +70, 245->300 is +55). Squaring
+// a small t (0 and 0.154 for the two smallest, most common decorative sizes)
+// crammed their output within 4.5px of each other (60 vs 64.5, a 7.5%
+// difference) - below what a viewer can attribute to anything other than
+// noise - while saving essentially all of the differentiation for the top
+// of the curve, where it was already least needed.
+//
+// Reworked again: quadratic FORMULA -> explicit per-size TABLE. Since the
+// real circle-size set is small (5 values) and fixed (verified via
+// CIRCLE_CLASS_MAP, and by grepping every Container's `classNames` triples -
+// Header/Work/About/Skills/Testimonial/Footer.jsx - none pass a size token
+// outside `circle-1`..`circle-5`), a hand-tuned lookup table is a more
+// honest fit than a formula that assumes a smooth, continuous input: it lets
+// every ADJACENT pair in the real set be deliberately spaced by a large,
+// guaranteed ratio, independent of how close or far the underlying pixel
+// sizes happen to sit.
+//   40px  -> 50  half-range (100px total travel)
+//   80px  -> 90  half-range (180px total travel) - 1.80x the 40px circle
+//   175px -> 140 half-range (280px total travel) - 1.56x the 80px circle
+//   245px -> 195 half-range (390px total travel) - 1.39x the 175px circle
+//   300px -> 250 half-range (500px total travel) - 1.28x the 245px circle
+// Every neighboring pair is now at least ~28% apart (versus the old
+// system's worst pair at 7.5%), and the two smallest sizes - the pair that
+// specifically read as "almost identical" - are now 80% apart.
+//
+// The largest bucket (300px -> 250) is left at EXACTLY its previous value on
+// purpose, not rounded up for symmetry: Footer.jsx's own header comment
+// documents a live-measured, Playwright-verified worst-case clearance of
+// ~105px between the 300px circle's full downward swing and the SiteFooter
+// bar at exactly halfRange=250. Raising it further would eat directly into
+// that already-tight, previously-fixed margin, so all of this rework's added
+// contrast comes from lifting the smaller/mid buckets instead of pushing the
+// top any further.
+//
+// On top of the per-size base, each MOUNTED circle also gets a stable,
+// randomized amplitude multiplier (see PARALLAX_AMPLITUDE_JITTER_MIN and the
+// halfRangeRef lazy-init in Circle below) so two circles of the SAME size
+// (e.g. Work.jsx's two circle-2/175px entries, Footer.jsx's two
+// circle-3/80px entries, About.jsx's two circle-2/175px entries) don't sweep
+// by the exact same amount either - mirrors driftRef's existing per-circle
+// Math.random() pattern below. That multiplier only ever REDUCES a circle's
+// amplitude below its size bucket's base (never above), so the per-size
+// table above - including the Footer-safe 300px ceiling - remains a hard
+// upper bound no randomized draw can exceed.
 const PARALLAX_MIN_SIZE = 40;
 const PARALLAX_MAX_SIZE = 300;
-const PARALLAX_MIN_HALF_RANGE = 60; // => 120px total travel, smallest circles
-const PARALLAX_MAX_HALF_RANGE = 250; // => 500px total travel, largest circles
-const PARALLAX_EASE_POWER = 2; // quadratic ease-in: amplitude ramps up late
+const PARALLAX_MIN_HALF_RANGE = 50; // smallest bucket (40px)
+const PARALLAX_MAX_HALF_RANGE = 250; // largest bucket (300px) - unchanged, see above
+const PARALLAX_AMPLITUDE_JITTER_MIN = 0.8; // per-circle draw: [0.8, 1.0] of its bucket's base
+
+// Real circle-size set actually rendered across the app today (see the
+// rework comment above for how this was verified), mapped to its hand-tuned
+// half-range. Kept as an explicit table rather than derived from a formula -
+// see that same comment for why a continuous curve is the wrong tool for
+// this specific, small, unevenly-spaced input set.
+const PARALLAX_HALF_RANGE_TABLE = [
+    { size: 40, halfRange: PARALLAX_MIN_HALF_RANGE },
+    { size: 80, halfRange: 90 },
+    { size: 175, halfRange: 140 },
+    { size: 245, halfRange: 195 },
+    { size: 300, halfRange: PARALLAX_MAX_HALF_RANGE },
+];
 
 // Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
 // utility (already resolved per-circle from CIRCLE_CLASS_MAP by the Circles
-// component below) so parallax distance can scale with size without
-// threading a whole new prop through every Circles call-site's
-// `classNames` triples.
-const getParallaxHalfRange = (positionClassName) => {
+// component below) so parallax distance AND spring stiffness (see
+// buildParallaxSpringConfig below - both axes read from the same raw size)
+// can scale with size without threading a whole new prop through every
+// Circles call-site's `classNames` triples.
+const getCircleSize = (positionClassName) => {
     const match = positionClassName.match(/w-\[(\d+)px\]/);
-    const size = match ? Number(match[1]) : PARALLAX_MIN_SIZE;
+    return match ? Number(match[1]) : PARALLAX_MIN_SIZE;
+};
+
+const getParallaxHalfRange = (size) => {
     const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
-    const t = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
-    const easedT = t ** PARALLAX_EASE_POWER;
-    return PARALLAX_MIN_HALF_RANGE + easedT * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
+
+    const exactEntry = PARALLAX_HALF_RANGE_TABLE.find((entry) => entry.size === clampedSize);
+    if (exactEntry) {
+        return exactEntry.halfRange;
+    }
+
+    // Defensive fallback - not reachable today (CIRCLE_CLASS_MAP only ever
+    // defines the 5 sizes in the table above), but keeps behavior sane if a
+    // new circle-N size token is ever added without updating the table:
+    // linearly interpolate between the two nearest known sizes.
+    let lower = PARALLAX_HALF_RANGE_TABLE[0];
+    let upper = PARALLAX_HALF_RANGE_TABLE[PARALLAX_HALF_RANGE_TABLE.length - 1];
+    for (let i = 0; i < PARALLAX_HALF_RANGE_TABLE.length - 1; i += 1) {
+        if (clampedSize >= PARALLAX_HALF_RANGE_TABLE[i].size && clampedSize <= PARALLAX_HALF_RANGE_TABLE[i + 1].size) {
+            lower = PARALLAX_HALF_RANGE_TABLE[i];
+            upper = PARALLAX_HALF_RANGE_TABLE[i + 1];
+            break;
+        }
+    }
+    const span = upper.size - lower.size;
+    const t = span > 0 ? (clampedSize - lower.size) / span : 0;
+    return lower.halfRange + t * (upper.halfRange - lower.halfRange);
 };
 
 // Inertia on top of the scroll-linked parallax: `parallaxY` above still
@@ -153,23 +230,89 @@ const getParallaxHalfRange = (positionClassName) => {
 // sqrt(stiffness * mass)): zeta < 1 is underdamped (oscillates/overshoots
 // before settling - the "bouncy" feel this design language explicitly
 // rules out), zeta = 1 is critically damped (fastest approach to rest with
-// no overshoot), zeta > 1 is overdamped (slower, still no overshoot). With
-// stiffness 120 and mass 1, critical damping is 2 * sqrt(120 * 1) =~ 21.9;
-// damping: 22 sits right at that boundary (zeta =~ 1.005, a hair into
-// overdamped territory as a safety margin against any overshoot from
-// floating-point/frame-timing slop landing it just under 1.0). At these
-// values the step-response settles inside ~5% of its target in ~0.43s
-// (solving (1 + wt) * e^(-wt) = 0.05 for the critically-damped step
-// response, w = sqrt(stiffness / mass) =~ 10.95 rad/s) - long enough to
-// read as the circle visibly trailing the scroll for a beat, short enough
-// that it doesn't feel sluggish or detached from the gesture that drove it.
-// Verified live via Playwright (see this component's own PR notes): sampling
-// the OUTER wrapper's computed `transform` across consecutive animation
-// frames immediately after a fast scroll stops shows translateY still
-// changing for several frames (proving lag), converging monotonically with
-// no back-and-forth overshoot, and settling at the same value the old
-// non-spring code would have written directly.
-const PARALLAX_SPRING_CONFIG = { stiffness: 120, damping: 22, mass: 1 };
+// no overshoot), zeta > 1 is overdamped (slower, still no overshoot). The
+// ORIGINAL single global config was stiffness 120 / damping 22 / mass 1:
+// critical damping there is 2 * sqrt(120 * 1) =~ 21.9, so damping 22 sat
+// right at that boundary (zeta =~ 1.005) - settling inside ~5% of target in
+// ~0.43s (solving (1 + wt) * e^(-wt) = 0.05, w = sqrt(stiffness / mass) =~
+// 10.95 rad/s).
+//
+// Reworked: ONE global config -> a per-circle randomized config. With a
+// single shared PARALLAX_SPRING_CONFIG, every circle's inertia was, by
+// construction, identical - the exact same step-response curve and the
+// exact same ~0.43s settle time for all 19 circles regardless of size.
+// "Distinct amplitude, identical inertia" reads as barely more varied than
+// "identical everything", which is exactly the second half of the live
+// feedback this rework addresses.
+//
+// Each mounted circle now gets its OWN stiffness/damping (see
+// buildParallaxSpringConfig and the springConfigRef lazy-init in Circle
+// below), stable for that circle's whole mounted lifetime - same
+// lazy-useRef pattern as driftRef/halfRangeRef, never re-rolled on
+// re-render - built from two layers:
+//   1. Size-correlated base stiffness, deliberately tied to the SAME size
+//      axis that drives amplitude above, so the two axes read as one
+//      coherent depth metaphor instead of two unrelated random systems:
+//      bigger circles (which already sweep FURTHER, per the half-range
+//      table above) also settle more slowly/"heavier", while smaller
+//      circles (shorter sweep) settle snappier/"lighter" - reinforcing "big
+//      = close & heavy", "small = far & light" instead of the two axes
+//      fighting each other. Stiffness interpolates from
+//      PARALLAX_STIFFNESS_MAX (smallest circles, snappiest) down to
+//      PARALLAX_STIFFNESS_MIN (largest circles, weightiest) across the same
+//      40-300px size range the amplitude table spans.
+//   2. A per-instance random jitter on top of that size-derived base
+//      (+/- PARALLAX_STIFFNESS_JITTER_RANGE) PLUS an independently
+//      randomized target damping ratio (zeta, drawn fresh per circle from
+//      [PARALLAX_ZETA_MIN, PARALLAX_ZETA_MAX]) - so two circles of the SAME
+//      size (same base stiffness) still end up with genuinely different
+//      springs, the same "no two identical even at the same size" goal the
+//      amplitude jitter above targets.
+//
+// Critically, zeta is chosen FIRST and damping is SOLVED from it (damping =
+// zeta * 2 * sqrt(stiffness * mass)) rather than randomizing damping
+// directly - this is what actually guarantees "no bouncy overshoot" holds
+// across the WHOLE randomized range, not just at one hand-picked
+// stiffness/damping pair. Picking damping directly and hoping it stays
+// above critical for every random stiffness draw would require re-deriving
+// the safe damping floor per draw anyway; solving damping FROM a randomized
+// zeta >= 1 gets that safety for free, by construction, for every possible
+// stiffness/zeta combination - zeta can never fall below PARALLAX_ZETA_MIN
+// (1.05), so no circle, at any random draw, can ever be underdamped.
+//
+// Range choices: PARALLAX_ZETA_MIN (1.05) mirrors this file's original
+// "hair past critical" 1.005 safety margin, with slightly more headroom
+// since it's now a random floor rather than one tuned point.
+// PARALLAX_ZETA_MAX (1.35) is comfortably overdamped - visibly slower/softer
+// settle than critical, still zero overshoot - without drifting into
+// "sluggish/detached from the gesture" territory. Combined with the
+// stiffness range, per-circle settle-to-5% time (same step-response math
+// above) spans roughly ~0.28s (smallest circle, snappiest stiffness +
+// lowest zeta draw) to ~0.8s (largest circle, softest stiffness + highest
+// zeta draw) - bracketing the original single value (~0.43s) on BOTH sides
+// rather than uniformly slowing down or speeding up every circle, so the
+// page overall doesn't read as more sluggish, just more varied.
+const PARALLAX_STIFFNESS_MIN = 70; // largest circles - weighty, slow settle
+const PARALLAX_STIFFNESS_MAX = 170; // smallest circles - light, snappy settle
+const PARALLAX_STIFFNESS_JITTER_RANGE = 0.15; // +/-15% per-circle draw on top of the size-derived base
+const PARALLAX_ZETA_MIN = 1.05; // just past critical - never underdamped, never oscillates
+const PARALLAX_ZETA_MAX = 1.35; // comfortably overdamped, still zero overshoot
+
+// Builds a stable, randomized, per-circle spring config from that circle's
+// own pixel size - see the rework comment above for the reasoning behind
+// each piece. Called once per mount (see springConfigRef's lazy useRef in
+// Circle below), never re-rolled on re-render.
+const buildParallaxSpringConfig = (size) => {
+    const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
+    const sizeT = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
+    const baseStiffness = PARALLAX_STIFFNESS_MAX - sizeT * (PARALLAX_STIFFNESS_MAX - PARALLAX_STIFFNESS_MIN);
+    const stiffnessJitter = 1 + (Math.random() * 2 - 1) * PARALLAX_STIFFNESS_JITTER_RANGE;
+    const stiffness = baseStiffness * stiffnessJitter;
+    const mass = 1;
+    const zeta = PARALLAX_ZETA_MIN + Math.random() * (PARALLAX_ZETA_MAX - PARALLAX_ZETA_MIN);
+    const damping = zeta * 2 * Math.sqrt(stiffness * mass);
+    return { stiffness, damping, mass };
+};
 
 // Reduced motion: a spring's easing/lag is itself a form of motion beyond
 // the reduced-motion baseline (mirrors this file's own opacity/scale/drift
@@ -372,12 +515,30 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
 
     // Per-circle parallax half-range, sized once from this circle's own
     // width (see getParallaxHalfRange above) and kept stable for the
-    // component's lifetime the same way driftRef is.
+    // component's lifetime the same way driftRef is. The random jitter
+    // multiplier (see PARALLAX_AMPLITUDE_JITTER_MIN above) is applied here,
+    // once, rather than inside getParallaxHalfRange itself - that function's
+    // job is the deterministic size->base-range lookup (and its defensive
+    // interpolation fallback), kept pure/testable; the per-instance random
+    // draw is a separate concern layered on top, same separation of
+    // responsibilities buildParallaxSpringConfig below follows.
     const halfRangeRef = useRef(null);
     if (halfRangeRef.current === null) {
-        halfRangeRef.current = getParallaxHalfRange(positionClassName);
+        const size = getCircleSize(positionClassName);
+        const baseHalfRange = getParallaxHalfRange(size);
+        const amplitudeJitter = PARALLAX_AMPLITUDE_JITTER_MIN + Math.random() * (1 - PARALLAX_AMPLITUDE_JITTER_MIN);
+        halfRangeRef.current = baseHalfRange * amplitudeJitter;
     }
     const halfRange = halfRangeRef.current;
+
+    // Per-circle spring config (stiffness/damping/mass), randomized once
+    // from this circle's own size and kept stable for its whole mounted
+    // lifetime - see buildParallaxSpringConfig above for the full reasoning.
+    const springConfigRef = useRef(null);
+    if (springConfigRef.current === null) {
+        springConfigRef.current = buildParallaxSpringConfig(getCircleSize(positionClassName));
+    }
+    const springConfig = springConfigRef.current;
 
     // Scoped to this circle's OWN wrapper box (not a global page-scroll
     // percentage, which would barely move across a long page). The progress
@@ -429,12 +590,13 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
     // Derived, not primary: `parallaxY` above stays the raw scroll-driven
     // target (the ticker's `update()` above still writes straight into it,
     // unchanged), and this is the value actually bound to the OUTER
-    // wrapper's `style.y` below - see the PARALLAX_SPRING_CONFIG comment
+    // wrapper's `style.y` below - see the buildParallaxSpringConfig comment
     // near the top of this file for the damping-ratio math behind these
-    // numbers and the reduced-motion handling.
+    // numbers (now per-circle, via `springConfig` above) and the
+    // reduced-motion handling.
     const springParallaxY = useSpring(
         parallaxY,
-        shouldReduceMotion ? PARALLAX_SPRING_CONFIG_REDUCED : PARALLAX_SPRING_CONFIG
+        shouldReduceMotion ? PARALLAX_SPRING_CONFIG_REDUCED : springConfig
     );
 
     const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };

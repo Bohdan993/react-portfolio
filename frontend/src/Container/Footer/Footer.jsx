@@ -35,6 +35,30 @@ import './Footer.scss';
 // None of these overlap the centered heading/eyebrow block, which sits in
 // the horizontal middle of the top ~15% of the section.
 //
+// Second correction (live-measured via Playwright, same technique as the
+// first correction below, re-run after Circles.jsx's amplitude rework
+// raised the 80px bucket's half-range from ~64.5px to up to 90px): the
+// `circle-3`/80px entry at `position-6` (12%,75% - low in the section) went
+// from a comfortable margin under the old, smaller half-range to as little
+// as ~11px of worst-case clearance above the SiteFooter bar across repeated
+// randomized-jitter trials at 1440px - thin enough to risk tipping over on
+// an unlucky draw, even though no trial actually bled. Its sibling
+// `circle-3`/80px entry at `position-8` (33%,41% - mid-section, further from
+// the bottom edge) was unaffected (still ~250px+ of clearance). Rather than
+// shrink the 80px bucket back down (which would undo the amplitude rework's
+// whole point for that size), swapped the SIZE token between `position-1`
+// (10%,15% - near the section's TOP, where clearance is governed by margin
+// to the heading above, not the footer below, and is ample regardless of
+// circle size) and `position-6` - same swap-slots-not-shrink-circles
+// convention the first correction below already used. `circle-4`/40px (the
+// smallest bucket, max half-range 50px) now sits at `position-6` instead,
+// re-verified via the same Playwright sweep to clear the SiteFooter bar by
+// a comfortable margin across the same randomized-jitter trials; `circle-3`/
+// 80px now sits at `position-1`, re-verified to still clear the top-of-
+// section heading block exactly as position-1 always has (it's a
+// `left-[10%]` circle, off to the side of the horizontally-centered
+// heading, not underneath it).
+//
 // Correction (live-measured, both against this section's OWN bottom edge
 // and the separate sibling SiteFooter bar rendered directly below it): a
 // circle's *static* `top-N%` placement is not the whole story once the
@@ -73,10 +97,10 @@ import './Footer.scss';
 //     (via the same sweep) to clear both the section's own bottom edge and
 //     the SiteFooter bar at every scroll depth, at both breakpoints.
 const classNames = [
-    ['circle-4', 'circle-position-1', 'circle-type-5'],
+    ['circle-3', 'circle-position-1', 'circle-type-5'],
     ['circle-1', 'circle-position-10', 'circle-type-2'],
     ['circle-2', 'circle-position-3', 'circle-type-1'],
-    ['circle-3', 'circle-position-6', 'circle-type-3'],
+    ['circle-4', 'circle-position-6', 'circle-type-3'],
     ['circle-3', 'circle-position-8', 'circle-type-4'],
     ['circle-5', 'circle-position-9', 'circle-type-5'],
 ];
