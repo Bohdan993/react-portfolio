@@ -81,6 +81,18 @@ import { motion, useReducedMotion } from 'framer-motion';
 // effect, so under reduced motion it should still relocate, just without
 // the springy motion).
 //
+// Button-theme audit (live user feedback pass, see Footer.jsx's submit-btn
+// fix for the confirmed-missing case): deliberately NOT given Header.jsx CTA's
+// hover-lift+shadow+active-press treatment. These tabs are a *selection*
+// control (which filter is currently active, shown via the sliding
+// `layoutId` bubble above) rather than a one-off action button - lifting/
+// shadowing a chip on hover would read as "this is about to DO something"
+// exactly like a CTA, which is the wrong affordance for "this SELECTS a
+// filter, and stays selected/flat once it is." The existing
+// `hover:bg-secondary-hover`/`active:bg-secondary-dark` color-swap already
+// gives clear hover/press feedback appropriate to a toggle/tab, without
+// borrowing a different control's motion language.
+//
 // Focus-visible: this project's own established convention (Work.scss's
 // `.app__work-filter-item` rule, itself wrapping the shared `_focus.scss`
 // mixin - see that file's own "never remove an outline: none without

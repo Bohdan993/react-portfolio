@@ -220,6 +220,17 @@ const Skills = () => {
                                                         Header.scss's `.button--split` for the same
                                                         convention. Every other rule (layout/spacing/
                                                         cursor/typography reset) is inline Tailwind. */}
+                                                    {/* Button-theme audit (live user feedback pass): deliberately
+                                                        NOT given Header.jsx CTA's hover-lift+shadow+active-press
+                                                        treatment. This is an accordion disclosure toggle (expand/
+                                                        collapse a panel of bullets in place) - a state-toggle
+                                                        control like AnimatedTabs.jsx's filter chips, not a one-off
+                                                        action button - lifting/shadowing it on hover would
+                                                        wrongly suggest "this navigates/submits something"
+                                                        instead of "this expands in place." The chevron's own
+                                                        rotate-180 on `isOpen` already communicates the toggle
+                                                        state without borrowing a different control's motion
+                                                        language. */}
                                                     <button
                                                         type="button"
                                                         className="app__skills-exp-work-toggle flex flex-row justify-between items-center w-full bg-transparent border-none p-0 m-0 cursor-pointer text-left text-inherit [font:inherit] rounded-sm"

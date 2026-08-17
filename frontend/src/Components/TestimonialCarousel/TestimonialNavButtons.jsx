@@ -10,6 +10,18 @@ import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 // treatment stays byte-for-byte identical to the rest of the app's shared
 // `_focus.scss` mixin convention rather than introducing a third focus style.
 //
+// Button-theme audit (live user feedback pass): deliberately NOT given
+// Header.jsx CTA's hover-lift+shadow+active-press treatment. These circular
+// prev/next controls belong to this app's OWN established "icon-button"
+// family (same circular shape + fill-color-swap-on-hover convention as
+// Navbar.jsx's hamburger open/close buttons) - a consistent secondary
+// pattern used identically everywhere a small icon-only control appears,
+// distinct from the pill/rectangular CTA-button pattern (Header CTA, Footer
+// submit). Slapping a lift+shadow onto only this one icon-button instance
+// (and not Navbar's) would break that existing family's consistency rather
+// than serve it - if this pattern ever gets a press/lift treatment, it should
+// land on the whole icon-button family at once, not piecemeal here.
+//
 // `total`/`handlePrev`/`handleNext` come from `useTestimonialCarousel` -
 // callers render this only when `total > 1` (mirrors the previous inline
 // guard in TestimonialCarousel.jsx and the sparse-dataset handling documented

@@ -265,15 +265,46 @@ const Footer = () => {
                 <div className="flex-1 w-full">
                     {!isFormSubmitted ? (
                         <div className="app__flex flex-col w-full">
+                            {/* Visible-at-rest field borders (live user feedback fix):
+                                this section's background went from a solid green fill to
+                                transparent/`bg-primary` in an earlier pass (see the
+                                withAppWrap-call comment at the bottom of this file), but
+                                these field wrappers' own background is ALSO `bg-primary` -
+                                identical to the page behind them - so with the old
+                                `border-none` a field was genuinely invisible until
+                                `hover:shadow-hover` kicked in. Reuses this section's own
+                                already-established "distinct tile" border token
+                                (`border-lightGray`, the exact class the email/phone
+                                info-cards above already use) rather than inventing a new
+                                gray.
+                                Kept `bg-primary` (NOT switched to the info-cards'
+                                `bg-surface-secondary`) deliberately, checked both live:
+                                `bg-surface-secondary` made a field read as "one more info
+                                tile" (same tint, same border - a fillable box should look
+                                like a distinct kind of control, not a clone of the static
+                                info-cards beside it). Kept as-is it also renders a MORE
+                                visible border than the info-cards get: `border-lightGray`
+                                (oklch L 0.928) against `bg-primary` (L 0.975) is a bigger
+                                lightness step than the same border against
+                                `bg-surface-secondary` (L 0.951), so the field reads as a
+                                real bordered box at rest without copying the info-card
+                                treatment wholesale.
+                                Focus is intentionally left to the existing
+                                `.app__footer-input`/`_focus.scss` outline+halo ring (see
+                                Footer.scss) rather than also recoloring this wrapper's
+                                border - that ring already renders a full accent-colored
+                                outline around the input on `:focus-visible`, unambiguous
+                                on its own; adding a second, competing border-color change
+                                here would be redundant, not clearer. */}
                             <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
-                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
                                     <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="text" placeholder="Your Name" name="name" value={name} onChange={handleChangeInput}/>
                                 </div>
-                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                                <div className="app__flex flex-1 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
                                     <input className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black" type="email" placeholder="Your Email" name="email" value={email} onChange={handleChangeInput}/>
                                 </div>
                             </div>
-                            <div className="w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary transition-shadow duration-base ease-standard hover:shadow-hover">
+                            <div className="w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-primary border border-lightGray transition-shadow duration-base ease-standard hover:shadow-hover">
                                 <textarea
                                     className="app__footer-input p-text w-full p-[0.95rem] border-none rounded-md bg-primary font-base text-black h-[170px]"
                                     placeholder="Your Message"
@@ -333,10 +364,32 @@ const Footer = () => {
                                 left segment, Work.jsx's active filter chip) -
                                 a form submit action reads as the
                                 higher-emphasis case. */}
+                            {/* Hover-lift + shadow + active-press (button audit fix):
+                                this was the one CONFIRMED-missing case in the audit - every
+                                other property (background/text-color transition on hover)
+                                was already themed, but there was no shadow, no lift, and no
+                                pressed-down feedback at all, unlike this app's established
+                                action-button reference (Header.jsx's "Let's talk" CTA:
+                                `hover:shadow-hover hover:translate-y-lift-sm
+                                active:translate-y-px` on a `transition-[transform,box-shadow]`
+                                base). A true action-button-to-action-button comparison (this
+                                submit button vs. that CTA - both single, real "do a thing"
+                                controls) with no distinguishing UI role, so it gets the exact
+                                same treatment: `box-shadow`/`transform` added to the
+                                transitioned-properties list alongside the pre-existing
+                                `background-color`/`color`, plus the same
+                                `hover:shadow-hover hover:translate-y-lift-sm
+                                active:translate-y-px` utilities Header's CTA uses. The
+                                `aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0
+                                aria-disabled:active:translate-y-0` additions extend this file's
+                                own pre-existing "neutralize hover/active during the loading
+                                state" pattern (previously only reasserting
+                                bg-secondary-dark/text-white) to the two new properties, so a
+                                disabled/loading button doesn't lift or shadow either. */}
                             <button
                                 type="button"
                                 aria-disabled={loading}
-                                className="app__footer-submit-btn font-base text-base leading-body font-semibold text-white bg-secondary-dark border-none rounded-md py-4 px-8 mt-8 cursor-pointer transition-[background-color,color] duration-base ease-standard hover:bg-secondary hover:text-text-on-accent aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-secondary-dark aria-disabled:hover:text-white"
+                                className="app__footer-submit-btn font-base text-base leading-body font-semibold text-white bg-secondary-dark border-none rounded-md py-4 px-8 mt-8 cursor-pointer transition-[background-color,color,transform,box-shadow] duration-base ease-standard hover:bg-secondary hover:text-text-on-accent hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-secondary-dark aria-disabled:hover:text-white aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
                                 onClick={handleSubmit}
                             >
                                 {loading ? 'Sending...' : 'Send Message'}

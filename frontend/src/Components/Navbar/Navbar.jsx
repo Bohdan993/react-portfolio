@@ -27,6 +27,14 @@ const variants = {
 
 
 
+// Button-theme audit (live user feedback pass, see Footer.jsx's submit-btn
+// fix + TestimonialNavButtons.jsx's own note): the hamburger open/close
+// buttons below are intentionally NOT given Header.jsx CTA's
+// hover-lift+shadow+active-press treatment - they're this app's circular
+// icon-button family (shared, consistent fill-color-swap-on-hover
+// convention with TestimonialNavButtons.jsx's prev/next controls), not a
+// CTA-style action button, and changing this instance alone would break
+// that family's consistency rather than serve it.
 const Navbar = ({ active }) => {
     const [toggle, setToggle] = useState(false);
     const { t } = useTranslation();
