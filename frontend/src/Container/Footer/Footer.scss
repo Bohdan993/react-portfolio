@@ -72,9 +72,25 @@
 // needed here (unlike that 3-rule pattern) because the ring is never applied
 // in the first place outside of `:focus-visible` - there is no `:focus` case
 // to un-ring.
+// Lighter-touch focus treatment for these specific fields only (live user
+// feedback: the shared `_focus.scss` mixin's outline + white-halo box-shadow
+// read as a heavy, black-ish box around the whole field - too harsh given
+// these wrappers already have a real at-rest `border` of their own, unlike
+// the borderless controls the shared mixin was designed for). Reference-
+// investigated (live, via Playwright): the reference's own focused field does
+// nothing but shift its border/outline to a more saturated color - no halo,
+// no offset gap, same weight as the at-rest border. Adapted with this
+// project's own tokens rather than the reference's color: darkens the same
+// green family the at-rest `border-secondary` already uses one step, to
+// `--secondary-color-dark` - a real, clearly visible color shift with no
+// added bulk. Kept as a plain `border-color` override (not routed through
+// `@include focus-ring`) and scoped to `.app__footer-field` only - every
+// other focusable control in the app (nav links, buttons, this same file's
+// `.app__footer-link`/`.app__footer-submit-btn`) keeps the shared, more
+// visible focus-ring treatment untouched.
 .app__footer-field {
   &:has(:focus-visible) {
-    @include focus-ring;
+    border-color: var(--secondary-color-dark);
   }
 }
 

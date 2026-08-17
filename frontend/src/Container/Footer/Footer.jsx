@@ -99,7 +99,7 @@ import "./Footer.scss";
 //     the SiteFooter bar at every scroll depth, at both breakpoints.
 const classNames = [
   ["circle-3", "circle-position-1", "circle-type-5"],
-  ["circle-1", "circle-position-10", "circle-type-2"],
+  // ["circle-1", "circle-position-10", "circle-type-2"],
   ["circle-2", "circle-position-3", "circle-type-1"],
   ["circle-4", "circle-position-6", "circle-type-3"],
   ["circle-3", "circle-position-8", "circle-type-4"],
@@ -226,15 +226,29 @@ const Footer = () => {
             href="mailto:bohdan1trush@gmail.com"
             className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit transition-[transform] duration-base ease-standard hover:translate-y-lift-sm"
           >
+            {/* Restyled to match the DizMe reference's own email contact-info
+                        item (proportions/hierarchy adapted, not its raw pixel
+                        values): a much bigger circular badge - reusing
+                        Skills.jsx's own `w-[90px] h-[90px]`/`w-1/2 h-1/2` icon
+                        icon-trigger-circle convention verbatim rather than
+                        inventing a new size - under a bigger, medium-weight
+                        label (`text-2xl`/31.25px, this project's closest type-
+                        scale step to the reference's 30px) with the actual
+                        email address demoted to a smaller, regular-weight,
+                        muted-gray value (`text-base`/16px + `text-gray`, the
+                        same "muted gray body text" role `.p-text` already
+                        establishes elsewhere) below it - the reference's
+                        "big label, small gray value" hierarchy, this project's
+                        own tokens. */}
             <span
-              className="flex-shrink-0 w-11 h-11 rounded-full bg-secondary-light flex justify-center items-center"
+              className="flex-shrink-0 w-[90px] h-[90px] rounded-full bg-secondary-light flex justify-center items-center"
               aria-hidden="true"
             >
-              <img className="w-5 h-5" src={images.email} alt="" />
+              <img className="w-1/2 h-1/2" src={images.email} alt="" />
             </span>
-            <span className="flex flex-col items-start">
-              <span className="text-sm font-bold text-black">Email</span>
-              <span className="text-base font-semibold text-black">
+            <span className="flex flex-col items-start gap-1">
+              <span className="text-2xl font-medium text-black">Email</span>
+              <span className="text-base font-normal text-gray">
                 bohdan1trush@gmail.com
               </span>
             </span>
@@ -261,7 +275,7 @@ const Footer = () => {
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
               <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary">
                   <input
                     className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
                     type="text"
@@ -271,7 +285,7 @@ const Footer = () => {
                     onChange={handleChangeInput}
                   />
                 </div>
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary">
                   <input
                     className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
                     type="email"
@@ -282,9 +296,9 @@ const Footer = () => {
                   />
                 </div>
               </div>
-              <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer bg-secondary-light border border-secondary transition-shadow duration-base ease-standard hover:shadow-hover">
+              <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
                 <textarea
-                  className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black h-[170px]"
+                  className="p-text w-full p-[0.95rem] bg-secondary-light border border-secondary rounded-md font-base text-black h-[170px]"
                   placeholder="Your Message"
                   value={message}
                   name="message"
