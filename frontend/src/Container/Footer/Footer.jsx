@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
-import { FiMail } from "react-icons/fi";
+import { IoIosMail } from "react-icons/io";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
 
@@ -224,7 +224,7 @@ const Footer = () => {
                         as one full hit area" pattern the old tiles used. */}
           <a
             href="mailto:bohdan1trush@gmail.com"
-            className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit transition-[transform] duration-base ease-standard hover:translate-y-lift-sm"
+            className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit group"
           >
             {/* Restyled to match the DizMe reference's own email contact-info
                         item (proportions/hierarchy adapted, not its raw pixel
@@ -258,11 +258,11 @@ const Footer = () => {
                             verified against this same token
                             (rgb(0,127,37)/rgb(209,250,229) = 4.549:1, clears
                             AA) rather than introducing an unverified color. */}
-              <FiMail className="w-1/2 h-1/2 text-secondary-dark" />
+              <IoIosMail className="w-8 h-8 text-secondary-dark" />
             </span>
             <span className="flex flex-col items-start gap-1">
               <span className="text-2xl font-medium text-black">Email</span>
-              <span className="text-base font-normal text-gray">
+              <span className="text-base font-normal text-gray group-hover:text-secondary-dark">
                 bohdan1trush@gmail.com
               </span>
             </span>
@@ -289,9 +289,9 @@ const Footer = () => {
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
               <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary">
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
+                    className="p-text w-full p-[0.95rem] border border-secondary rounded-md bg-secondary-light font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
                     type="text"
                     placeholder="Your Name"
                     name="name"
@@ -299,9 +299,9 @@ const Footer = () => {
                     onChange={handleChangeInput}
                   />
                 </div>
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer bg-secondary-light border border-secondary">
+                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border-none rounded-md bg-secondary-light font-base text-black"
+                    className="p-text w-full p-[0.95rem] border border-secondary rounded-md bg-secondary-light font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
                     type="email"
                     placeholder="Your Email"
                     name="email"
@@ -312,7 +312,7 @@ const Footer = () => {
               </div>
               <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
                 <textarea
-                  className="p-text w-full p-[0.95rem] bg-secondary-light border border-secondary rounded-md font-base text-black h-[170px]"
+                  className="p-text w-full p-[0.95rem] bg-secondary-light border border-secondary rounded-md font-base text-black h-[170px] outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
                   placeholder="Your Message"
                   value={message}
                   name="message"
