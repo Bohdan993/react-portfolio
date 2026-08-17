@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
+import { FiMail } from "react-icons/fi";
 
-import { images } from "../../Constants";
 import { withAppWrap, withMotionWrap } from "../../HOC";
 
 import "./Footer.scss";
@@ -244,7 +244,21 @@ const Footer = () => {
               className="flex-shrink-0 w-[90px] h-[90px] rounded-full bg-secondary-light flex justify-center items-center"
               aria-hidden="true"
             >
-              <img className="w-1/2 h-1/2" src={images.email} alt="" />
+              {/* Swapped the old colorful chat-bubble-with-heart raster
+                            (Assets/email.png) for a plain outline envelope -
+                            react-icons' Feather set (`FiMail`) is the closest
+                            match to the DizMe reference's thin-stroke,
+                            open-flap, no-fill mail glyph. Colored
+                            `text-secondary-dark` rather than the reference's
+                            literal white: this badge's own bg
+                            (`bg-secondary-light`, a pale mint tint) is not the
+                            reference's solid green fill, so white would sit
+                            at near-zero contrast here. `text-secondary-dark`
+                            reuses the exact pairing index.css already
+                            verified against this same token
+                            (rgb(0,127,37)/rgb(209,250,229) = 4.549:1, clears
+                            AA) rather than introducing an unverified color. */}
+              <FiMail className="w-1/2 h-1/2 text-secondary-dark" />
             </span>
             <span className="flex flex-col items-start gap-1">
               <span className="text-2xl font-medium text-black">Email</span>
