@@ -5,6 +5,82 @@ import {withAppWrap, withMotionWrap} from '../../HOC';
 
 import './Footer.scss';
 
+// Decorative background circles (withAppWrap's 4th arg - see Header.jsx/
+// Work.jsx for the same convention). This section previously passed none at
+// all (the call at the bottom of this file stopped at 3 args), so
+// Circles.jsx's own `classNames = []` default rendered zero circles here -
+// not an intentional "sparser than About.jsx" choice, just a missing
+// argument. Sized to Work.jsx's density (6) rather than About.jsx's (3):
+// this section's new two-column layout (info-list left / form right, see
+// the JSX below) plus the centered heading above it gives circles more
+// distinct areas to occupy without bunching, and - now that this section
+// sits on the same transparent/`bg-primary` background as every other
+// section instead of the old solid `bg-secondary` green fill - they're
+// actually visible here (translucent green blobs against a light page
+// background) rather than blending into a same-color section fill, so a
+// richer treatment reads correctly instead of being wasted.
+//
+// Positions picked against the section's own two real content regions
+// (`circle-position-N` percentages are relative to this section's own box,
+// not the page) rather than reused wholesale from another Container:
+//   - position-1 (10%,15%) top-left, behind the email info-card
+//   - position-10 (81%,7%) top-right, above the form's top row
+//   - position-3 (84%,35%) right side, behind the form body
+//   - position-6 (12%,75%) bottom-left, behind the phone info-card
+//   - position-8 (33%,41%) center, a small pale anchor bridging the two
+//     columns rather than a wall of empty space between them
+//   - position-9 (57%,19%) upper-middle-right, the richest/most opaque
+//     (circle-type-5) accent - see the correction note below for why this
+//     one isn't at position-7 anymore
+// None of these overlap the centered heading/eyebrow block, which sits in
+// the horizontal middle of the top ~15% of the section.
+//
+// Correction (live-measured, both against this section's OWN bottom edge
+// and the separate sibling SiteFooter bar rendered directly below it): a
+// circle's *static* `top-N%` placement is not the whole story once the
+// scroll-linked parallax in Circles.jsx is added on top - each circle's
+// OUTER wrapper also swings by +/-halfRange px (see Circles.jsx's
+// PARALLAX_MIN/MAX_HALF_RANGE) as the page scrolls through its crossing
+// window, so the box that actually needs to clear the section's bottom
+// edge is `top% * sectionHeight + size + halfRange`, not just `top% *
+// sectionHeight + size`. Two of the six original entries missed that and
+// bled into (or past) the SiteFooter bar at some point during that swing,
+// confirmed via a full scroll-depth sweep (Playwright, sampling every
+// circle's bounding box across the section's entire scroll range, at both
+// 1440px and ~375px viewports):
+//   - the 245px/circle-type-5 circle at the old `position-7` (88%,82%) -
+//     the original bug: at 1440px its worst-case box reached ~296px past
+//     this section's own bottom edge and ~208px past the SiteFooter's own
+//     bottom edge, clearly bleeding through the footer's otherwise clean
+//     solid bar. Moved to `position-9` (57%,19%) instead - same size/type
+//     (kept as the section's richest accent), just far enough up the
+//     section that even its full downward parallax swing lands with
+//     ~147px of clearance above the section's bottom edge.
+//   - the 300px/circle-1 circle at `position-3` (84%,35%) - not flagged in
+//     the original screenshot, but the same sweep showed it dipping ~92px
+//     past the section's own bottom edge and ~4px past the SiteFooter's
+//     bottom edge at its own worst-case scroll depth (this is exactly the
+//     "large sweep circle deliberately overflows its section" convention
+//     Circles.jsx documents for `circle-1`/`position-3` elsewhere - fine
+//     everywhere else, not fine here specifically, since this section's
+//     very next sibling is the plain SiteFooter bar rather than more
+//     circle-covered page). Swapped sizes with the position-10 entry
+//     instead of shrinking either circle: `circle-1` (300px) now sits at
+//     `position-10` (7% from the top, ~105px worst-case clearance) and
+//     `circle-2` (175px) now sits at `position-3` (~171px worst-case
+//     clearance) - the section keeps one 300px "big sweep" circle and one
+//     175px circle, just at swapped slots, with every circle re-verified
+//     (via the same sweep) to clear both the section's own bottom edge and
+//     the SiteFooter bar at every scroll depth, at both breakpoints.
+const classNames = [
+    ['circle-4', 'circle-position-1', 'circle-type-5'],
+    ['circle-1', 'circle-position-10', 'circle-type-2'],
+    ['circle-2', 'circle-position-3', 'circle-type-1'],
+    ['circle-3', 'circle-position-6', 'circle-type-3'],
+    ['circle-3', 'circle-position-8', 'circle-type-4'],
+    ['circle-5', 'circle-position-9', 'circle-type-5'],
+];
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
@@ -286,4 +362,4 @@ const Footer = () => {
 // matching the scoped-SCSS-hook-class convention documented in
 // HOC/withAppWrap.js's own header comment. See Footer.scss for why this
 // hook currently carries no CSS rule of its own.
-export default withAppWrap(withMotionWrap(Footer, 'flex-1 w-full flex-col'), 'footer', 'footer-container');
+export default withAppWrap(withMotionWrap(Footer, 'flex-1 w-full flex-col'), 'footer', 'footer-container', classNames);

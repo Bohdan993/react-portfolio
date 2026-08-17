@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
 // Testimonial) is OUT OF SCOPE for this pass and keeps passing the same
@@ -133,6 +133,59 @@ const getParallaxHalfRange = (positionClassName) => {
     const easedT = t ** PARALLAX_EASE_POWER;
     return PARALLAX_MIN_HALF_RANGE + easedT * (PARALLAX_MAX_HALF_RANGE - PARALLAX_MIN_HALF_RANGE);
 };
+
+// Inertia on top of the scroll-linked parallax: `parallaxY` above still
+// tracks scroll position exactly (raw target, unchanged), but the value
+// actually bound to the OUTER wrapper's `style.y` (see the Circle component
+// below) is a `useSpring(parallaxY, ...)` derivation instead of `parallaxY`
+// itself - `useSpring` (confirmed exported from this project's pinned
+// framer-motion 6.5.1 at node_modules/framer-motion/dist/es/value/
+// use-spring.mjs, same verify-in-node_modules diligence this file's own
+// `useScroll` header comment above already applied) returns a NEW motion
+// value that eases/springs toward whatever the source value is set to,
+// rather than snapping - so the circle keeps drifting for a moment and
+// settles into position instead of tracking the scroll 1:1 with zero lag.
+//
+// Tuned for "gentle depth shift, not a swoop" (this file's own design
+// language, see the PARALLAX_MIN/MAX_HALF_RANGE comment above) - i.e.
+// noticeable lag/momentum with NO bouncy overshoot. A spring's overshoot
+// behavior is governed by its damping ratio zeta = damping / (2 *
+// sqrt(stiffness * mass)): zeta < 1 is underdamped (oscillates/overshoots
+// before settling - the "bouncy" feel this design language explicitly
+// rules out), zeta = 1 is critically damped (fastest approach to rest with
+// no overshoot), zeta > 1 is overdamped (slower, still no overshoot). With
+// stiffness 120 and mass 1, critical damping is 2 * sqrt(120 * 1) =~ 21.9;
+// damping: 22 sits right at that boundary (zeta =~ 1.005, a hair into
+// overdamped territory as a safety margin against any overshoot from
+// floating-point/frame-timing slop landing it just under 1.0). At these
+// values the step-response settles inside ~5% of its target in ~0.43s
+// (solving (1 + wt) * e^(-wt) = 0.05 for the critically-damped step
+// response, w = sqrt(stiffness / mass) =~ 10.95 rad/s) - long enough to
+// read as the circle visibly trailing the scroll for a beat, short enough
+// that it doesn't feel sluggish or detached from the gesture that drove it.
+// Verified live via Playwright (see this component's own PR notes): sampling
+// the OUTER wrapper's computed `transform` across consecutive animation
+// frames immediately after a fast scroll stops shows translateY still
+// changing for several frames (proving lag), converging monotonically with
+// no back-and-forth overshoot, and settling at the same value the old
+// non-spring code would have written directly.
+const PARALLAX_SPRING_CONFIG = { stiffness: 120, damping: 22, mass: 1 };
+
+// Reduced motion: a spring's easing/lag is itself a form of motion beyond
+// the reduced-motion baseline (mirrors this file's own opacity/scale/drift
+// treatment elsewhere - `prefers-reduced-motion` exists to suppress exactly
+// this class of purely-decorative movement). Rather than skip `useSpring`
+// entirely (which would need a second hook-call path and risk violating the
+// rules of hooks), it's configured to settle effectively instantly instead:
+// extremely high stiffness with matching critical damping (2 * sqrt(1000 *
+// 1) =~ 63.2) still guarantees zero overshoot, just collapsed to a
+// sub-frame settle time - "collapse to instant/flat" rather than "skip the
+// underlying feature", the same convention the appear-in animation and
+// PARALLAX_MIN_HALF_RANGE's raw-0 assignment above already follow. Belt and
+// suspenders: `parallaxY` itself is also pinned to a flat `0` under reduced
+// motion (see the effect in Circle below) and never changes, so this
+// spring's source never actually moves in that mode regardless.
+const PARALLAX_SPRING_CONFIG_REDUCED = { stiffness: 1000, damping: 2 * Math.sqrt(1000), mass: 1 };
 
 // ---------------------------------------------------------------------------
 // Shared page-scroll ticker
@@ -373,6 +426,17 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
         return subscribeToPageScroll({ measure, update });
     }, [shouldReduceMotion, halfRange, parallaxY]);
 
+    // Derived, not primary: `parallaxY` above stays the raw scroll-driven
+    // target (the ticker's `update()` above still writes straight into it,
+    // unchanged), and this is the value actually bound to the OUTER
+    // wrapper's `style.y` below - see the PARALLAX_SPRING_CONFIG comment
+    // near the top of this file for the damping-ratio math behind these
+    // numbers and the reduced-motion handling.
+    const springParallaxY = useSpring(
+        parallaxY,
+        shouldReduceMotion ? PARALLAX_SPRING_CONFIG_REDUCED : PARALLAX_SPRING_CONFIG
+    );
+
     const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
     const floatAnimate = {
         opacity: [restOpacity, restOpacity * 0.7, restOpacity],
@@ -390,7 +454,10 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
             // entirely (static `0`) rather than collapsed to a no-op
             // transform, mirroring how the appear-in below still happens
             // (just instantly) while only the perpetual drift is skipped.
-            style={{ y: shouldReduceMotion ? 0 : parallaxY }}
+            // Bound to `springParallaxY` (the spring-eased derivation of
+            // `parallaxY`, see above), not `parallaxY` itself, so the
+            // parallax has inertia instead of tracking scroll 1:1.
+            style={{ y: shouldReduceMotion ? 0 : springParallaxY }}
         >
             <motion.div
                 className={`circle absolute inset-0 rounded-full ${gradientClassName}`}
