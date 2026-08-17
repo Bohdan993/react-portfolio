@@ -162,6 +162,18 @@ const TestimonialDivider = () => {
     );
 };
 
+// `shadow-overlay` (persistent, not hover-gated) added to bring this card in
+// line with this app's other two "showcase card" types - Work.jsx's
+// portfolio cards and FlipCards' front/back faces both carry a constant
+// `shadow-overlay` directly on the card shell, regardless of their own
+// background color (white for Work.jsx, image-cover/`bg-secondary-dark` for
+// FlipCards' two faces) - so applying it identically to both this card's
+// `bg-secondary` (center) and `bg-white` (side) variants, rather than only
+// one, matches that established precedent instead of introducing a new
+// per-variant exception. Verified live: the center card's stronger
+// bg-secondary/border-secondary fill doesn't make the added shadow read as
+// redundant/heavy - it's the same depth cue at the same weight as the two
+// existing showcase-card types, just previously missing here.
 const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
     const isPresent = useIsPresent();
 
@@ -179,7 +191,7 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
             }}
             aria-current={isCenter ? 'true' : undefined}
             data-testid={isCenter ? 'testimonial-card-center' : undefined}
-            className={`flex flex-col justify-between rounded-xl border p-8 w-full md:w-[300px] shrink-0 overflow-hidden ${
+            className={`flex flex-col justify-between rounded-xl border p-8 w-full md:w-[300px] shrink-0 overflow-hidden shadow-overlay ${
                 isCenter
                     ? 'bg-secondary border-secondary text-text-on-accent z-20'
                     : 'hidden md:flex bg-white border-lightGray text-gray z-0'
