@@ -72,17 +72,17 @@ const CIRCLE_CLASS_MAP = {
     // Position (was .circle-position-N left/top). Desktop values (the bare
     // `left-[N%] top-[N%]` pair) were tuned/clearance-checked at ~1440px and
     // are UNCHANGED here - see the mobile-override comment below for the
-    // `max-[900px]:` pairs layered on top of each of these.
-    'circle-position-1': 'left-[10%] top-[15%] max-[900px]:left-[67%] max-[900px]:top-[47%]',
-    'circle-position-2': 'left-[22%] top-[68%] max-[900px]:left-[1%] max-[900px]:top-[25%]',
-    'circle-position-3': 'left-[84%] top-[35%] max-[900px]:left-[28%] max-[900px]:top-[2%]',
-    'circle-position-4': 'left-[54%] top-[52%] max-[900px]:left-[29%] max-[900px]:top-[76%]',
-    'circle-position-5': 'left-[57%] top-[19%] max-[900px]:left-[25%] max-[900px]:top-[66%]',
-    'circle-position-6': 'left-[12%] top-[75%] max-[900px]:left-[64%] max-[900px]:top-[83%]',
-    'circle-position-7': 'left-[88%] top-[82%] max-[900px]:left-[67%] max-[900px]:top-[37%]',
-    'circle-position-8': 'left-[33%] top-[41%] max-[900px]:left-[15%] max-[900px]:top-[51%]',
-    'circle-position-9': 'left-[57%] top-[19%] max-[900px]:left-[17%] max-[900px]:top-[7%]',
-    'circle-position-10': 'left-[81%] top-[7%] max-[900px]:left-[65%] max-[900px]:top-[15%]',
+    // `max-lg:` pairs layered on top of each of these.
+    'circle-position-1': 'left-[10%] top-[15%] max-lg:left-[67%] max-lg:top-[47%]',
+    'circle-position-2': 'left-[22%] top-[68%] max-lg:left-[1%] max-lg:top-[25%]',
+    'circle-position-3': 'left-[84%] top-[35%] max-lg:left-[28%] max-lg:top-[2%]',
+    'circle-position-4': 'left-[54%] top-[52%] max-lg:left-[29%] max-lg:top-[76%]',
+    'circle-position-5': 'left-[57%] top-[19%] max-lg:left-[25%] max-lg:top-[66%]',
+    'circle-position-6': 'left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[83%]',
+    'circle-position-7': 'left-[88%] top-[82%] max-lg:left-[67%] max-lg:top-[37%]',
+    'circle-position-8': 'left-[33%] top-[41%] max-lg:left-[15%] max-lg:top-[51%]',
+    'circle-position-9': 'left-[57%] top-[19%] max-lg:left-[17%] max-lg:top-[7%]',
+    'circle-position-10': 'left-[81%] top-[7%] max-lg:left-[65%] max-lg:top-[15%]',
 
     // Mobile-only forked variants of the tokens above. Several
     // `circle-position-N` tokens are reused, at their SAME desktop (left/top)
@@ -91,7 +91,7 @@ const CIRCLE_CLASS_MAP = {
     // consuming section is wide/short enough that the shared slot reads
     // sensibly everywhere), but on mobile each of those sections becomes a
     // very differently-tall, single-column stack with its own circle COUNT,
-    // so one shared `max-[900px]` override cannot evenly redistribute every
+    // so one shared `max-lg:` override cannot evenly redistribute every
     // consumer's circles at once - what fixes Header's gap would recreate a
     // gap (or a new collision) in About/Work/Footer, since they don't share
     // Header's circle count or section height. Rather than compromise every
@@ -99,7 +99,7 @@ const CIRCLE_CLASS_MAP = {
     // shared token gets its own forked token here (named
     // `circle-position-N-{section}`) carrying the IDENTICAL, unchanged
     // desktop `left-[N%] top-[N%]` pair plus its OWN section-specific
-    // `max-[900px]` override; the section listed first in the app
+    // `max-lg:` override; the section listed first in the app
     // (Header -> About -> Work -> Skills -> Testimonial -> Footer) that uses
     // a given base token keeps using the plain token above with its mobile
     // override baked in directly, so only the remaining consumers needed a
@@ -107,20 +107,20 @@ const CIRCLE_CLASS_MAP = {
     // methodology) for how each of the ~900px values below was derived
     // (Playwright-measured, `prefers-reduced-motion: reduce` static position,
     // 375px viewport, even top-to-bottom spread per section).
-    'circle-position-1-work': 'left-[10%] top-[15%] max-[900px]:left-[50%] max-[900px]:top-[68%]',
-    'circle-position-1-footer': 'left-[10%] top-[15%] max-[900px]:left-[9%] max-[900px]:top-[48%]',
-    'circle-position-2-skills': 'left-[22%] top-[68%] max-[900px]:left-[5%] max-[900px]:top-[64%]',
-    'circle-position-3-about': 'left-[84%] top-[35%] max-[900px]:left-[47%] max-[900px]:top-[10%]',
-    'circle-position-3-work': 'left-[84%] top-[35%] max-[900px]:left-[49%] max-[900px]:top-[4%]',
-    'circle-position-3-footer': 'left-[84%] top-[35%] max-[900px]:left-[57%] max-[900px]:top-[27%]',
-    'circle-position-4-about': 'left-[54%] top-[52%] max-[900px]:left-[2%] max-[900px]:top-[45%]',
-    'circle-position-4-work': 'left-[54%] top-[52%] max-[900px]:left-[1%] max-[900px]:top-[18%]',
-    'circle-position-4-skills': 'left-[54%] top-[52%] max-[900px]:left-[59%] max-[900px]:top-[16%]',
-    'circle-position-6-work': 'left-[12%] top-[75%] max-[900px]:left-[32%] max-[900px]:top-[75%]',
-    'circle-position-6-testimonial': 'left-[12%] top-[75%] max-[900px]:left-[64%] max-[900px]:top-[74%]',
-    'circle-position-6-footer': 'left-[12%] top-[75%] max-[900px]:left-[70%] max-[900px]:top-[66%]',
-    'circle-position-8-testimonial': 'left-[33%] top-[41%] max-[900px]:left-[5%] max-[900px]:top-[26%]',
-    'circle-position-8-footer': 'left-[33%] top-[41%] max-[900px]:left-[24%] max-[900px]:top-[80%]',
+    'circle-position-1-work': 'left-[10%] top-[15%] max-lg:left-[50%] max-lg:top-[68%]',
+    'circle-position-1-footer': 'left-[10%] top-[15%] max-lg:left-[9%] max-lg:top-[48%]',
+    'circle-position-2-skills': 'left-[22%] top-[68%] max-lg:left-[5%] max-lg:top-[64%]',
+    'circle-position-3-about': 'left-[84%] top-[35%] max-lg:left-[47%] max-lg:top-[10%]',
+    'circle-position-3-work': 'left-[84%] top-[35%] max-lg:left-[49%] max-lg:top-[4%]',
+    'circle-position-3-footer': 'left-[84%] top-[35%] max-lg:left-[57%] max-lg:top-[27%]',
+    'circle-position-4-about': 'left-[54%] top-[52%] max-lg:left-[2%] max-lg:top-[45%]',
+    'circle-position-4-work': 'left-[54%] top-[52%] max-lg:left-[1%] max-lg:top-[18%]',
+    'circle-position-4-skills': 'left-[54%] top-[52%] max-lg:left-[59%] max-lg:top-[16%]',
+    'circle-position-6-work': 'left-[12%] top-[75%] max-lg:left-[32%] max-lg:top-[75%]',
+    'circle-position-6-testimonial': 'left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[74%]',
+    'circle-position-6-footer': 'left-[12%] top-[75%] max-lg:left-[70%] max-lg:top-[66%]',
+    'circle-position-8-testimonial': 'left-[33%] top-[41%] max-lg:left-[5%] max-lg:top-[26%]',
+    'circle-position-8-footer': 'left-[33%] top-[41%] max-lg:left-[24%] max-lg:top-[80%]',
 };
 
 // Gradient + resting opacity (was .circle-type-N, plain `opacity-[N]`

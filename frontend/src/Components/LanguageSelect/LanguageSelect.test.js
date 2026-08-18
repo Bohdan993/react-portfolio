@@ -6,9 +6,9 @@ import { render, screen } from '@testing-library/react';
 // reads it at call time (during render), so reassigning it in each test
 // before rendering is enough - no need to re-mock the whole module.
 // eslint-disable-next-line jest/no-mocks-import
-let mockI18n = { language: 'en', resolvedLanguage: 'en', changeLanguage: jest.fn() };
+let mockI18n = { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() };
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key) => key, i18n: mockI18n }),
 }));
 
@@ -21,7 +21,7 @@ import LanguageSelect from './LanguageSelect';
 // locale under this key). Setting it here alongside mockI18n reproduces the
 // actual crash against the old code, not just a mocked-away scenario.
 function setMockI18n(overrides) {
-    mockI18n = { language: 'en', resolvedLanguage: 'en', changeLanguage: jest.fn(), ...overrides };
+    mockI18n = { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn(), ...overrides };
     const persisted = overrides.resolvedLanguage ?? overrides.language;
     if (persisted) {
         localStorage.setItem('i18nextLng', persisted);

@@ -19,37 +19,53 @@
     "react-dom": "^17.0.2",
     "react-i18next": "^11.18.6",
     "react-icons": "^4.3.1",
-    "react-scripts": "5.0.0",
     "react-tooltip": "^4.2.21",
     "sass": "^1.77.0",
     "web-vitals": "^2.1.4"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@testing-library/dom": "^8.20.1",
-    "autoprefixer": "^10.5.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "@vitest/ui": "^2.1.9",
     "eslint": "8.12.0",
     "eslint-config-react-app": "7.0.0",
+    "jest": "^27.5.1",
+    "jsdom": "^25.0.1",
     "postcss": "^8.5.26",
-    "tailwindcss": "^3.4.19"
+    "tailwindcss": "^4.3.3",
+    "vite": "^5.4.20",
+    "vitest": "^2.1.9"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "test:api": "jest --config api/jest.config.js --watchAll=false",
-    "eject": "react-scripts eject"
+    "start": "vite",
+    "build": "vite build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:api": "jest --config api/jest.config.js --watchAll=false"
   },
   "eslintConfig": {
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "**/*.test.js"
+        ],
+        "globals": {
+          "vi": "readonly"
+        }
+      }
     ]
   },
   "browserslist": {
     "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
+      "last 2 Chrome versions",
+      "last 2 Safari versions",
+      "last 2 Firefox versions",
+      "last 2 Edge versions"
     ],
     "development": [
       "last 1 chrome version",

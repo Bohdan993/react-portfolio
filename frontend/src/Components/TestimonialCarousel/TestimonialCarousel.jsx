@@ -313,16 +313,30 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
                     : 'hidden md:flex bg-white border-lightGray text-gray z-0'
             }`}
         >
+            {/* Tailwind v4 migration (Stage 2) - `via-white/40` removed from
+                both edge-fade gradients below. Under v3, this codebase's
+                color tokens are all raw `oklch(...)` values behind a plain
+                `var(--token)` (not the `rgb(var(...) / <alpha-value>)`
+                pattern Tailwind's v3 opacity-modifier syntax needs to
+                decompose a color), so `via-white/40` silently emitted no CSS
+                at all - the gradient rendered as a plain 2-stop
+                `from-white to-transparent` fade. v4 uses `color-mix()` for
+                opacity modifiers, which doesn't need to decompose the color,
+                so `via-white/40` would start actually rendering post-upgrade
+                (a third gradient stop, changing the fade curve). Removed
+                outright to keep the exact same 2-stop fade this codebase has
+                always actually rendered - zero visual change is this
+                migration stage's explicit goal. */}
             {!isCenter && item.position === 'left' && (
                 <div
                     aria-hidden="true"
-                    className="absolute inset-0 z-10 bg-gradient-to-r from-white via-white/40 to-transparent pointer-events-none"
+                    className="absolute inset-0 z-10 bg-gradient-to-r from-white to-transparent pointer-events-none"
                 />
             )}
             {!isCenter && item.position === 'right' && (
                 <div
                     aria-hidden="true"
-                    className="absolute inset-0 z-10 bg-gradient-to-l from-white via-white/40 to-transparent pointer-events-none"
+                    className="absolute inset-0 z-10 bg-gradient-to-l from-white to-transparent pointer-events-none"
                 />
             )}
             {/* The visual smart-quote marks are pure CSS generated content

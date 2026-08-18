@@ -46,7 +46,7 @@
   height: 100vh;
   min-height: 800px;
 
-  @media screen and (max-width: 1200px) {
+  @media not all and (min-width: 75rem) {
     height: auto;
   }
 }

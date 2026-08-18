@@ -17,12 +17,12 @@ function getSubmitButton() {
 
 describe('Footer contact form', () => {
     beforeEach(() => {
-        global.fetch = jest.fn();
+        global.fetch = vi.fn();
     });
 
     afterEach(() => {
         delete global.fetch;
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     test('submitting with empty fields shows a validation error and never calls fetch', () => {
@@ -49,7 +49,7 @@ describe('Footer contact form', () => {
     test('a successful submission calls /api/contact and swaps to the submitted UI state', async () => {
         global.fetch.mockResolvedValue({
             ok: true,
-            json: jest.fn().mockResolvedValue({ success: true }),
+            json: vi.fn().mockResolvedValue({ success: true }),
         });
 
         render(<Footer />);
@@ -90,7 +90,7 @@ describe('Footer contact form', () => {
     test('a non-2xx response shows the server error message and resets loading instead of leaving the button stuck', async () => {
         global.fetch.mockResolvedValue({
             ok: false,
-            json: jest.fn().mockResolvedValue({
+            json: vi.fn().mockResolvedValue({
                 success: false,
                 error: 'Could not save your message. Please try again later.',
             }),
@@ -110,12 +110,12 @@ describe('Footer contact form', () => {
 
 describe('Footer submit button focus-state accessibility', () => {
     beforeEach(() => {
-        global.fetch = jest.fn();
+        global.fetch = vi.fn();
     });
 
     afterEach(() => {
         delete global.fetch;
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     test('while loading, the submit button uses aria-disabled (not native disabled) and stays focusable', () => {

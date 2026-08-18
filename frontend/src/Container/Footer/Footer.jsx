@@ -212,9 +212,9 @@ const Footer = () => {
                 down toward the bottom of the column, the same "info near the
                 bottom" placement the reference shows, without needing a
                 fixed/guessed pixel height on either side. */}
-      <div className="flex flex-row items-stretch justify-between gap-10 w-full max-[1200px]:flex-col">
+      <div className="flex flex-row items-stretch justify-between gap-10 w-full max-xl:flex-col">
         {/* LEFT: heading + description + email, left-aligned. */}
-        <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-[1200px]:max-w-full">
+        <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-xl:max-w-full">
           <div className="text-left">
             <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
               Contact Me
@@ -255,7 +255,7 @@ const Footer = () => {
                         "big label, small gray value" hierarchy, this project's
                         own tokens. */}
             <span
-              className="flex-shrink-0 w-[90px] h-[90px] rounded-full bg-secondary-light flex justify-center items-center"
+              className="shrink-0 w-[90px] h-[90px] rounded-full bg-secondary-light flex justify-center items-center"
               aria-hidden="true"
             >
               {/* Swapped the old colorful chat-bubble-with-heart raster
@@ -302,10 +302,10 @@ const Footer = () => {
                                 so the shared focus-ring wraps the whole bordered field
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
-              <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
+              <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-sm:flex-col">
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="text"
                     placeholder="Your Name"
                     name="name"
@@ -315,7 +315,7 @@ const Footer = () => {
                 </div>
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="email"
                     placeholder="Your Email"
                     name="email"
@@ -326,7 +326,7 @@ const Footer = () => {
               </div>
               <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
                 <textarea
-                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
+                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                   placeholder="Your Message"
                   value={message}
                   name="message"

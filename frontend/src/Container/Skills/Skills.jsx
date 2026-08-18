@@ -17,7 +17,7 @@ import "./Skills.scss";
 // CIRCLE_CLASS_MAP header comment): both `circle-position-4` and
 // `circle-position-2` are shared with an earlier section (Header), so both
 // entries here use their forked `-skills` mobile variants - same desktop
-// values, `max-[900px]` overrides tuned to Skills' own sparse (only 2
+// values, `max-lg:` overrides tuned to Skills' own sparse (only 2
 // circles, ~1064px-tall) mobile box, which previously left its entire top
 // half empty on mobile.
 const classNames = [
@@ -145,10 +145,10 @@ const Skills = () => {
           Something went wrong loading skills and experience. Please try again later.
         </p>
       ) : (
-      <div className="flex flex-row w-full mt-12 max-[900px]:w-full max-[900px]:flex-col">
+      <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">
         <motion.div
           key={skills.length}
-          className="flex-1 flex flex-wrap justify-start items-start mr-20 max-[900px]:mr-0 max-[900px]:justify-center max-[900px]:items-center"
+          className="flex-1 flex flex-wrap justify-start items-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
@@ -161,7 +161,7 @@ const Skills = () => {
             return (
               <motion.div
                 variants={getRevealItemVariants(shouldReduceMotion)}
-                className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard min-[2000px]:mx-8"
+                className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard xxxl:mx-8"
                 key={skill._id}
               >
                 {/* Round 6: the name used to render as an always-visible
@@ -177,7 +177,7 @@ const Skills = () => {
                             wired as a WAI-ARIA "tooltip" pattern). */}
                 <CursorTooltip label={skill.name}>
                   <div
-                    className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover min-[2000px]:w-[150px] min-[2000px]:h-[150px] max-[450px]:w-[70px] max-[450px]:h-[70px]"
+                    className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
                     style={{ backgroundColor: skill.bgColor }}
                   >
                     {/* aria-hidden: the accessible name now lives on this
@@ -200,7 +200,7 @@ const Skills = () => {
             );
           })}
         </motion.div>
-        <motion.div className="flex-1 flex justify-start items-start flex-col max-[900px]:mt-8">
+        <motion.div className="flex-1 flex justify-start items-start flex-col max-lg:mt-8">
           {experiences?.map((experience) => {
             return (
               <motion.div

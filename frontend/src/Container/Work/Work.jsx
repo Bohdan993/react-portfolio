@@ -39,7 +39,7 @@ import './Work.scss';
 // consumer of `circle-position-7`/`-8`, so those two keep the bare tokens.
 // `circle-position-3`/`-4`/`-1`/`-6` are all shared with an earlier section
 // (Header/About), so those four use their forked `-work` mobile variants -
-// same desktop values, `max-[900px]` overrides tuned to Work's own 6-circle,
+// same desktop values, `max-lg:` overrides tuned to Work's own 6-circle,
 // much-shorter (~833px-tall) mobile box instead of whichever other section's
 // shape a shared override would otherwise have been tuned against.
 const classNames = [
@@ -145,7 +145,7 @@ const Work = () => {
                         // than its column (100% + horizontal margins), reintroducing the
                         // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
                         // just closed one layer up.
-                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full min-[2000px]:rounded-2xl'
+                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full xxxl:rounded-2xl'
                             key={work._id}
                             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -161,7 +161,7 @@ const Work = () => {
                                 so the eye/github overlay keeps covering only the image, not
                                 this new padding. */}
                             <div className="relative overflow-hidden p-4">
-                                <div className="app__flex w-full h-[230px] relative min-[2000px]:h-[350px]"
+                                <div className="app__flex w-full h-[230px] relative xxxl:h-[350px]"
                                 >
                                     {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).url()} alt={work.name}/>}
                                     <motion.div
@@ -194,7 +194,7 @@ const Work = () => {
                                     </motion.div>
                                 </div>
                             </div>
-                            <div className="p-5 min-[2000px]:p-6">
+                            <div className="p-5 xxxl:p-6">
                                 <h4 className="bold-text leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
                                     {work.title}
                                 </h4>

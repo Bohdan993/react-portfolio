@@ -47,19 +47,19 @@ const Navbar = ({ active }) => {
     ], [t]);
     return (
         <nav
-            className="app__navbar fixed w-full z-[2] flex justify-between items-center py-4 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
+            className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
         >
             <div
                 className="app__navbar-logo flex justify-start items-center"
             >
                 <img
-                    className="w-[90px] min-[2000px]:w-[180px]"
+                    className="w-[90px] xxxl:w-[180px]"
                     src={images.btLogo}
                     alt="logo"
                 ></img>
             </div>
             <ul
-                className="app__navbar-links flex-1 flex justify-center items-center list-none max-[900px]:hidden"
+                className="app__navbar-links flex-1 flex justify-center items-center list-none max-lg:hidden"
             >
                 { menuItems.map(item=>{
                     const isActive = item.id === active;
@@ -80,7 +80,7 @@ const Navbar = ({ active }) => {
                         className={`app__flex p-text mx-4 cursor-pointer${isActive ? ' active' : ''}`}
                     >
                         <a
-                            className="app__navbar-link relative inline-block py-2 px-4 no-underline uppercase font-semibold text-black min-[2000px]:py-4 min-[2000px]:px-8"
+                            className="app__navbar-link relative inline-block py-2 px-4 no-underline uppercase font-semibold text-black xxxl:py-4 xxxl:px-8"
                             href={`#${item.id}`}
                             aria-current={isActive ? 'page' : undefined}
                         >
@@ -90,15 +90,15 @@ const Navbar = ({ active }) => {
                 )})}
             </ul>
                 {/* Language selector: desktop-only. Hidden in the mobile view (same
-                900px breakpoint the desktop nav <ul> above already uses) rather than
+                lg breakpoint the desktop nav <ul> above already uses) rather than
                 inside the slide-out drawer - it currently renders in the shared nav
                 row, not the drawer markup, so it's never actually part of the mobile
                 menu; it just used to keep showing next to the hamburger button. */}
-                <div className="max-[900px]:hidden">
+                <div className="max-lg:hidden">
                     <LanguageSelect />
                 </div>
             <div
-                className="app__navbar-menu relative flex justify-center items-center min-[900px]:hidden"
+                className="app__navbar-menu relative flex justify-center items-center lg:hidden"
             >
                 <button
                     type="button"
@@ -108,10 +108,10 @@ const Navbar = ({ active }) => {
                 >
                     <HiMenuAlt4 className="w-[60%] h-[60%] text-white"></HiMenuAlt4>
                 </button>
-                <AnimatePresence>
-                    {
-                        toggle && createPortal(
-                            <>
+                {createPortal(
+                    <AnimatePresence>
+                        {toggle && (
+                            <React.Fragment key="mobile-menu">
                                 {/* Backdrop scrim: darkens/blurs the page behind the drawer
                                 while it's open, tapping it closes the menu (common mobile-nav
                                 expectation). Reuses this app's existing `bg-black-500`
@@ -216,12 +216,12 @@ const Navbar = ({ active }) => {
                                         ))}
                                     </ul>
                                 </motion.div>
-                            </>,
-                            document.body,
-                            'mobile-menu-portal'
-                        )
-                    }
-                </AnimatePresence>
+                            </React.Fragment>
+                        )}
+                    </AnimatePresence>,
+                    document.body,
+                    'mobile-menu-portal'
+                )}
             </div>
         </nav>
     );

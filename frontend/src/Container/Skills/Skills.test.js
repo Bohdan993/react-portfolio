@@ -43,12 +43,12 @@ const mockExperiences = [
     },
 ];
 
-jest.mock('../../Api/sanity', () => ({
-    client: { fetch: jest.fn() },
+vi.mock('../../Api/sanity', () => ({
+    client: { fetch: vi.fn() },
     // Mirrors the real (fixed) urlFor contract: a falsy source resolves to
     // null instead of a builder object, and a real source resolves to an
     // object exposing .url() (never an implicit toString()).
-    urlFor: jest.fn((source) => (source ? { url: () => 'mock-icon-url' } : null)),
+    urlFor: vi.fn((source) => (source ? { url: () => 'mock-icon-url' } : null)),
 }));
 
 // eslint-disable-next-line import/first
@@ -68,14 +68,14 @@ beforeEach(() => {
     });
 
     // CRA's Jest config sets resetMocks: true, which resets urlFor to a
-    // no-op before every test - the jest.mock() factory literal above only
+    // no-op before every test - the vi.mock() factory literal above only
     // runs once at mock-eval time, so it must be re-armed here every time,
     // exactly like client.fetch above.
     urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
 });
 
 afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 // Round 6 (cursor-tooltip): each skill icon's name is no longer rendered as

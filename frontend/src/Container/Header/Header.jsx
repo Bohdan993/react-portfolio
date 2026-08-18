@@ -37,7 +37,7 @@ const Header = () => {
   // translated copy, so EN/UK are allowed to differ in structure here.
   const isUkrainian = i18n.language && i18n.language.startsWith("uk");
   return (
-    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 min-[2000px]:pt-32 max-[1200px]:flex-col max-[450px]:pb-8">
+    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 xxxl:pt-32 max-xl:flex-col max-sm:pb-8">
       <motion.div
         initial={{
           x: shouldReduceMotion ? 0 : -24,
@@ -49,15 +49,15 @@ const Header = () => {
           duration: shouldReduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
         }}
-        className="flex-1 flex flex-col justify-center items-start h-full mx-8 max-[1200px]:w-full max-[1200px]:mx-0 max-[1200px]:items-center"
+        className="flex-1 flex flex-col justify-center items-start h-full mx-8 max-xl:w-full max-xl:mx-0 max-xl:items-center"
       >
-        <article className="text-left max-[1200px]:text-center max-w-xl">
+        <article className="text-left max-xl:text-center max-w-xl">
           <div className="mb-6">
             {/* Small greeting line - was the shared .p-text style (App.scss)
                             plus a scoped .hero-greeting margin; both replicated inline
                             here as Tailwind utilities (font-size/color/line-height/the
                             >=2000px font bump, then the 0.5rem bottom margin). */}
-            <p className="text-base text-left text-gray leading-body min-[2000px]:text-lg mb-2">
+            <p className="text-base text-left text-gray leading-body xxxl:text-lg mb-2">
               {t("hello_i_am")}
             </p>
             {/* Big headline is now the person's NAME (not the job title) -
@@ -67,7 +67,7 @@ const Header = () => {
                             better un-shouted; About/Work keep their own capitalize
                             default untouched since their own .head-text/h1 usages are
                             unaffected by this component-scoped Tailwind conversion. */}
-            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center max-[450px]:text-4xl">
+            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-xl:text-center max-sm:text-4xl">
               {t("bohdan")}
             </h1>
             {/* Colored "role + location" subline (replaces the old stacked
@@ -75,7 +75,7 @@ const Header = () => {
                             Role phrase in accent green, connecting words/location in
                             body gray. EN/UK compositions intentionally differ in word
                             order (see the isUkrainian comment above). */}
-            <p className="text-2xl leading-tight text-gray mb-4 max-[450px]:text-xl">
+            <p className="text-2xl leading-tight text-gray mb-4 max-sm:text-xl">
               {isUkrainian ? (
                 <>
                   <span className="text-secondary-dark font-bold">
@@ -93,7 +93,7 @@ const Header = () => {
                 </>
               )}
             </p>
-            <p className="text-lg text-gray leading-body text-left max-[1200px]:text-center max-[1200px]:border-l-0 max-[1200px]:pl-0">
+            <p className="text-lg text-gray leading-body text-left max-xl:text-center max-xl:border-l-0 max-xl:pl-0">
               {t("hero_subtext")}
             </p>
           </div>
@@ -172,7 +172,7 @@ const Header = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
-        className="flex-1 h-full flex justify-center items-end relative max-[1200px]:my-8"
+        className="flex-1 h-full flex justify-center items-end relative max-xl:my-8"
       >
         {/* Static decorative glow behind the portrait (design refresh) -
                     intentionally not a motion element: no animation, so it

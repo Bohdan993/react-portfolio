@@ -16,7 +16,7 @@ const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer']
 // _focus.scss mixin's exact 3-rule focus-ring sequence, same convention as
 // every other focusable-control residual in this app (Header.scss's
 // `.button--split`, etc.).
-const BASE_DOT_CLASSES = 'app__navigation-dot w-[10px] h-[10px] rounded-full bg-black m-2 transition-[background-color,transform,box-shadow] duration-fast ease-standard hover:bg-secondary min-[2000px]:w-5 min-[2000px]:h-5';
+const BASE_DOT_CLASSES = 'app__navigation-dot w-[10px] h-[10px] rounded-full bg-black m-2 transition-[background-color,transform,box-shadow] duration-fast ease-standard hover:bg-secondary xxxl:w-5 xxxl:h-5';
 // Active-section indicator (Round 4b fix, F1 - see the original App.scss
 // comment history for the full contrast rationale: --secondary-color-dark
 // fill + a --black-color box-shadow ring + a 1.3x scale, so the active dot
@@ -28,7 +28,7 @@ const ACTIVE_DOT_CLASSES = 'bg-secondary-dark shadow-[0_0_0_2px_var(--black-colo
 
 const Navigation = ({active}) => {
     return (
-        <div className="app__navigation flex flex-col justify-center items-center fixed right-0 top-1/2 -translate-y-1/2 z-10 p-4 max-[900px]:hidden">
+        <div className="app__navigation flex flex-col justify-center items-center fixed right-0 top-1/2 -translate-y-1/2 z-10 p-4 max-lg:hidden">
                 {SECTION_IDS.map((item, i)=>{
                     const isActive = active === item;
                     return (

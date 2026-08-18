@@ -13,9 +13,9 @@ messages don't sit silently in the dataset.
 ### Required environment variables
 
 Set these in **Vercel → Project Settings → Environment Variables** — NOT in `frontend/.env`.
-`frontend/.env` is loaded by CRA's build step and anything in it prefixed `REACT_APP_` gets
-bundled into the public client JS, which is exactly the exposure this endpoint exists to avoid.
-Vars without that prefix (like the two below) aren't read by CRA at all — they only exist in the
+`frontend/.env` is loaded by Vite's build step and anything in it prefixed `VITE_` gets bundled
+into the public client JS, which is exactly the exposure this endpoint exists to avoid. Vars
+without that prefix (like the two below) aren't read by Vite at all — they only exist in the
 serverless function's Node runtime, which is the correct place for them.
 
 | Variable | Purpose | How to obtain |

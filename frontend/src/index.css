@@ -1,6 +1,152 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+/* Tailwind v4 migration (Stage 2) - CSS-first theme config, replacing the
+   removed tailwind.config.js (JS config). Every value below is a straight
+   re-point onto the real CSS custom property defined in the :root block
+   further down (never a hardcoded hex/px/ms value here) - identical
+   indirection to what tailwind.config.js's theme.extend used to do, just
+   expressed as native v4 `@theme` instead. See :root below for the source of
+   truth + Figma-alignment provenance comments on each token.
+
+   Self-referencing entries below (e.g. `--radius-sm: var(--radius-sm);`,
+   `--shadow-hover: var(--shadow-hover);`, `--duration-fast: var(--duration-fast);`,
+   `--ease-standard: var(--ease-standard);`, `--tracking-hero: var(--tracking-hero);`,
+   `--font-base: var(--font-base);`, `--color-danger: var(--color-danger);`) are not
+   a mistake or a cycle: the :root block below is plain, UNLAYERED CSS (never
+   wrapped in @layer), and per Tailwind v4's real native CSS cascade-layer
+   semantics, unlayered CSS always wins over layered CSS (this @theme block
+   compiles into the `theme` layer) regardless of declaration order or
+   specificity. So the browser always resolves these custom properties to the
+   real :root values below - the self-reference on the theme side is inert,
+   it exists purely so Tailwind's compiler knows a themed key of that name
+   exists (to generate the matching utility classes), not to supply the
+   actual value. Verified empirically post-migration (build output + live
+   render) that every one of these utilities renders with the correct :root
+   value, not blank/invalid. */
+@theme {
+  /* Breakpoints (Stage 3 of the Tailwind v4 migration) - this codebase's own
+     scale (xs/sm/md/lg/xl/xxl) replaces v4's stock sm/md/lg/xl/2xl set
+     entirely, plus a 7th custom step (xxxl) added solely so this codebase's
+     existing `min-[2000px]:` arbitrary-value sites (31 occurrences across 10
+     files, migrated onto this named breakpoint in a LATER stage - untouched
+     here) get an exact named-breakpoint equivalent instead of landing 600px
+     off the nearest default (`xxl`, 1400px). `--breakpoint-*: initial;`
+     clears v4's entire default scale (sm 640/md 768/lg 1024/xl 1280/2xl 1536)
+     first - confirmed via grep that this codebase has zero `2xl:` prefix
+     usages (only the unrelated `text-2xl` font-size token exists), so
+     dropping the default 2xl step is safe. `md` (768px/48rem) is unchanged
+     from v4's own default - same value under a different rung of a wider
+     scale. `xs: 0rem` (not bare `0`) - v4's breakpoint sorter buckets values
+     by unit via regex, so a unitless `0` would sort into a separate
+     empty-string bucket from the rem-based rest of the scale, causing
+     unpredictable utility ordering; `0rem` keeps it in the same bucket, same
+     numeric meaning (always-true `xs:`, always-false `max-xs:` - expected/
+     harmless, not a bug). The 3 shifted defaults (sm 640->576, lg 1024->992,
+     xl 1280->1200) are an approved, deliberate consequence of this scale
+     change for this codebase's 28 existing named-breakpoint usages - not
+     preserved at their old pixel values. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 0rem; /* 0px */
+  --breakpoint-sm: 36rem; /* 576px */
+  --breakpoint-md: 48rem; /* 768px - unchanged from v4 default */
+  --breakpoint-lg: 62rem; /* 992px */
+  --breakpoint-xl: 75rem; /* 1200px */
+  --breakpoint-xxl: 87.5rem; /* 1400px */
+  --breakpoint-xxxl: 125rem; /* 2000px - custom 7th step, see comment above */
+
+  /* Colors */
+  --color-primary: var(--primary-color);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-secondary: var(--secondary-color);
+  --color-secondary-light: var(--secondary-color-light);
+  --color-secondary-dark: var(--secondary-color-dark);
+  --color-secondary-hover: var(--secondary-color-hover);
+  --color-black: var(--black-color);
+  --color-black-500: var(--black-500-color);
+  --color-lightGray: var(--lightGray-color);
+  --color-gray: var(--gray-color);
+  --color-brown: var(--brown-color);
+  --color-white: var(--white-color);
+  --color-danger: var(--color-danger);
+  --color-focus-ring: var(--focus-ring-color);
+  --color-focus-ring-halo: var(--focus-ring-halo);
+  --color-surface-glass: var(--surface-glass);
+  --color-border-glass: var(--border-glass);
+  --color-text-on-accent: var(--text-on-accent);
+
+  /* Border radius */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-full: var(--radius-full);
+
+  /* Box shadow (custom named keys only - v4's own default shadow-sm/md/lg/xl/
+     2xl scale is untouched/unused by this codebase) */
+  --shadow-hover: var(--shadow-hover);
+  --shadow-overlay: var(--shadow-overlay);
+
+  /* Font size - v4 ships a default line-height companion (`--text-*--line-
+     height`) for every one of these standard-named keys (text-xs...text-5xl).
+     This codebase's v3 config deliberately supplied ONLY a font-size for each
+     (no companion line-height - line-height is applied contextually per-
+     element via `leading-tight`/`leading-body` below, not tied to a specific
+     font-size step - see the original tailwind.config.js's own comment on
+     this). Each v4 default companion is explicitly unset via `initial` so
+     these utilities keep emitting font-size only, matching v3 output
+     byte-for-byte. */
+  --text-xs: var(--font-size-xs);
+  --text-xs--line-height: initial;
+  --text-sm: var(--font-size-sm);
+  --text-sm--line-height: initial;
+  --text-base: var(--font-size-base);
+  --text-base--line-height: initial;
+  --text-lg: var(--font-size-lg);
+  --text-lg--line-height: initial;
+  --text-xl: var(--font-size-xl);
+  --text-xl--line-height: initial;
+  --text-2xl: var(--font-size-2xl);
+  --text-2xl--line-height: initial;
+  --text-3xl: var(--font-size-3xl);
+  --text-3xl--line-height: initial;
+  --text-4xl: var(--font-size-4xl);
+  --text-4xl--line-height: initial;
+  --text-5xl: var(--font-size-5xl);
+  --text-5xl--line-height: initial;
+
+  /* Line height (leading-*) - "tight" overrides v4's own default (1.25 ->
+     var(--line-height-tight), 1.2); "body" is a new custom key. */
+  --leading-tight: var(--line-height-tight);
+  --leading-body: var(--line-height-body);
+
+  /* Letter spacing (tracking-*) - all three are new custom keys, no v4
+     defaults (tighter/tight/normal/wide/wider/widest) collide. */
+  --tracking-hero: var(--tracking-hero);
+  --tracking-title: var(--tracking-title);
+  --tracking-none: var(--tracking-none);
+
+  /* Transition duration - custom named keys (v4, like v3, otherwise only
+     ships a numeric duration-* scale, e.g. duration-300). */
+  --duration-fast: var(--duration-fast);
+  --duration-base: var(--duration-base);
+  --duration-slow: var(--duration-slow);
+  --duration-cursor-lag: var(--duration-cursor-lag);
+
+  /* Transition timing function (ease-*) - new custom keys, no v4 defaults
+     (ease-in/ease-out/ease-in-out) collide. */
+  --ease-standard: var(--ease-standard);
+  --ease-emphasis: var(--ease-emphasis);
+
+  /* Spacing - named keys used via translate/inset/margin utilities
+     (e.g. hover:-translate-y-lift-sm) alongside Tailwind's own numeric
+     spacing scale (untouched). */
+  --spacing-lift-sm: var(--lift-sm);
+  --spacing-lift-md: var(--lift-md);
+  --spacing-navbar: var(--navbar-height);
+
+  /* Font family */
+  --font-base: var(--font-base);
+}
 
 :root {
   /* Self-hosted via @fontsource-variable/dm-sans (single variable-axis import
@@ -161,10 +307,23 @@ html {
   scroll-behavior: smooth;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
+/* Tailwind v4 cascade-layer fix (post-migration): this reset is plain,
+   unlayered CSS, and per v4's native cascade layers, unlayered CSS
+   unconditionally beats ANY layered declaration regardless of specificity -
+   so this `* { margin: 0; padding: 0; }` was silently defeating every
+   margin/padding utility class site-wide (Tailwind's own utilities compile
+   into `@layer utilities`) the moment v4 landed. Moved into `@layer base`
+   (Tailwind's own lowest-priority layer, below `components`/`utilities`) so
+   it once again behaves as a true reset that any utility class overrides -
+   restoring the exact v3 behavior, where this rule's lack of a class
+   selector (specificity 0,0,0) always lost to any utility class regardless
+   of unlayered/layered status, since v3 had no real layers at all. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
 }
 
 html,
@@ -220,7 +379,7 @@ body {
   }
 
   .app__wrapper {
-    @apply flex-1 w-full flex-col py-16 max-[450px]:pb-8;
+    @apply flex-1 w-full flex-col py-16 max-sm:pb-8;
   }
 
   /* Full-width outer wrapper (see withAppWrap.js) - deliberately no
@@ -304,13 +463,13 @@ body {
    Testimonial/Work), now that Footer's contact section shares that same
    transparent/primary background too. */
 
-@media screen and (min-width: 2000px) {
+@media (min-width: 125rem) {
   .head-text {
     @apply text-5xl;
   }
 }
 
-@media screen and (max-width: 450px) {
+@media not all and (min-width: 36rem) {
   .head-text {
     @apply text-3xl;
   }
@@ -320,7 +479,7 @@ body {
   @apply text-base text-left text-gray leading-body;
 }
 
-@media screen and (min-width: 2000px) {
+@media (min-width: 125rem) {
   .p-text {
     @apply text-lg;
   }
@@ -330,13 +489,13 @@ body {
   @apply text-lg font-bold text-black text-left;
 }
 
-@media screen and (min-width: 2000px) {
+@media (min-width: 125rem) {
   .bold-text {
     @apply text-xl;
   }
 }
 
-@media screen and (max-width: 450px) {
+@media not all and (min-width: 36rem) {
   .bold-text {
     @apply text-base;
   }

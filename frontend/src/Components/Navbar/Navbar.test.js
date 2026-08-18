@@ -3,10 +3,10 @@ import '@testing-library/jest-dom';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key) => key,
-        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: jest.fn() },
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
 
@@ -14,7 +14,7 @@ jest.mock('react-i18next', () => ({
 // a11y change under test (span -> button) and are a known source of
 // act()-warning flakiness in jsdom; replace with plain passthrough elements
 // so these tests exercise only the open/close state logic.
-jest.mock('framer-motion', () => {
+vi.mock('framer-motion', () => {
     const ReactLib = require('react');
 
     const FRAMER_ONLY_PROPS = [

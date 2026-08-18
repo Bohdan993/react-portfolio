@@ -31,7 +31,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 // classes (see Work.jsx's `getFilterChipClasses`, now folded into this
 // component instead of living alongside it):
 //   - Radius: the chip shell already used `rounded-md` (`rounded-lg` at the
-//     `min-[2000px]` breakpoint) from this project's own radius scale
+//     `xxxl:` breakpoint) from this project's own radius scale
 //     (tailwind.config.js `borderRadius.md/lg`, sourced from index.css's
 //     `--radius-md`/`--radius-lg`) - not shadcn's single `--radius` var.
 //     The bubble reuses those exact same values so it never looks
@@ -128,7 +128,7 @@ const AnimatedTabs = ({ tabs, activeTab, onChange, className = '' }) => {
                                 onChange(tab);
                             }
                         }}
-                        className={`app__work-filter-item relative app__flex p-text py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-colors duration-base ease-standard min-[2000px]:py-4 min-[2000px]:px-8 min-[2000px]:rounded-lg ${
+                        className={`app__work-filter-item relative app__flex p-text py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-colors duration-base ease-standard xxxl:py-4 xxxl:px-8 xxxl:rounded-lg ${
                             isActive
                                 ? 'text-text-on-accent'
                                 : 'bg-white text-black hover:bg-secondary-hover hover:text-text-on-accent active:bg-secondary-dark active:text-white'
@@ -137,7 +137,7 @@ const AnimatedTabs = ({ tabs, activeTab, onChange, className = '' }) => {
                         {isActive && (
                             <motion.span
                                 layoutId="work-filter-bubble"
-                                className="absolute inset-0 rounded-md bg-secondary min-[2000px]:rounded-lg"
+                                className="absolute inset-0 rounded-md bg-secondary xxxl:rounded-lg"
                                 transition={{
                                     type: shouldReduceMotion ? 'tween' : 'spring',
                                     bounce: shouldReduceMotion ? 0 : 0.2,

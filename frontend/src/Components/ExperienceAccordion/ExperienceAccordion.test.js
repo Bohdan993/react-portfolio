@@ -24,7 +24,7 @@ function renderAccordion(overrides = {}) {
         work: defaultWork,
         panelId: 'panel-1',
         isOpen: false,
-        onToggle: jest.fn(),
+        onToggle: vi.fn(),
         bullets: ['Built forms.', 'Maintained WordPress sites.'],
         shouldReduceMotion: false,
         ...overrides,
@@ -68,7 +68,7 @@ describe('ExperienceAccordion - trigger button', () => {
     });
 
     test('clicking the trigger calls onToggle exactly once (component does not own open state itself)', () => {
-        const onToggle = jest.fn();
+        const onToggle = vi.fn();
         renderAccordion({ onToggle });
 
         userEvent.click(screen.getByRole('button', { name: /Front End Developer/ }));
@@ -84,7 +84,7 @@ describe('ExperienceAccordion - trigger button', () => {
     // so a future refactor that starts relying on onToggle's argument
     // shape doesn't silently break Skills.jsx's own closure-based usage.
     test('onToggle is invoked with the click event, not with panelId or any identifier', () => {
-        const onToggle = jest.fn();
+        const onToggle = vi.fn();
         renderAccordion({ onToggle, panelId: 'panel-42' });
 
         userEvent.click(screen.getByRole('button', { name: /Front End Developer/ }));
@@ -99,7 +99,7 @@ describe('ExperienceAccordion - trigger button', () => {
     // resulting click - same idiom as Testimonial.test.js's own
     // "Enter/Space activation" tests for its native <button> controls.
     test('is keyboard-activatable: a focused trigger responds to the click a native Enter/Space would fire', () => {
-        const onToggle = jest.fn();
+        const onToggle = vi.fn();
         renderAccordion({ onToggle });
 
         const button = screen.getByRole('button', { name: /Front End Developer/ });

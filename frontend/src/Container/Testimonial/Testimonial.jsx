@@ -31,7 +31,7 @@ import './Testimonial.scss';
 // CIRCLE_CLASS_MAP header comment): `circle-position-10` is Testimonial-only
 // so it keeps the bare token; `circle-position-8`/`-6` are shared with an
 // earlier section (Work), so those two use their forked `-testimonial`
-// mobile variants - same desktop values, `max-[900px]` overrides tuned to
+// mobile variants - same desktop values, `max-lg:` overrides tuned to
 // Testimonial's own 3-circle, 625px-tall mobile box, which previously left a
 // large empty band across its entire upper-middle on mobile.
 const classNames = [
@@ -124,7 +124,7 @@ const Testimonial = () => {
                             viewport={{ once: true }}
                             transition={{duration: 0.5, type: 'tween'}}
                             key={brand._id}
-                            className="group w-[150px] m-6 min-[2000px]:w-[210px] min-[2000px]:m-8 max-[450px]:w-[120px] max-[450px]:m-4"
+                            className="group w-[150px] m-6 xxxl:w-[210px] xxxl:m-8 max-sm:w-[120px] max-sm:m-4"
                         >
                             {brand.image && <img className="w-full h-auto object-cover [filter:grayscale(1)] group-hover:[filter:grayscale(0)]" src={urlFor(brand.image).url()} alt={brand.name}/>}
                         </motion.div>

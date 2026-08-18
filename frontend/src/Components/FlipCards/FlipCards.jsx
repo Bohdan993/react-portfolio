@@ -73,9 +73,9 @@ import "./FlipCards.scss";
 // utilities instead, so the color utility actually applies.
 // Mobile redesign (post-launch fix): the hover/focus-within 3D flip above
 // reads great with a mouse but has no real equivalent on a touch phone, and
-// was left in place for every viewport - including the sub-900px range where
+// was left in place for every viewport - including the sub-lg range where
 // Navbar.jsx already treats the site as "mobile" (its own hamburger swap
-// happens at exactly this same `min-[900px]`/`max-[899px]` cutoff - reused
+// happens at exactly this same `lg:`/`max-lg:` cutoff - reused
 // here rather than the grid's own sm/md column breakpoints, which are about
 // column count, not touch-vs-hover input). Confirmed the actual failure mode
 // with Playwright's touch emulation before changing anything (iPhone 12
@@ -126,7 +126,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   return (
     <div
       role="list"
-      className={`group/grid grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-4 ${className}`}
+      className={`group/grid grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4 ${className}`}
     >
       {items.map((item) => {
         const isOpen = Boolean(openIds[item.id]);
@@ -135,15 +135,15 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
 
         return (
           <div key={item.id} role="listitem" className="relative">
-            {/* Desktop/hover-capable viewports (>=900px, matching
+            {/* Desktop/hover-capable viewports (>=lg, matching
                                 Navbar.jsx's own breakpoint): unchanged 3D flip, hidden
                                 below the breakpoint. */}
             <div
               aria-label={`${item.title}, ${item.description}`}
               tabIndex={0}
-              className={`app__flip-card group/card relative hidden h-80 [perspective:1200px] cursor-pointer rounded-xl outline-none transition-[opacity,filter,transform] duration-slow ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 min-[900px]:block min-[2000px]:h-[420px] ${cardClassName}`}
+              className={`app__flip-card group/card relative hidden h-80 [perspective:1200px] cursor-pointer rounded-xl outline-none transition-[opacity,filter,transform,scale] duration-(--duration-slow) ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 lg:block xxxl:h-[420px] ${cardClassName}`}
             >
-              <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-slow ease-standard group-hover/card:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]">
+              <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-(--duration-slow) ease-standard group-hover/card:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]">
                 {/* Front face: title over the item's image (if the underlying
                               Sanity document has one - the schema's `image` field is
                               optional) or, when there's no image, a solid accent
@@ -163,7 +163,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                   {item.imageUrl && (
                     <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
                   )}
-                  <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white min-[2000px]:text-xl max-[450px]:text-base">
+                  <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white xxxl:text-xl max-sm:text-base">
                     {item.title}
                   </h4>
                 </div>
@@ -174,17 +174,17 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                               content behind the hover interaction" principle as the
                               earlier Work.jsx card restyle in this project. */}
                 <div className="absolute inset-0 flex items-center overflow-hidden rounded-xl bg-surface-glass backdrop-blur-xl p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]">
-                  <p className="text-base text-left leading-body text-gray min-[2000px]:text-lg">
+                  <p className="text-base text-left leading-body text-gray xxxl:text-lg">
                     {item.description}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Touch viewports (<900px): stacked, tap-to-expand, no 3D
+            {/* Touch viewports (<lg): stacked, tap-to-expand, no 3D
                                 transform at all - see the header comment above for why. */}
             <div
-              className={`min-[900px]:hidden relative flex flex-col overflow-hidden rounded-xl shadow-overlay ${cardClassName}`}
+              className={`lg:hidden relative flex flex-col overflow-hidden rounded-xl shadow-overlay ${cardClassName}`}
             >
               <div
                 className={`relative flex flex-col justify-end overflow-hidden bg-cover bg-center min-h-[200px] ${item.imageUrl ? "" : "bg-secondary-dark"}`}
@@ -198,7 +198,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                   <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
                 )}
                 <div className="relative flex items-center justify-between gap-3 p-6">
-                  <h4 className="text-lg font-bold text-left leading-tight text-white max-[450px]:text-base">
+                  <h4 className="text-lg font-bold text-left leading-tight text-white max-sm:text-base">
                     {item.title}
                   </h4>
                   <button
@@ -208,11 +208,11 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     aria-controls={panelId}
                     aria-label={`${isOpen ? "Hide" : "Show"} details about ${item.title}`}
                     onClick={() => toggleOpen(item.id)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-base ease-standard active:scale-90"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-(--duration-base) ease-standard active:scale-90"
                   >
                     <HiPlus
                       aria-hidden="true"
-                      className={`h-5 w-5 text-white transition-transform duration-base ease-standard ${isOpen ? "rotate-45" : ""}`}
+                      className={`h-5 w-5 text-white transition-transform duration-(--duration-base) ease-standard ${isOpen ? "rotate-45" : ""}`}
                     />
                   </button>
                 </div>

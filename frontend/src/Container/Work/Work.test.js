@@ -3,10 +3,10 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-jest.mock('react-i18next', () => ({
+vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key) => key,
-        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: jest.fn() },
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
 
@@ -15,9 +15,9 @@ const mockWorks = [
     { _id: '2', title: 'Work Two', description: 'Desc two', tags: ['HTML/CSS'], image: 'img2', projectLink: '#', codeLink: '#' },
 ];
 
-jest.mock('../../Api/sanity', () => ({
-    client: { fetch: jest.fn() },
-    urlFor: jest.fn(() => ({ url: () => 'mock-url' })),
+vi.mock('../../Api/sanity', () => ({
+    client: { fetch: vi.fn() },
+    urlFor: vi.fn(() => ({ url: () => 'mock-url' })),
 }));
 
 // eslint-disable-next-line import/first
@@ -38,14 +38,14 @@ beforeEach(() => {
     client.fetch.mockResolvedValue(mockWorks);
 
     // CRA's Jest config sets resetMocks: true, which resets urlFor to a
-    // no-op before every test - the jest.mock() factory literal above only
+    // no-op before every test - the vi.mock() factory literal above only
     // runs once at mock-eval time, so it must be re-armed here every time,
     // exactly like client.fetch above.
     urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
 });
 
 afterEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 });
 
 describe('Work filter chips - group wrapper', () => {
@@ -173,7 +173,7 @@ describe('Work filter - AnimatePresence content transitions', () => {
         // trigger a console warning by themselves, but a *missing* or
         // *duplicate* key does - this catches an accidental revert or a bad
         // Sanity `_id` collision.
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
         await renderWorkAndWaitForData();
         userEvent.click(screen.getByRole('button', { name: 'React JS' }));
