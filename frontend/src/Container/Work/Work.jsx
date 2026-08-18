@@ -34,13 +34,21 @@ import './Work.scss';
 // handler as controlled props (`activeTab`/`onChange`), it doesn't
 // duplicate or replace any of it.
 
+// Mobile redistribution (see Components/Circles/Circles.jsx's own
+// CIRCLE_CLASS_MAP header comment): Work is the first (primary) app-order
+// consumer of `circle-position-7`/`-8`, so those two keep the bare tokens.
+// `circle-position-3`/`-4`/`-1`/`-6` are all shared with an earlier section
+// (Header/About), so those four use their forked `-work` mobile variants -
+// same desktop values, `max-[900px]` overrides tuned to Work's own 6-circle,
+// much-shorter (~833px-tall) mobile box instead of whichever other section's
+// shape a shared override would otherwise have been tuned against.
 const classNames = [
-    ['circle-2', 'circle-position-3', 'circle-type-1'],
-    ['circle-2', 'circle-position-4', 'circle-type-3'],
+    ['circle-2', 'circle-position-3-work', 'circle-type-1'],
+    ['circle-2', 'circle-position-4-work', 'circle-type-3'],
     ['circle-3', 'circle-position-7', 'circle-type-2'],
     ['circle-3', 'circle-position-8', 'circle-type-4'],
-    ['circle-4', 'circle-position-1', 'circle-type-5'],
-    ['circle-5', 'circle-position-6', 'circle-type-5'],
+    ['circle-4', 'circle-position-1-work', 'circle-type-5'],
+    ['circle-5', 'circle-position-6-work', 'circle-type-5'],
 ]
 
 
@@ -51,6 +59,7 @@ const Work = () => {
     const [activeFilter, setActiveFilter] = useState('All');
     const [works, setWorks] = useState([]);
     const [filterWork, setFilterWork] = useState([]);
+    const [error, setError] = useState(false);
 
 
     const onClickHandler = (category) => {
@@ -70,6 +79,9 @@ const Work = () => {
             .then((data)=> {
                 setWorks(data);
                 setFilterWork(data);
+            })
+            .catch(() => {
+                setError(true);
             })
     }, []);
 
@@ -99,6 +111,18 @@ const Work = () => {
                 array from the outside. Everything below (each card's own
                 content, motion props, the `_id`-stable key from the F6 fix,
                 the hover-reveal overlay, the urlFor null-guard) is untouched. */}
+            {error ? (
+                // Reuses Footer.jsx's established error-message convention
+                // (bg-white + text-danger + font-bold text-lg chip, verified
+                // there against index.css's --color-danger token) rather than
+                // inventing a new error style - see this component's own
+                // fetch .catch() above. Filter chips above stay rendered
+                // (static UI, not dependent on the failed fetch); only the
+                // data-dependent Masonry grid is swapped out.
+                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+                    Something went wrong loading these projects. Please try again later.
+                </p>
+            ) : (
             <Masonry>
                 {filterWork.map((work)=>{
                     return(
@@ -185,6 +209,7 @@ const Work = () => {
                     )
                 })}
             </Masonry>
+            )}
         </>
     );
 };

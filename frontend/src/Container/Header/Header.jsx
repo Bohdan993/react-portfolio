@@ -67,7 +67,7 @@ const Header = () => {
                             better un-shouted; About/Work keep their own capitalize
                             default untouched since their own .head-text/h1 usages are
                             unaffected by this component-scoped Tailwind conversion. */}
-            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center">
+            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-[1200px]:text-center max-[450px]:text-4xl">
               {t("bohdan")}
             </h1>
             {/* Colored "role + location" subline (replaces the old stacked

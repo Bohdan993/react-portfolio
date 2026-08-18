@@ -27,15 +27,23 @@ import './Testimonial.scss';
 // reference only supplies a new visual mechanism for the cards/carousel
 // itself, not a full section rewrite.
 
+// Mobile redistribution (see Components/Circles/Circles.jsx's own
+// CIRCLE_CLASS_MAP header comment): `circle-position-10` is Testimonial-only
+// so it keeps the bare token; `circle-position-8`/`-6` are shared with an
+// earlier section (Work), so those two use their forked `-testimonial`
+// mobile variants - same desktop values, `max-[900px]` overrides tuned to
+// Testimonial's own 3-circle, 625px-tall mobile box, which previously left a
+// large empty band across its entire upper-middle on mobile.
 const classNames = [
-    ['circle-1', 'circle-position-8', 'circle-type-5'],
-    ['circle-3', 'circle-position-6', 'circle-type-3'],
+    ['circle-1', 'circle-position-8-testimonial', 'circle-type-5'],
+    ['circle-3', 'circle-position-6-testimonial', 'circle-type-3'],
     ['circle-4', 'circle-position-10', 'circle-type-2'],
 ]
 
 const Testimonial = () => {
     // const [brands, setBrands] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
+    const [error, setError] = useState(false);
 
     // Mapped once per `testimonials` change (rather than inline in JSX) so
     // `useTestimonialCarousel` below receives a stable array reference across
@@ -57,7 +65,7 @@ const Testimonial = () => {
     // Calling it here lets the nav buttons (rendered next to the heading,
     // below) and the sliding card row (rendered further down) share the same
     // `currentIndex` - see useTestimonialCarousel.js's own header comment.
-    const { visibleItems, total, handlePrev, handleNext } = useTestimonialCarousel(carouselItems);
+    const { visibleItems, total, handlePrev, handleNext, direction } = useTestimonialCarousel(carouselItems);
 
     useEffect(()=>{
         const query = '*[_type == "testimonials"]';
@@ -66,6 +74,9 @@ const Testimonial = () => {
         client.fetch(query)
             .then((data)=> {
                 setTestimonials(data);
+            })
+            .catch(() => {
+                setError(true);
             })
 
         // client.fetch(brandsnceQuery)
@@ -88,8 +99,20 @@ const Testimonial = () => {
                 <h2 className="head-text">Testimonial</h2>
                 {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} />}
             </div>
-            {testimonials.length > 0 && (
-                <TestimonialCarousel visibleItems={visibleItems} total={total} />
+            {error ? (
+                // Reuses Footer.jsx's established error-message convention
+                // (bg-white + text-danger + font-bold text-lg chip, verified
+                // there against index.css's --color-danger token) rather
+                // than inventing a new error style - see the fetch
+                // .catch() above. The heading row above stays visible;
+                // only the data-dependent carousel is swapped out.
+                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+                    Something went wrong loading testimonials. Please try again later.
+                </p>
+            ) : (
+                testimonials.length > 0 && (
+                    <TestimonialCarousel visibleItems={visibleItems} total={total} direction={direction} />
+                )
             )}
             {/* <div
                 className="app__flex flex-wrap w-full mt-8"

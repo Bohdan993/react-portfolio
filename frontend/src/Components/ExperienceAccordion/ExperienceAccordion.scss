@@ -1,0 +1,36 @@
+// Moved here from Skills.scss (Round 7 - "FAQ Monochrome" accordion-visual
+// port): the accordion toggle `<button>` used to live inline in Skills.jsx
+// as `.app__skills-exp-work-toggle`; it's now rendered by this component
+// instead, so its focus-ring rule moves with it rather than leaving Skills.jsx
+// importing another component's stylesheet. See Skills.scss's own remaining
+// comment for the icon-trigger rule that's unaffected by this move.
+//
+// The toggle `<button>`'s focus-ring needs the shared _focus.scss mixin's
+// exact 3-rule sequence (:focus / :focus:not(:focus-visible) /
+// :focus-visible) - see _focus.scss's own "Never remove an outline: none
+// without invoking this mixin somewhere for that same rule-set" warning.
+// Reproducing this with Tailwind's `focus`/`focus-visible` variants would
+// require depending on Tailwind's internal variant-ordering to guarantee
+// `:focus-visible` always wins over the `:focus:not(:focus-visible)` outline
+// removal - not worth the fragility for an accessibility-critical rule. Kept
+// as scoped SCSS reusing the same mixin every other focusable-control usage
+// in the app relies on (Header.scss's `.button--split`, Skills.scss's
+// `.app__skills-icon-trigger`); everything else about this button
+// (layout/spacing/cursor/typography reset) is Tailwind utilities in
+// ExperienceAccordion.jsx.
+@import '../../styles/focus';
+
+.app__experience-accordion-toggle {
+  &:focus {
+    @include focus-ring;
+  }
+
+  &:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

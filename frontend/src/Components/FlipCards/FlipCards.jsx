@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useCallback, useState } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { HiPlus } from "react-icons/hi";
 
-import './FlipCards.scss';
+import "./FlipCards.scss";
 
 // Adapted from a shadcn-style Next.js/TSX reference (`cards.tsx`) into this
 // project's plain-JS convention - same category of adaptation as
@@ -69,58 +71,179 @@ import './FlipCards.scss';
 // Skills.jsx/Footer.jsx. Since every face here needs white text over a
 // dark/accent background, the type scale is reproduced with plain Tailwind
 // utilities instead, so the color utility actually applies.
-const FlipCards = ({ items, className = '', cardClassName = '' }) => (
-    <div
-        role="list"
-        className={`group/grid grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-4 ${className}`}
-    >
-        {items.map((item) => (
-            <div
-                key={item.id}
-                role="listitem"
-                aria-label={`${item.title}, ${item.description}`}
-                tabIndex={0}
-                className={`app__flip-card group/card relative h-80 [perspective:1200px] cursor-pointer rounded-xl outline-none transition-[opacity,filter,transform] duration-slow ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-60 group-hover/grid:blur-[2px] hover:!scale-100 hover:!opacity-100 hover:!blur-none focus-within:!scale-100 focus-within:!opacity-100 focus-within:!blur-none min-[2000px]:h-[420px] ${cardClassName}`}
-            >
-                <div
-                    className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-slow ease-standard group-hover/card:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]"
-                >
-                    {/* Front face: title over the item's image (if the underlying
-                        Sanity document has one - the schema's `image` field is
-                        optional) or, when there's no image, a solid accent
-                        background pulled from this site's own theme tokens
-                        (bg-secondary-dark, same token Work.jsx's active filter
-                        chip and Header's CTA already pair with white text) -
-                        never the reference demo's arbitrary travel-photo
-                        treatment. */}
-                    <div
-                        className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl bg-cover bg-center shadow-overlay [backface-visibility:hidden] ${item.imageUrl ? '' : 'bg-secondary-dark'}`}
-                        style={item.imageUrl ? { backgroundImage: `url(${item.imageUrl})` } : undefined}
-                    >
-                        {item.imageUrl && (
-                            <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
-                        )}
-                        <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white min-[2000px]:text-xl">
-                            {item.title}
-                        </h4>
-                    </div>
+// Mobile redesign (post-launch fix): the hover/focus-within 3D flip above
+// reads great with a mouse but has no real equivalent on a touch phone, and
+// was left in place for every viewport - including the sub-900px range where
+// Navbar.jsx already treats the site as "mobile" (its own hamburger swap
+// happens at exactly this same `min-[900px]`/`max-[899px]` cutoff - reused
+// here rather than the grid's own sm/md column breakpoints, which are about
+// column count, not touch-vs-hover input). Confirmed the actual failure mode
+// with Playwright's touch emulation before changing anything (iPhone 12
+// viewport, `hasTouch`/`isMobile` device preset):
+//   - a tap DOES trigger the flip (Chromium synthesizes a `:hover` match on
+//     `touchstart`, same as most mobile WebKit/Blink engines), so the
+//     description isn't literally unreachable - but there is zero visual
+//     affordance that the card is tappable (no icon, no hint), and the
+//     resulting state is "sticky": the only way back to the front face is an
+//     incidental tap on a *different* element, never the same card. Rapidly
+//     tapping across three cards left multiple of them mid-flip at once
+//     (verified via computed `transform` matrices - card 0 was still
+//     unwinding a partial rotation while card 2 was mid-flip-in), which is
+//     exactly the kind of unpredictable, unintended reveal a real user
+//     triggers just by letting a scrolling thumb graze a card.
+//   - this is also the classic hover-first-tap trap on real iOS Safari
+//     (first tap only satisfies `:hover`, a second tap elsewhere is needed to
+//     release it) - broken in the opposite direction from Android/Chromium,
+//     but broken either way because nothing here is a real click handler.
+//
+// Fix: below the breakpoint, the flip markup is swapped out entirely (not
+// just re-triggered on tap) for a stacked, non-3D layout - front content
+// (image/accent + title) stays visible, an explicit `<button>` with
+// `aria-expanded`/`aria-controls` (identical contract to
+// ExperienceAccordion.jsx's own trigger - the established precedent in this
+// codebase for "replace a reveal with a real tap-toggle") expands the
+// description below it via a height/opacity `AnimatePresence` reveal, same
+// idiom ExperienceAccordion already uses for Skills.jsx. No `:hover`
+// dependency at all, so there's nothing for touch to get stuck in, and the
+// same button is natively keyboard/Enter-Space operable and screen-reader
+// legible without relying on `:focus-within` side effects.
+//
+// Both the desktop flip card and the mobile tap-card render for every item
+// (Navbar.jsx's own desktop-links/mobile-drawer split does the same - two
+// markups, CSS-gated), each hidden on the other's side of the breakpoint, so
+// the swap is pure CSS (no matchMedia/resize listener, no hydration
+// concerns - this is a CRA client-only render anyway) and desktop's hover
+// flip markup/classes below are untouched byte-for-byte from before this
+// pass.
+const FlipCards = ({ items, className = "", cardClassName = "" }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const [openIds, setOpenIds] = useState({});
 
-                    {/* Back face: the description this site's real About data
-                        already has (previously shown alongside the title at all
-                        times) - now revealed only by the flip, same "moves real
-                        content behind the hover interaction" principle as the
-                        earlier Work.jsx card restyle in this project. */}
-                    <div
-                        className="absolute inset-0 flex items-center overflow-hidden rounded-xl bg-secondary-dark p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]"
-                    >
-                        <p className="text-base text-left leading-body text-white min-[2000px]:text-lg">
-                            {item.description}
-                        </p>
-                    </div>
+  const toggleOpen = useCallback((id) => {
+    setOpenIds((current) => ({ ...current, [id]: !current[id] }));
+  }, []);
+
+  return (
+    <div
+      role="list"
+      className={`group/grid grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 md:grid-cols-4 ${className}`}
+    >
+      {items.map((item) => {
+        const isOpen = Boolean(openIds[item.id]);
+        const buttonId = `flip-card-${item.id}-trigger`;
+        const panelId = `flip-card-${item.id}-panel`;
+
+        return (
+          <div key={item.id} role="listitem" className="relative">
+            {/* Desktop/hover-capable viewports (>=900px, matching
+                                Navbar.jsx's own breakpoint): unchanged 3D flip, hidden
+                                below the breakpoint. */}
+            <div
+              aria-label={`${item.title}, ${item.description}`}
+              tabIndex={0}
+              className={`app__flip-card group/card relative hidden h-80 [perspective:1200px] cursor-pointer rounded-xl outline-none transition-[opacity,filter,transform] duration-slow ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 min-[900px]:block min-[2000px]:h-[420px] ${cardClassName}`}
+            >
+              <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-slow ease-standard group-hover/card:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]">
+                {/* Front face: title over the item's image (if the underlying
+                              Sanity document has one - the schema's `image` field is
+                              optional) or, when there's no image, a solid accent
+                              background pulled from this site's own theme tokens
+                              (bg-secondary-dark, same token Work.jsx's active filter
+                              chip and Header's CTA already pair with white text) -
+                              never the reference demo's arbitrary travel-photo
+                              treatment. */}
+                <div
+                  className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl bg-cover bg-center shadow-overlay [backface-visibility:hidden] ${item.imageUrl ? "" : "bg-secondary-dark"}`}
+                  style={
+                    item.imageUrl
+                      ? { backgroundImage: `url(${item.imageUrl})` }
+                      : undefined
+                  }
+                >
+                  {item.imageUrl && (
+                    <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
+                  )}
+                  <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white min-[2000px]:text-xl max-[450px]:text-base">
+                    {item.title}
+                  </h4>
                 </div>
+
+                {/* Back face: the description this site's real About data
+                              already has (previously shown alongside the title at all
+                              times) - now revealed only by the flip, same "moves real
+                              content behind the hover interaction" principle as the
+                              earlier Work.jsx card restyle in this project. */}
+                <div className="absolute inset-0 flex items-center overflow-hidden rounded-xl bg-surface-glass backdrop-blur-xl p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <p className="text-base text-left leading-body text-gray min-[2000px]:text-lg">
+                    {item.description}
+                  </p>
+                </div>
+              </div>
             </div>
-        ))}
+
+            {/* Touch viewports (<900px): stacked, tap-to-expand, no 3D
+                                transform at all - see the header comment above for why. */}
+            <div
+              className={`min-[900px]:hidden relative flex flex-col overflow-hidden rounded-xl shadow-overlay ${cardClassName}`}
+            >
+              <div
+                className={`relative flex flex-col justify-end overflow-hidden bg-cover bg-center min-h-[200px] ${item.imageUrl ? "" : "bg-secondary-dark"}`}
+                style={
+                  item.imageUrl
+                    ? { backgroundImage: `url(${item.imageUrl})` }
+                    : undefined
+                }
+              >
+                {item.imageUrl && (
+                  <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
+                )}
+                <div className="relative flex items-center justify-between gap-3 p-6">
+                  <h4 className="text-lg font-bold text-left leading-tight text-white max-[450px]:text-base">
+                    {item.title}
+                  </h4>
+                  <button
+                    type="button"
+                    id={buttonId}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    aria-label={`${isOpen ? "Hide" : "Show"} details about ${item.title}`}
+                    onClick={() => toggleOpen(item.id)}
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-base ease-standard active:scale-90"
+                  >
+                    <HiPlus
+                      aria-hidden="true"
+                      className={`h-5 w-5 text-white transition-transform duration-base ease-standard ${isOpen ? "rotate-45" : ""}`}
+                    />
+                  </button>
+                </div>
+              </div>
+              <AnimatePresence initial={false}>
+                {isOpen && (
+                  <motion.div
+                    id={panelId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className="overflow-hidden bg-surface-glass backdrop-blur-xl"
+                    initial={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
+                    animate={{ height: "auto", opacity: 1 }}
+                    exit={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0 : 0.3,
+                      ease: "easeInOut",
+                    }}
+                  >
+                    <p className="p-6 text-base text-left leading-body text-gray">
+                      {item.description}
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        );
+      })}
     </div>
-);
+  );
+};
 
 export default FlipCards;

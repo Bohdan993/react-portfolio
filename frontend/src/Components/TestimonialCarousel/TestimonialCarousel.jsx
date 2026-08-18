@@ -132,6 +132,122 @@ import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-
 // pulls itself out of flex flow in lockstep with its card the instant either
 // begins exiting, instead of lingering behind alone.
 //
+// Mobile fix (< md / 768px, user report: "the carousel slide-transition
+// animation looks bad on mobile"): every non-center card above already
+// carries `hidden md:flex`/`hidden md:block` (TestimonialCard/
+// TestimonialDivider respectively), so below `md` this 3-up row was ALREADY
+// collapsing to a single visible card - but that collapse is a side-effect of
+// a CSS display switch, not an actual transition. Verified live via
+// Playwright at 375px (real Sanity dataset, clicking "Next"): the outgoing
+// center card vanished in the very same frame the click fired - an instant
+// `display: none` cut, since it never actually left `visibleItems`, it was
+// just re-labelled from "center" to "left"/"right" (no AnimatePresence exit
+// involved at all for it). Meanwhile the incoming card - previously a hidden,
+// zero-size side card (`display: none` measures 0x0) - visibly STRETCHED
+// from ~281px up to its full ~311px width over the following ~150ms: the
+// `layout` prop above (tuned for three flex siblings re-arranging in a row,
+// per the stutter-fix comment above) was tracking that display:none-to-flex
+// size jump as a FLIP target it was never meant to animate. Net visible
+// result: a hard cut plus a jarring stretchy pop-in, with NO horizontal slide
+// motion at all (`x` stayed within ~2px the entire transition) - not a
+// recognizable carousel slide.
+//
+// Fix: below `md`, a wholly separate single-card carousel (`TestimonialCardMobile`
+// + its own `AnimatePresence`, further down) takes over instead of trying to
+// coax the 3-up machinery above into behaving on a single narrow card. It
+// reuses only the ALREADY-CENTERED item out of `visibleItems`
+// (`visibleItems.find(item => item.position === 'center')` - resolves
+// correctly whether `showSideCards` is true or not, since
+// useTestimonialCarousel.js's sparse-dataset branch already returns a lone
+// `{...item, position: 'center'}` array), so no data-layer change was
+// needed - only presentation. It's a standard directional slide (the same
+// idiom this codebase's own OLD single-card carousel used, per this file's
+// top header comment: its own `AnimatePresence` + `exitBeforeEnter`, so only
+// ONE card is ever mounted at a time - no risk of the "multiple simultaneous
+// flex siblings" row-squeeze bug the desktop stutter-fix above exists for,
+// since there's only ever one sibling here in the first place), except this
+// version slides horizontally (`x: ±100%`, i.e. a full card-width off/on
+// screen, per Framer's own percentage-relative-to-element-size support)
+// instead of that older version's plain opacity/scale crossfade. Direction
+// (which side each card enters/exits from) comes from `useTestimonialCarousel`'s
+// new `direction` flag (1 = Next, -1 = Previous), set in the very same
+// click/keydown handler that changes `currentIndex` - so it's always correct
+// for both mouse and keyboard nav, never inferred after the fact.
+//
+// This is entirely additive: the desktop 3-up block above is now wrapped in
+// `hidden md:flex` (was unconditional `flex`) so it's simply not rendered
+// visually below `md` - nothing inside it changed, so desktop's own
+// pixel-for-pixel behavior (everything documented above this comment) is
+// untouched. Verified live via Playwright at both viewports after the change
+// - see this feature's PR/task notes for before/after screenshots.
+// `custom` carries both `direction` and `shouldReduceMotion` (not just
+// direction alone) so a reduced-motion visitor gets a plain, instant swap -
+// no off-screen `x` position ever applied, not merely a zero-duration
+// tween through it - matching `prefers-reduced-motion` handling everywhere
+// else `useReducedMotion()` is already read in this file (see
+// `TestimonialCard` above).
+const testimonialSlideVariants = {
+    enter: ({ direction, shouldReduceMotion }) =>
+        shouldReduceMotion ? { x: 0, opacity: 1 } : { x: `${direction > 0 ? 100 : -100}%`, opacity: 0 },
+    center: { x: 0, opacity: 1 },
+    exit: ({ direction, shouldReduceMotion }) =>
+        shouldReduceMotion ? { x: 0, opacity: 1 } : { x: `${direction > 0 ? -100 : 100}%`, opacity: 0 },
+};
+
+// Deliberately NOT reusing `TestimonialCard` above: that component's own
+// `motion.div` is wired for the 3-up row's scale/opacity entrance +
+// `useIsPresent()`/`position: absolute` exit-fade trick (both meaningless
+// here - there's only ever one card mounted, never simultaneous siblings to
+// FLIP against), and bolting a THIRD animation mode (directional x-slide)
+// onto that already-intricate, heavily-commented component risked
+// regressing the desktop behavior it documents. This duplicates the small
+// "isCenter" content chunk of that component (quote + avatar/name/role -
+// mobile only ever needs the center/highlighted styling, side-card-only
+// concerns like the left/right gradient overlays don't apply) rather than
+// share it, trading a little duplication for zero risk to the desktop card.
+const TestimonialCardMobile = ({ item, direction, shouldReduceMotion }) => (
+    <motion.div
+        custom={{ direction, shouldReduceMotion }}
+        variants={testimonialSlideVariants}
+        initial="enter"
+        animate="center"
+        exit="exit"
+        transition={{
+            duration: shouldReduceMotion ? 0 : 0.4,
+            ease: 'easeInOut',
+        }}
+        style={{ willChange: 'transform, opacity' }}
+        aria-current="true"
+        data-testid="testimonial-card-center-mobile"
+        className="flex flex-col justify-between rounded-xl border p-8 w-full bg-secondary border-secondary text-text-on-accent shadow-overlay"
+    >
+        {/* Template literal (not a plain double-quoted string) + doubled
+            backslash, matching TestimonialCard above - a bare `\201C` in a
+            plain JS string is parsed as a legacy octal escape (eslint's
+            `no-octal-escape`), not the literal characters Tailwind's JIT
+            needs to emit the CSS `content: '\201C'` unicode escape. */}
+        <p className={`text-xl font-medium mb-8 text-left text-text-on-accent before:content-['\\201C'] after:content-['\\201D']`}>
+            {item.quote}
+        </p>
+        <div className="flex items-center gap-4 mt-auto">
+            {item.imageUrl && (
+                <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    width={48}
+                    height={48}
+                    loading="lazy"
+                    className="w-12 h-12 rounded-full object-cover object-top border-2 border-black"
+                />
+            )}
+            <div className="flex flex-col text-left">
+                <span className="font-bold text-lg text-text-on-accent">{item.name}</span>
+                <span className="text-sm text-text-on-accent">{item.role}</span>
+            </div>
+        </div>
+    </motion.div>
+);
+
 // Checked directly against the reference (21st.dev's embedded demo bundle,
 // same "Testimonial3" component this was adapted from, at 1400px with its
 // own real 5-item dataset): it doesn't hit this bug at all, but for a
@@ -260,40 +376,76 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
 // the nav buttons rendered next to its heading, above the carousel. This
 // component now just renders the animated card row from whatever state it's
 // handed - no behavior change to the sliding/AnimatePresence mechanics below.
-const TestimonialCarousel = ({ visibleItems, total }) => {
+const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
     const shouldReduceMotion = useReducedMotion();
 
     if (total === 0) {
         return null;
     }
 
-    return (
-        <div className="w-full flex flex-col items-center">
-            <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
-                {/* `relative` here (not on the old per-card motion.div) is the
-                    positioned ancestor an exiting card anchors to once it
-                    switches itself to `position: absolute` - see
-                    TestimonialCard's `useIsPresent()` fix above. */}
-                <div className="relative flex flex-row items-stretch justify-center w-full">
-                    <AnimatePresence>
-                        {visibleItems.map((item, index) => {
-                            const isCenter = item.position === 'center';
+    // Used by the mobile single-card slide below only - resolves correctly
+    // whether `visibleItems` has 3 slots (left/center/right) or just 1 (the
+    // `showSideCards === false` sparse-dataset branch in
+    // useTestimonialCarousel.js), since both always label the active item
+    // `position: 'center'`.
+    const centerItem = visibleItems.find((item) => item.position === 'center') ?? visibleItems[0];
 
-                            return (
-                                <React.Fragment key={item.id}>
-                                    {index > 0 && <TestimonialDivider />}
-                                    <TestimonialCard
-                                        item={item}
-                                        isCenter={isCenter}
-                                        shouldReduceMotion={shouldReduceMotion}
-                                    />
-                                </React.Fragment>
-                            );
-                        })}
-                    </AnimatePresence>
+    return (
+        <>
+            {/* Desktop (>= md / 768px): the original left/center/right sliding
+                3-up layout, untouched - see this file's header comment for its
+                full history. Simply not rendered below `md` now (was an
+                unconditional `flex`) - the mobile single-card slide further
+                down takes over there instead. */}
+            <div className="hidden w-full md:flex flex-col items-center">
+                <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
+                    {/* `relative` here (not on the old per-card motion.div) is the
+                        positioned ancestor an exiting card anchors to once it
+                        switches itself to `position: absolute` - see
+                        TestimonialCard's `useIsPresent()` fix above. */}
+                    <div className="relative flex flex-row items-stretch justify-center w-full">
+                        <AnimatePresence>
+                            {visibleItems.map((item, index) => {
+                                const isCenter = item.position === 'center';
+
+                                return (
+                                    <React.Fragment key={item.id}>
+                                        {index > 0 && <TestimonialDivider />}
+                                        <TestimonialCard
+                                            item={item}
+                                            isCenter={isCenter}
+                                            shouldReduceMotion={shouldReduceMotion}
+                                        />
+                                    </React.Fragment>
+                                );
+                            })}
+                        </AnimatePresence>
+                    </div>
                 </div>
             </div>
-        </div>
+
+            {/* Mobile (< md / 768px): single-card horizontal slide - see this
+                file's "Mobile fix" header comment above TestimonialCardMobile
+                for what was wrong with letting the desktop 3-up row collapse
+                down to one card via CSS alone. `overflow-hidden` masks the
+                card while it's translated off to either side, so it reads as
+                sliding within the carousel's own window rather than bleeding
+                into neighboring page content. `exitBeforeEnter` (this file's
+                own established single-slot-swap idiom, see the top header
+                comment) guarantees only one card is ever mounted at a time,
+                so there's no sibling to squeeze/overlap regardless of how
+                differently-sized two consecutive quotes are. */}
+            <div className="w-full md:hidden px-4 overflow-hidden">
+                <AnimatePresence custom={{ direction, shouldReduceMotion }} exitBeforeEnter>
+                    <TestimonialCardMobile
+                        key={centerItem.id}
+                        item={centerItem}
+                        direction={direction}
+                        shouldReduceMotion={shouldReduceMotion}
+                    />
+                </AnimatePresence>
+            </div>
+        </>
     );
 };
 

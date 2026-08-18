@@ -25,7 +25,7 @@ import about04 from '../Assets/about04.png';
 
 import profile from '../Assets/profile.png';
 import circle from '../Assets/circle.svg';
-import logo from '../Assets/logo-no-background.png';
+import btLogo from '../Assets/bt-logo.svg';
 
 import adidas from '../Assets/adidas.png';
 import amazon from '../Assets/amazon.png';
@@ -61,7 +61,7 @@ const images = {
   about04,
   profile,
   circle,
-  logo,
+  btLogo,
   adidas,
   amazon,
   asus,

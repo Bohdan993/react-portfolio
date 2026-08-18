@@ -22,8 +22,16 @@ import Testimonial from './Testimonial';
 async function renderTestimonialAndWaitForData() {
     render(<Testimonial />);
     // Wait for the mocked Sanity fetch to resolve so the effect settles inside
-    // an act()-wrapped update before any interaction assertions run.
-    await screen.findByText('Feedback one');
+    // an act()-wrapped update before any interaction assertions run. Waits on
+    // the desktop center card's testid (unique) rather than
+    // `findByText('Feedback one')` - since the mobile single-card slide
+    // (TestimonialCarousel.jsx's `< md` block) renders the SAME centered
+    // testimonial's text a second time (jsdom has no real stylesheet, so the
+    // `hidden md:flex`/`md:hidden` Tailwind classes that make the two blocks
+    // mutually exclusive in a real browser don't hide anything here - both
+    // are simultaneously present in the test DOM), `findByText` would now
+    // match two elements and throw.
+    await screen.findByTestId('testimonial-card-center');
 }
 
 // TestimonialCarousel.jsx's own left/center/right sliding-card visual keeps
@@ -36,8 +44,23 @@ async function renderTestimonialAndWaitForData() {
 // identify the "currently active" card - this helper scopes queries to that
 // element the same way the old tests implicitly scoped to "the one card
 // that's rendered".
+//
+// This is specifically the DESKTOP center card. The mobile single-card slide
+// added alongside it uses its own, differently-named testid
+// (`testimonial-card-center-mobile`, see `getMobileCenterCard()` below) so
+// the two never collide under `getByTestId` - existing tests that scope via
+// this helper keep asserting on the desktop 3-up card exactly as before.
 function getCenterCard() {
     return screen.getByTestId('testimonial-card-center');
+}
+
+// The mobile single-card slide's own centered card (see
+// TestimonialCarousel.jsx's "Mobile fix" header comment) - real browsers show
+// only one of this or `getCenterCard()` at a time depending on viewport
+// width, but jsdom has no stylesheet so both are always in the test DOM
+// simultaneously; this helper scopes assertions to the mobile-only one.
+function getMobileCenterCard() {
+    return screen.getByTestId('testimonial-card-center-mobile');
 }
 
 beforeEach(() => {
@@ -179,6 +202,43 @@ describe('Testimonial carousel controls - index navigation', () => {
     });
 });
 
+// Mobile single-card slide (TestimonialCarousel.jsx's `< md` block, added
+// alongside the pre-existing desktop 3-up layout to fix the "looks bad on
+// mobile" report) - mirrors the exact same centered testimonial the desktop
+// card shows, so it should track `currentIndex` identically for both click
+// and keyboard nav.
+describe('Testimonial carousel - mobile single-card slide', () => {
+    test('renders the same centered testimonial as the desktop card', async () => {
+        await renderTestimonialAndWaitForData();
+
+        expect(within(getMobileCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+        expect(within(getMobileCenterCard()).getByText('Name One')).toBeInTheDocument();
+        expect(within(getMobileCenterCard()).getByText('Company One')).toBeInTheDocument();
+    });
+
+    test('clicking "Next testimonial" advances the mobile card in lockstep with the desktop card', async () => {
+        await renderTestimonialAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'Next testimonial' }));
+
+        await waitFor(() => {
+            expect(within(getMobileCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+        });
+        expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
+    });
+
+    test('clicking "Previous testimonial" rewinds the mobile card in lockstep with the desktop card', async () => {
+        await renderTestimonialAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'Previous testimonial' }));
+
+        await waitFor(() => {
+            expect(within(getMobileCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+        });
+        expect(within(getCenterCard()).getByText('Feedback three')).toBeInTheDocument();
+    });
+});
+
 function fireArrowKey(key) {
     // Dispatched directly on `window` (not a rendered element) since
     // TestimonialCarousel's keyboard nav is a window-level listener, not a
@@ -276,7 +336,12 @@ describe('Testimonial carousel - sparse dataset (fewer than 3 real testimonials)
 
         render(<Testimonial />);
 
-        await screen.findByText('Feedback one');
+        // Not `findByText('Feedback one')` - both the desktop center card and
+        // the mobile single-card slide render the same centered testimonial
+        // simultaneously in jsdom (no real stylesheet to make their
+        // `hidden md:flex`/`md:hidden` classes mutually exclusive), so that
+        // text now matches twice. The testid is unique to the desktop card.
+        await screen.findByTestId('testimonial-card-center');
 
         expect(getCenterCard()).toBeInTheDocument();
         expect(screen.queryByText('Feedback two')).not.toBeInTheDocument();
@@ -297,7 +362,9 @@ describe('Testimonial carousel - sparse dataset (fewer than 3 real testimonials)
 
         render(<Testimonial />);
 
-        await screen.findByText('Feedback one');
+        // See the single-testimonial test above for why this waits on the
+        // testid rather than `findByText('Feedback one')`.
+        await screen.findByTestId('testimonial-card-center');
 
         // Only one card in the DOM at all (the center one) - no left/right
         // duplicate of "Feedback two" sitting off to the side.

@@ -97,12 +97,26 @@ import "./Footer.scss";
 //     175px circle, just at swapped slots, with every circle re-verified
 //     (via the same sweep) to clear both the section's own bottom edge and
 //     the SiteFooter bar at every scroll depth, at both breakpoints.
+// Mobile redistribution (see Components/Circles/Circles.jsx's own
+// CIRCLE_CLASS_MAP header comment): `circle-position-9` is Footer-only, so it
+// keeps the bare token - and, being this section's largest/riskiest circle
+// (245px), its mobile override keeps the SAME "high in the section, safest
+// slot" placement strategy the desktop clearance analysis above already
+// established, rather than an arbitrary evenly-spaced slot. The other four
+// entries (`-1`/`-3`/`-6`/`-8`) are all shared with an earlier section
+// (Header/About/Work), so they use their forked `-footer` mobile variants -
+// same desktop values, `max-[900px]` overrides tuned to this section's own
+// 5-circle, ~933px-tall mobile box. Re-verified via a real (non-reduced-
+// motion) scroll-depth sweep at 375px that every circle's full parallax
+// swing still clears the SiteFooter bar below - see that sweep's own
+// results in this pass's report, same technique the desktop analysis above
+// used at 1440px.
 const classNames = [
-  ["circle-3", "circle-position-1", "circle-type-5"],
+  ["circle-3", "circle-position-1-footer", "circle-type-5"],
   // ["circle-1", "circle-position-10", "circle-type-2"],
-  ["circle-2", "circle-position-3", "circle-type-1"],
-  ["circle-4", "circle-position-6", "circle-type-3"],
-  ["circle-3", "circle-position-8", "circle-type-4"],
+  ["circle-2", "circle-position-3-footer", "circle-type-1"],
+  ["circle-4", "circle-position-6-footer", "circle-type-3"],
+  ["circle-3", "circle-position-8-footer", "circle-type-4"],
   ["circle-5", "circle-position-9", "circle-type-5"],
 ];
 
@@ -291,7 +305,7 @@ const Footer = () => {
               <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-[450px]:flex-col">
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border border-secondary rounded-md bg-secondary-light font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="text"
                     placeholder="Your Name"
                     name="name"
@@ -301,7 +315,7 @@ const Footer = () => {
                 </div>
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
                   <input
-                    className="p-text w-full p-[0.95rem] border border-secondary rounded-md bg-secondary-light font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="email"
                     placeholder="Your Email"
                     name="email"
@@ -312,7 +326,7 @@ const Footer = () => {
               </div>
               <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
                 <textarea
-                  className="p-text w-full p-[0.95rem] bg-secondary-light border border-secondary rounded-md font-base text-black h-[170px] outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow"
+                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-none focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                   placeholder="Your Message"
                   value={message}
                   name="message"

@@ -18,11 +18,26 @@ export default function useTestimonialCarousel(items) {
     const total = items.length;
     const showSideCards = total >= 3;
 
+    // `direction` (1 = forward/Next, -1 = backward/Previous) is new here -
+    // added for TestimonialCarousel.jsx's mobile single-card slide (see that
+    // file's own header comment), which needs to know WHICH way to slide the
+    // incoming/outgoing card. Set in lockstep with `currentIndex` inside the
+    // very same handler that changes it (both click handlers below, and the
+    // arrow-key effect further down which just calls these same handlers) -
+    // never inferred after the fact from comparing old/new indices, so it
+    // stays correct for every path that can change the index (click AND
+    // keyboard). Doesn't affect the existing desktop 3-up layout at all -
+    // that layout has no notion of "direction", it only reads
+    // `currentIndex`/`visibleItems` exactly as before.
+    const [direction, setDirection] = useState(1);
+
     const handleNext = useCallback(() => {
+        setDirection(1);
         setCurrentIndex((prev) => (prev + 1) % total);
     }, [total]);
 
     const handlePrev = useCallback(() => {
+        setDirection(-1);
         setCurrentIndex((prev) => (prev - 1 + total) % total);
     }, [total]);
 
@@ -74,5 +89,6 @@ export default function useTestimonialCarousel(items) {
         visibleItems,
         showSideCards,
         total,
+        direction,
     };
 }

@@ -1,10 +1,10 @@
 import React, {useState, useMemo} from 'react';
+import { createPortal } from 'react-dom';
 import {HiMenuAlt4, HiX} from 'react-icons/hi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LanguageSelect } from '../../Components/LanguageSelect';
 import './Navbar.scss';
 import { images } from '../../Constants';
-import bgWhite from '../../Assets/bgWhite.png';
 import { useTranslation } from "react-i18next";
 
 
@@ -14,7 +14,7 @@ const variants = {
       opacity: 1,
       x: 0,
       transition: { delay: custom * 0.1, duration: 0.75 },
-      
+
     }),
     exit: (custom) =>({
         opacity: 0,
@@ -39,22 +39,22 @@ const Navbar = ({ active }) => {
     const [toggle, setToggle] = useState(false);
     const { t } = useTranslation();
     const menuItems = useMemo(()=> [
-        {name: t('home'), id: 'home'}, 
-        {name: t('about'), id: 'about'}, 
-        {name: t('portfolio'), id: 'work'}, 
-        {name: t('skills'), id: 'skills'}, 
+        {name: t('home'), id: 'home'},
+        {name: t('about'), id: 'about'},
+        {name: t('portfolio'), id: 'work'},
+        {name: t('skills'), id: 'skills'},
         {name: t('contacts'), id: 'footer'}
     ], [t]);
     return (
         <nav
-            className="app__navbar fixed w-full z-[2] flex justify-between items-center py-4 px-8 bg-surface-glass border border-border-glass backdrop-blur-sm"
+            className="app__navbar fixed w-full z-[2] flex justify-between items-center py-4 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
         >
             <div
                 className="app__navbar-logo flex justify-start items-center"
             >
                 <img
-                    className="w-[90px] min-[2000px]:w-[180px] min-[2000px]:h-10"
-                    src={images.logo}
+                    className="w-[90px] min-[2000px]:w-[180px]"
+                    src={images.btLogo}
                     alt="logo"
                 ></img>
             </div>
@@ -89,71 +89,136 @@ const Navbar = ({ active }) => {
                     </li>
                 )})}
             </ul>
-                <LanguageSelect />
+                {/* Language selector: desktop-only. Hidden in the mobile view (same
+                900px breakpoint the desktop nav <ul> above already uses) rather than
+                inside the slide-out drawer - it currently renders in the shared nav
+                row, not the drawer markup, so it's never actually part of the mobile
+                menu; it just used to keep showing next to the hamburger button. */}
+                <div className="max-[900px]:hidden">
+                    <LanguageSelect />
+                </div>
             <div
                 className="app__navbar-menu relative flex justify-center items-center min-[900px]:hidden"
             >
                 <button
                     type="button"
-                    className="app__navbar-menu-btn_open bg-secondary border-none p-0 [font:inherit] w-[35px] h-[35px] rounded-full flex justify-center items-center cursor-pointer"
+                    className="app__navbar-menu-btn_open bg-secondary border-none p-0 [font:inherit] w-10 h-10 rounded-full flex justify-center items-center cursor-pointer"
                     aria-label="Open menu"
                     onClick={()=>setToggle(true)}
                 >
-                    <HiMenuAlt4 className="w-[70%] h-[70%] text-white"></HiMenuAlt4>
+                    <HiMenuAlt4 className="w-[60%] h-[60%] text-white"></HiMenuAlt4>
                 </button>
                 <AnimatePresence>
                     {
-                        toggle && (
-                            <motion.div
-                                initial={{ x: '100%'}}
-                                animate={{ x: 0}}
-                                exit={{ x: '100%' }}
-                                transition={{duration: 0.75, ease: 'easeOut'}}
-                                className="fixed top-0 bottom-0 right-0 z-[5] p-4 w-4/5 h-screen flex flex-col justify-end items-end shadow-overlay bg-white bg-cover bg-repeat"
-                                style={{ backgroundImage: `url(${bgWhite})` }}
-                            >
-                                <button
-                                    type="button"
-                                    className="app__navbar-menu-btn_close bg-transparent border-none p-0 [font:inherit] cursor-pointer"
-                                    aria-label="Close menu"
-                                    onClick={()=>setToggle(false)}
+                        toggle && createPortal(
+                            <>
+                                {/* Backdrop scrim: darkens/blurs the page behind the drawer
+                                while it's open, tapping it closes the menu (common mobile-nav
+                                expectation). Reuses this app's existing `bg-black-500`
+                                overlay token (see Work.jsx's project-card hover scrim /
+                                FlipCards.jsx's gradient overlay - the same token, not a new
+                                one) rather than the light `bg-surface-glass` panel token,
+                                since that one is for glass-panel surfaces on light
+                                backgrounds, not a page-darkening scrim. Sits below the
+                                drawer (z-[5]) but above everything else (z-[4]), and fades
+                                in/out on the exact same AnimatePresence lifecycle/duration as
+                                the drawer itself so both animate in lockstep.
+                                Portaled to document.body (along with the drawer below) rather
+                                than rendered in place: `<nav>` itself carries
+                                `backdrop-blur-sm` (a `backdrop-filter`), and per spec an
+                                element with a `filter`/`backdrop-filter` becomes the
+                                containing block for its `position: fixed` descendants - so
+                                without the portal, this `inset-0` would resolve against
+                                `<nav>`'s own (~70px-tall) box instead of the viewport,
+                                collapsing the scrim to a thin strip under the nav bar
+                                instead of covering the page. Verified live via Playwright
+                                (getBoundingClientRect before/after this fix). */}
+                                <motion.div
+                                    key="mobile-menu-backdrop"
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    exit={{ opacity: 0 }}
+                                    transition={{ duration: 0.75, ease: 'easeOut' }}
+                                    className="fixed inset-0 z-[4] bg-black-500 backdrop-blur-sm"
+                                    onClick={() => setToggle(false)}
+                                    aria-hidden="true"
+                                />
+                                <motion.div
+                                    key="mobile-menu-drawer"
+                                    initial={{ x: '100%'}}
+                                    animate={{ x: 0}}
+                                    exit={{ x: '100%' }}
+                                    transition={{duration: 0.75, ease: 'easeOut'}}
+                                    className="fixed top-0 bottom-0 right-0 z-[5] p-4 w-4/5 h-screen flex flex-col justify-end items-end shadow-overlay bg-white overflow-hidden"
                                 >
-                                    <HiX className="w-8 h-8 text-secondary my-2 mx-4"></HiX>
-                                </button>
-                                <ul
-                                    className="app__navbar-links flex flex-col justify-start items-start h-full w-full m-0 p-0 list-none"
-                                >
-                                    { menuItems.map((item, index) => (
-                                        <motion.li
-                                            key={item.id}
-                                            custom={index}
-                                            initial="exit"
-                                            animate="visible"
-                                            exit="exit"
-                                            variants={variants}
-                                            className="m-4"
-                                        >
-                                            <a
-                                                // NOTE (pixel-parity): the SCSS-era mobile drawer <ul> shared the
-                                                // exact same "app__navbar-links" class as the desktop <ul>, so the
-                                                // desktop `.app__navbar-links li a` rule's inline-block/padding/
-                                                // rounded-full/hover-fill bled through into these drawer links too
-                                                // (nothing in the mobile-specific selector reset those particular
-                                                // properties). That bleed-through is real, currently-rendered
-                                                // behavior - it sets this link's actual height/vertical rhythm in
-                                                // the drawer - so it's reproduced verbatim here (inline-block/py-2
-                                                // px-4/rounded-full/hover:bg-secondary-hover) rather than "cleaned
-                                                // up", to keep this conversion a pure mechanism swap.
-                                                className="app__navbar-link-mobile inline-block py-2 px-4 rounded-full text-black no-underline text-base uppercase font-semibold transition-[color] duration-base ease-standard hover:bg-secondary-hover hover:text-secondary-dark"
-                                                href={`#${item.id}`}
-                                                onClick={()=>setToggle(false)}
+                                    {/* Decorative circles: previously the raster bgWhite.png
+                                    background image (blue/gray circles, off-palette). Replaced
+                                    with the same green gradient stops Circles.jsx's
+                                    CIRCLE_TYPE_MAP defines for circle-type-1/2/3 (#009951 ->
+                                    #14ae5c -> #85e0a3 -> #aff4c6 -> #cff7d3), reusing those
+                                    exact hex values so this drawer matches the rest of the
+                                    site's decorative-circle palette instead of inventing a new
+                                    one. Plain static divs (not the animated <Circles/>
+                                    component) - that component's scroll-linked parallax
+                                    measures document position via offsetTop, which isn't
+                                    meaningful inside this position:fixed drawer. */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[linear-gradient(to_right_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.27] blur-2xl pointer-events-none"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-[linear-gradient(to_right_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.18] blur-2xl pointer-events-none"
+                                    />
+                                    <div
+                                        aria-hidden="true"
+                                        className="absolute top-1/3 -left-10 w-40 h-40 rounded-full bg-[linear-gradient(to_left,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.14] blur-xl pointer-events-none"
+                                    />
+                                    <button
+                                        type="button"
+                                        className="app__navbar-menu-btn_close bg-transparent border-none p-0 [font:inherit] cursor-pointer"
+                                        aria-label="Close menu"
+                                        onClick={()=>setToggle(false)}
+                                    >
+                                        <HiX className="w-8 h-8 text-secondary my-2 mx-4"></HiX>
+                                    </button>
+                                    <ul
+                                        className="app__navbar-links flex flex-col justify-start items-start h-full w-full m-0 p-0 list-none"
+                                    >
+                                        { menuItems.map((item, index) => (
+                                            <motion.li
+                                                key={item.id}
+                                                custom={index}
+                                                initial="exit"
+                                                animate="visible"
+                                                exit="exit"
+                                                variants={variants}
+                                                className="m-4"
                                             >
-                                                {item.name}
-                                            </a>
-                                        </motion.li>
-                                    ))}
-                                </ul>
-                            </motion.div>
+                                                <a
+                                                    // NOTE (pixel-parity): the SCSS-era mobile drawer <ul> shared the
+                                                    // exact same "app__navbar-links" class as the desktop <ul>, so the
+                                                    // desktop `.app__navbar-links li a` rule's inline-block/padding/
+                                                    // rounded-full/hover-fill bled through into these drawer links too
+                                                    // (nothing in the mobile-specific selector reset those particular
+                                                    // properties). That bleed-through is real, currently-rendered
+                                                    // behavior - it sets this link's actual height/vertical rhythm in
+                                                    // the drawer - so it's reproduced verbatim here (inline-block/py-2
+                                                    // px-4/rounded-full/hover:bg-secondary-hover) rather than "cleaned
+                                                    // up", to keep this conversion a pure mechanism swap.
+                                                    className="app__navbar-link-mobile inline-block py-2 px-4 rounded-full text-black no-underline text-base uppercase font-semibold transition-[color] duration-base ease-standard hover:bg-secondary-hover hover:text-secondary-dark"
+                                                    href={`#${item.id}`}
+                                                    onClick={()=>setToggle(false)}
+                                                >
+                                                    {item.name}
+                                                </a>
+                                            </motion.li>
+                                        ))}
+                                    </ul>
+                                </motion.div>
+                            </>,
+                            document.body,
+                            'mobile-menu-portal'
                         )
                     }
                 </AnimatePresence>

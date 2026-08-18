@@ -11,6 +11,56 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-moti
 // string, entirely inside this component. Keys are unique across all three
 // token families (size/position/gradient-type), so one flat map covers all
 // of them regardless of a token's position within a given triple.
+//
+// Mobile redistribution (this pass): every `circle-position-N` value above
+// was, until now, a single percentage pair with NO responsive variant at
+// all - confirmed by reading every Container's `classNames` array
+// (Header/About/Work/Skills/Testimonial/Footer.jsx) plus this file: the
+// position tokens are pure `left-[N%] top-[N%]`, resolved against each
+// section's own `.app__container` box (see HOC/withAppWrap.js), so the same
+// percentage pair genuinely does render at a different RELATIVE spot once a
+// section's own box changes shape - and on mobile every section becomes a
+// single-column stack with a very different (usually much taller, narrower)
+// box than the ~1440px width these percentages were tuned/clearance-checked
+// against (per this file's own PARALLAX_*/Footer.jsx's own clearance
+// comments).
+//
+// Live-measured via Playwright at a 375px viewport (representative mobile
+// width) with `page.emulateMedia({ reducedMotion: 'reduce' })` - this
+// zeroes the scroll-linked parallax spring (see the Circle component's
+// `parallaxY`/`shouldReduceMotion` handling below), which otherwise pollutes
+// a plain bounding-box read with however much that circle's parallax had
+// already settled to at the page's initial scroll position (confirmed live:
+// an off-screen section's circle can read `+halfRange` px away from its own
+// static `top-N%` purely because the page loaded at scrollY=0 and that
+// circle's crossing-progress hadn't started yet) - i.e. the STATIC,
+// parallax-free position is the only meaningful thing to redistribute
+// against; the scroll-linked swing on top of it is a separate, already-
+// existing concern re-verified afterward via a real (non-reduced-motion)
+// scroll-depth sweep, same technique Footer.jsx's own clearance comments
+// describe for 1440px, re-run here at 375px.
+//
+// Per section, every circle's mobile `left-[N%]`/`top-[N%]` pair was
+// recomputed so that: (a) each section's circles land at an evenly spaced
+// vertical spread across roughly the middle 60-80% of that section's own
+// mobile-rendered height (eliminating the large empty bands the old shared
+// desktop percentages left on a much taller mobile box, and separating the
+// near-duplicate/overlapping Y values several sections had), and (b) each
+// circle's HORIZONTAL center was chosen so the majority of its own pixel
+// width actually renders inside the 375px viewport (`leftPct = centerPct -
+// (widthPx / 7.5)`, i.e. centering against a 375px box) - the old desktop
+// percentages anchored several large circles (175-300px) so far right
+// (left-84%/88%/81% etc.) that on a 375px-wide box only ~15-35% of the
+// circle's own area was ever on-screen, reading as "missing" rather than
+// "off-canvas decoration". Footer is the one exception given extra
+// conservatism: its largest circle (245px, `circle-position-9`) keeps the
+// SAME "high in the section" placement strategy its own desktop clearance
+// comment already established (large sweep circle assigned the smallest/
+// safest Y slot) rather than being redistributed to an arbitrary evenly-
+// spaced slot, since Footer's next sibling is the plain SiteFooter bar (no
+// circles of its own to visually mask a bleed-through) - re-verified via the
+// same scroll-depth sweep at 375px this pass, not assumed safe from the
+// existing 1440px numbers.
 const CIRCLE_CLASS_MAP = {
     // Size (was .circle-N width/height)
     'circle-1': 'w-[300px] h-[300px]',
@@ -19,17 +69,58 @@ const CIRCLE_CLASS_MAP = {
     'circle-4': 'w-[40px] h-[40px]',
     'circle-5': 'w-[245px] h-[245px]',
 
-    // Position (was .circle-position-N left/top)
-    'circle-position-1': 'left-[10%] top-[15%]',
-    'circle-position-2': 'left-[22%] top-[68%]',
-    'circle-position-3': 'left-[84%] top-[35%]',
-    'circle-position-4': 'left-[54%] top-[52%]',
-    'circle-position-5': 'left-[57%] top-[19%]',
-    'circle-position-6': 'left-[12%] top-[75%]',
-    'circle-position-7': 'left-[88%] top-[82%]',
-    'circle-position-8': 'left-[33%] top-[41%]',
-    'circle-position-9': 'left-[57%] top-[19%]',
-    'circle-position-10': 'left-[81%] top-[7%]',
+    // Position (was .circle-position-N left/top). Desktop values (the bare
+    // `left-[N%] top-[N%]` pair) were tuned/clearance-checked at ~1440px and
+    // are UNCHANGED here - see the mobile-override comment below for the
+    // `max-[900px]:` pairs layered on top of each of these.
+    'circle-position-1': 'left-[10%] top-[15%] max-[900px]:left-[67%] max-[900px]:top-[47%]',
+    'circle-position-2': 'left-[22%] top-[68%] max-[900px]:left-[1%] max-[900px]:top-[25%]',
+    'circle-position-3': 'left-[84%] top-[35%] max-[900px]:left-[28%] max-[900px]:top-[2%]',
+    'circle-position-4': 'left-[54%] top-[52%] max-[900px]:left-[29%] max-[900px]:top-[76%]',
+    'circle-position-5': 'left-[57%] top-[19%] max-[900px]:left-[25%] max-[900px]:top-[66%]',
+    'circle-position-6': 'left-[12%] top-[75%] max-[900px]:left-[64%] max-[900px]:top-[83%]',
+    'circle-position-7': 'left-[88%] top-[82%] max-[900px]:left-[67%] max-[900px]:top-[37%]',
+    'circle-position-8': 'left-[33%] top-[41%] max-[900px]:left-[15%] max-[900px]:top-[51%]',
+    'circle-position-9': 'left-[57%] top-[19%] max-[900px]:left-[17%] max-[900px]:top-[7%]',
+    'circle-position-10': 'left-[81%] top-[7%] max-[900px]:left-[65%] max-[900px]:top-[15%]',
+
+    // Mobile-only forked variants of the tokens above. Several
+    // `circle-position-N` tokens are reused, at their SAME desktop (left/top)
+    // value, by 3-4 different Containers (e.g. `circle-position-3` alone
+    // backs Header/About/Work/Footer) - that reuse is fine on desktop (each
+    // consuming section is wide/short enough that the shared slot reads
+    // sensibly everywhere), but on mobile each of those sections becomes a
+    // very differently-tall, single-column stack with its own circle COUNT,
+    // so one shared `max-[900px]` override cannot evenly redistribute every
+    // consumer's circles at once - what fixes Header's gap would recreate a
+    // gap (or a new collision) in About/Work/Footer, since they don't share
+    // Header's circle count or section height. Rather than compromise every
+    // consumer with one mediocre shared value, each NON-primary consumer of a
+    // shared token gets its own forked token here (named
+    // `circle-position-N-{section}`) carrying the IDENTICAL, unchanged
+    // desktop `left-[N%] top-[N%]` pair plus its OWN section-specific
+    // `max-[900px]` override; the section listed first in the app
+    // (Header -> About -> Work -> Skills -> Testimonial -> Footer) that uses
+    // a given base token keeps using the plain token above with its mobile
+    // override baked in directly, so only the remaining consumers needed a
+    // fork. See this file's own header-region comment (mobile redistribution
+    // methodology) for how each of the ~900px values below was derived
+    // (Playwright-measured, `prefers-reduced-motion: reduce` static position,
+    // 375px viewport, even top-to-bottom spread per section).
+    'circle-position-1-work': 'left-[10%] top-[15%] max-[900px]:left-[50%] max-[900px]:top-[68%]',
+    'circle-position-1-footer': 'left-[10%] top-[15%] max-[900px]:left-[9%] max-[900px]:top-[48%]',
+    'circle-position-2-skills': 'left-[22%] top-[68%] max-[900px]:left-[5%] max-[900px]:top-[64%]',
+    'circle-position-3-about': 'left-[84%] top-[35%] max-[900px]:left-[47%] max-[900px]:top-[10%]',
+    'circle-position-3-work': 'left-[84%] top-[35%] max-[900px]:left-[49%] max-[900px]:top-[4%]',
+    'circle-position-3-footer': 'left-[84%] top-[35%] max-[900px]:left-[57%] max-[900px]:top-[27%]',
+    'circle-position-4-about': 'left-[54%] top-[52%] max-[900px]:left-[2%] max-[900px]:top-[45%]',
+    'circle-position-4-work': 'left-[54%] top-[52%] max-[900px]:left-[1%] max-[900px]:top-[18%]',
+    'circle-position-4-skills': 'left-[54%] top-[52%] max-[900px]:left-[59%] max-[900px]:top-[16%]',
+    'circle-position-6-work': 'left-[12%] top-[75%] max-[900px]:left-[32%] max-[900px]:top-[75%]',
+    'circle-position-6-testimonial': 'left-[12%] top-[75%] max-[900px]:left-[64%] max-[900px]:top-[74%]',
+    'circle-position-6-footer': 'left-[12%] top-[75%] max-[900px]:left-[70%] max-[900px]:top-[66%]',
+    'circle-position-8-testimonial': 'left-[33%] top-[41%] max-[900px]:left-[5%] max-[900px]:top-[26%]',
+    'circle-position-8-footer': 'left-[33%] top-[41%] max-[900px]:left-[24%] max-[900px]:top-[80%]',
 };
 
 // Gradient + resting opacity (was .circle-type-N, plain `opacity-[N]`

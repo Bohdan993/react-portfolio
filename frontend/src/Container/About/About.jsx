@@ -6,9 +6,17 @@ import { urlFor, client } from '../../Api/sanity';
 import { FlipCards } from '../../Components/FlipCards';
 
 
+// Mobile redistribution (see Components/Circles/Circles.jsx's own
+// CIRCLE_CLASS_MAP header comment): About is not the "primary" (first-in-app)
+// consumer of `circle-position-3`/`-4` (Header is), so its two `circle-2`
+// entries use the forked `-about` mobile variants instead of the bare
+// tokens - same desktop `left/top` values, a different `max-[900px]`
+// override tuned to this section's own (much taller, 3-circle) mobile box.
+// `circle-position-6`'s bare token is kept as-is here: About is the first
+// (primary) consumer of that token in app order (Header -> About -> ...).
 const classNames = [
-    ['circle-2', 'circle-position-3', 'circle-type-1'],
-    ['circle-2', 'circle-position-4', 'circle-type-3'],
+    ['circle-2', 'circle-position-3-about', 'circle-type-1'],
+    ['circle-2', 'circle-position-4-about', 'circle-type-3'],
     ['circle-3', 'circle-position-6', 'circle-type-5'],
 ]
 
