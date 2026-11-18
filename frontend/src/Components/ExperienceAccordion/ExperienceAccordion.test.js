@@ -61,6 +61,16 @@ describe('ExperienceAccordion - trigger button', () => {
         expect(screen.queryByText('2025 - Present')).not.toBeInTheDocument();
     });
 
+    // The wide-tracked pill is a flex child next to the title; without
+    // nowrap/shrink-0 it squeezed onto two lines ("2020 -" / "2025") beside a
+    // long title at 1280px. jsdom does not compute Tailwind CSS, so the
+    // utilities are asserted on the class list.
+    test('keeps the year pill on one line instead of letting it shrink and wrap', () => {
+        renderAccordion();
+
+        expect(screen.getByText('2025 - Present')).toHaveClass('whitespace-nowrap', 'shrink-0');
+    });
+
     test('the trigger is a real <button type="button"> wired to panelId via aria-controls', () => {
         renderAccordion({ panelId: 'my-panel' });
 
