@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { IoIosMail } from "react-icons/io";
+import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
 
@@ -123,6 +124,7 @@ const classNames = [
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -189,6 +191,13 @@ const Footer = () => {
             "Something went wrong. Please try again later.",
         );
       });
+  };
+
+  // Real <form> submit (Enter in a field, or the type="submit" button) -
+  // stops the native page navigation, then defers to handleSubmit unchanged.
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    handleSubmit(e);
   };
 
   return (
@@ -286,6 +295,7 @@ const Footer = () => {
         {/* RIGHT: the real contact form. */}
         <div className="flex-1 w-full">
           {!isFormSubmitted ? (
+            <form noValidate onSubmit={handleFormSubmit}>
             <div className="app__flex flex-col w-full">
               {/* Visible-at-rest field borders (live user feedback fix):
                                 this section's background went from a solid green fill to
@@ -304,6 +314,9 @@ const Footer = () => {
                                 see that file for the full investigation. */}
               <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-sm:flex-col">
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
+                  <label htmlFor="footer-contact-name" className="sr-only">
+                    {t("a11y.contact_name", "Your name")}
+                  </label>
                   <input
                     className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="text"
@@ -311,9 +324,16 @@ const Footer = () => {
                     name="name"
                     value={name}
                     onChange={handleChangeInput}
+                    id="footer-contact-name"
+                    required
+                    aria-required="true"
+                    autoComplete="name"
                   />
                 </div>
                 <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
+                  <label htmlFor="footer-contact-email" className="sr-only">
+                    {t("a11y.contact_email", "Your email")}
+                  </label>
                   <input
                     className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                     type="email"
@@ -321,16 +341,26 @@ const Footer = () => {
                     name="email"
                     value={email}
                     onChange={handleChangeInput}
+                    id="footer-contact-email"
+                    required
+                    aria-required="true"
+                    autoComplete="email"
                   />
                 </div>
               </div>
               <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
+                <label htmlFor="footer-contact-message" className="sr-only">
+                  {t("a11y.contact_message", "Your message")}
+                </label>
                 <textarea
                   className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
                   placeholder="Your Message"
                   value={message}
                   name="message"
                   onChange={handleChangeInput}
+                  id="footer-contact-message"
+                  required
+                  aria-required="true"
                 ></textarea>
               </div>
               {/* Not `p-text text-danger` (the original class
@@ -382,10 +412,9 @@ const Footer = () => {
                                 accessible name still comes from the visible
                                 label text inside the first span. */}
               <button
-                type="button"
+                type="submit"
                 aria-disabled={loading}
                 className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
-                onClick={handleSubmit}
               >
                 <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
                   {loading ? "Sending..." : "Send Message"}
@@ -398,6 +427,7 @@ const Footer = () => {
                 </span>
               </button>
             </div>
+            </form>
           ) : (
             <div>
               <h3 className="head-text">Thank you for getting in touch!</h3>

@@ -3,6 +3,14 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+// Mirrors i18next's own missing-key behaviour: return the inline defaultValue
+// (second arg) when one is given, otherwise the key itself.
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key, defaultValue) => (typeof defaultValue === 'string' ? defaultValue : key),
+    }),
+}));
+
 import Footer from './Footer';
 
 function fillValidForm() {
@@ -150,5 +158,96 @@ describe('Footer submit button focus-state accessibility', () => {
         userEvent.click(screen.getByRole('button', { name: /sending/i }));
 
         expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('Footer contact form field accessibility', () => {
+    beforeEach(() => {
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        vi.clearAllMocks();
+    });
+
+    test.each([
+        ['Your name', 'name'],
+        ['Your email', 'email'],
+        ['Your message', 'message'],
+    ])('the %s field is findable by its label, and the label is visually hidden (sr-only)', (labelText, fieldName) => {
+        render(<Footer />);
+
+        const field = screen.getByLabelText(labelText);
+
+        expect(field).toHaveAttribute('name', fieldName);
+        expect(screen.getByText(labelText).tagName).toBe('LABEL');
+        expect(screen.getByText(labelText)).toHaveClass('sr-only');
+    });
+
+    test('the fields and the submit button live inside a form, and the button is type="submit"', () => {
+        render(<Footer />);
+
+        const button = getSubmitButton();
+
+        expect(button).toHaveAttribute('type', 'submit');
+        expect(button.form).not.toBeNull();
+        expect(screen.getByLabelText('Your name').form).toBe(button.form);
+        expect(screen.getByLabelText('Your email').form).toBe(button.form);
+        expect(screen.getByLabelText('Your message').form).toBe(button.form);
+    });
+
+    test('the form opts out of native validation bubbles so the custom error message still shows', () => {
+        render(<Footer />);
+
+        expect(getSubmitButton().form).toHaveAttribute('novalidate');
+    });
+
+    test.each(['Your name', 'Your email'])('pressing Enter in the %s field submits the form', (labelText) => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+
+        render(<Footer />);
+        fillValidForm();
+
+        userEvent.type(screen.getByLabelText(labelText), '{enter}');
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+        expect(global.fetch).toHaveBeenCalledWith('/api/contact', expect.objectContaining({ method: 'POST' }));
+    });
+
+    test('pressing Enter in an empty field shows the existing validation error and never calls fetch', () => {
+        render(<Footer />);
+
+        userEvent.type(screen.getByLabelText('Your name'), '{enter}');
+
+        expect(screen.getByText('Please fill in your name, email, and message.')).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
+    });
+
+    test('a single click on the submit button triggers the submit logic exactly once', () => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+
+        render(<Footer />);
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+
+    test.each(['Your name', 'Your email', 'Your message'])('the %s field is marked required', (labelText) => {
+        render(<Footer />);
+
+        const field = screen.getByLabelText(labelText);
+
+        expect(field).toBeRequired();
+        expect(field).toHaveAttribute('aria-required', 'true');
+    });
+
+    test('name and email fields carry the right autocomplete tokens', () => {
+        render(<Footer />);
+
+        expect(screen.getByLabelText('Your name')).toHaveAttribute('autocomplete', 'name');
+        expect(screen.getByLabelText('Your email')).toHaveAttribute('autocomplete', 'email');
+        expect(screen.getByLabelText('Your email')).toHaveAttribute('type', 'email');
     });
 });
