@@ -41,9 +41,10 @@ const Navbar = ({ active }) => {
     const { t } = useTranslation();
     const menuItems = useMemo(()=> [
         {name: t('home'), id: 'home'},
-        {name: t('about'), id: 'about'},
         {name: t('portfolio'), id: 'work'},
+        {name: t('about'), id: 'about'},
         {name: t('skills'), id: 'skills'},
+        {name: t('testimonials', 'Testimonials'), id: 'testimonial'},
         {name: t('contacts'), id: 'footer'}
     ], [t]);
     const toggleRef = useRef(null);

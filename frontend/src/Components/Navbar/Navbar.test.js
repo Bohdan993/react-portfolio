@@ -55,6 +55,12 @@ vi.mock('framer-motion', () => {
 
 // eslint-disable-next-line import/first
 import Navbar from './Navbar';
+// eslint-disable-next-line import/first
+import Navigation from '../Navigation/Navigation';
+// eslint-disable-next-line import/first
+import enTranslation from '../../locales/en/translation.json';
+// eslint-disable-next-line import/first
+import ukTranslation from '../../locales/uk/translation.json';
 
 beforeEach(() => {
     mockTranslations = {};
@@ -347,10 +353,11 @@ describe('Navbar active-section nav pill', () => {
 
     test.each([
         ['home', 0],
-        ['about', 1],
-        ['work', 2],
+        ['work', 1],
+        ['about', 2],
         ['skills', 3],
-        ['footer', 4],
+        ['testimonial', 4],
+        ['footer', 5],
     ])('marks exactly the %s link as aria-current="location" when active="%s"', (activeId, expectedIndex) => {
         const { container } = render(<Navbar active={activeId} />);
 
@@ -359,6 +366,39 @@ describe('Navbar active-section nav pill', () => {
 
         expect(currentLinks).toHaveLength(1);
         expect(currentLinks[0]).toBe(links[expectedIndex]);
+    });
+
+    test('lists the links in page order (same as the section dots), including Testimonials', () => {
+        const { container } = render(<><Navbar /><Navigation /></>);
+
+        const navbarHrefs = getPrimaryLinks(container).map((link) => link.getAttribute('href'));
+        const dotHrefs = Array.from(container.querySelectorAll('.app__navigation a'))
+            .map((link) => link.getAttribute('href'));
+
+        expect(navbarHrefs).toEqual(['#home', '#work', '#about', '#skills', '#testimonial', '#footer']);
+        expect(navbarHrefs).toEqual(dotHrefs);
+    });
+
+    test('the Testimonials link is labelled and points at #testimonial', () => {
+        render(<Navbar />);
+
+        expect(screen.getByRole('link', { name: 'Testimonials' })).toHaveAttribute('href', '#testimonial');
+    });
+
+    test('the mobile drawer lists the same links in the same order', async () => {
+        render(<Navbar />);
+        userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+        const hrefs = Array.from(dialog.querySelectorAll('a')).map((link) => link.getAttribute('href'));
+
+        expect(hrefs).toEqual(['#home', '#work', '#about', '#skills', '#testimonial', '#footer']);
+    });
+
+    test('both locale files define the Testimonials nav label', () => {
+        expect(enTranslation.testimonials).toBe('Testimonials');
+        expect(typeof ukTranslation.testimonials).toBe('string');
+        expect(ukTranslation.testimonials).not.toBe('');
     });
 
     test('applies the "active" class to the matching <li> parent only', () => {
