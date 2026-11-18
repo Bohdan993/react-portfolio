@@ -413,6 +413,53 @@ describe('Footer contact form contrast classes', () => {
             expect(field).not.toHaveClass('border-secondary', 'focus:ring-1', 'focus:ring-secondary-hover');
         }
     );
+
+    // backdrop-blur is reserved for the navbar; a near-opaque white keeps the
+    // gray placeholder at AA contrast even over the green circles behind it.
+    test.each(['Your name', 'Your email', 'Your message'])(
+        'the %s field uses a near-opaque white background instead of the blurred glass',
+        (labelText) => {
+            render(<Footer />);
+
+            const field = screen.getByLabelText(labelText);
+
+            expect(field).toHaveClass('bg-white/90');
+            expect(field.className).not.toMatch(/backdrop-blur|bg-surface-glass/);
+        }
+    );
+
+    // Stays black: a decorative circle sits behind it on mobile, where the
+    // body gray only reaches ~2.5:1.
+    test('the intro paragraph stays text-black', () => {
+        render(<Footer />);
+
+        const intro = screen.getByText(/^Have a project in mind/);
+
+        expect(intro).toHaveClass('text-black', 'text-base', 'leading-body');
+        expect(intro).not.toHaveClass('text-gray');
+    });
+});
+
+describe('Footer thank-you heading', () => {
+    beforeEach(() => {
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        vi.clearAllMocks();
+    });
+
+    test('uses a sub-heading size instead of the section-title size', async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue({ success: true }) });
+        render(<Footer />);
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        const heading = await screen.findByRole('heading', { level: 3, name: 'Thank you for getting in touch!' });
+        expect(heading).toHaveClass('!text-2xl', 'max-sm:!text-xl');
+    });
 });
 
 describe('Footer contact form translations', () => {

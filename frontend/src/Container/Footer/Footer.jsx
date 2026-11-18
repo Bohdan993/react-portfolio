@@ -106,7 +106,7 @@ import "./Footer.scss";
 // established, rather than an arbitrary evenly-spaced slot. The other four
 // entries (`-1`/`-3`/`-6`/`-8`) are all shared with an earlier section
 // (Header/About/Work), so they use their forked `-footer` mobile variants -
-// same desktop values, `max-[900px]` overrides tuned to this section's own
+// same desktop values, `max-lg:` overrides tuned to this section's own
 // 5-circle, ~933px-tall mobile box. Re-verified via a real (non-reduced-
 // motion) scroll-depth sweep at 375px that every circle's full parallax
 // swing still clears the SiteFooter bar below - see that sweep's own
@@ -270,6 +270,8 @@ const Footer = () => {
               {t("contact.heading", "I Want To Hear")}{" "}
               <span>{t("contact.heading_highlight", "From You")}</span>
             </h2>
+            {/* Kept text-black (not the body gray): a decorative circle sits
+                behind this paragraph on mobile, where gray drops to ~2.5:1. */}
             <p className="text-base leading-body text-black mt-4">
               {t(
                 "contact.intro",
@@ -361,7 +363,7 @@ const Footer = () => {
                     {t("a11y.contact_name", "Your name")}
                   </label>
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
                     type="text"
                     placeholder={t("contact.placeholder_name", "Your Name")}
                     name="name"
@@ -379,7 +381,7 @@ const Footer = () => {
                     {t("a11y.contact_email", "Your email")}
                   </label>
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
                     type="email"
                     placeholder={t("contact.placeholder_email", "Your Email")}
                     name="email"
@@ -398,7 +400,7 @@ const Footer = () => {
                   {t("a11y.contact_message", "Your message")}
                 </label>
                 <textarea
-                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
+                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
                   placeholder={t("contact.placeholder_message", "Your Message")}
                   value={message}
                   name="message"
@@ -496,7 +498,7 @@ const Footer = () => {
               <h3
                 ref={thankYouHeadingRef}
                 tabIndex={-1}
-                className="head-text focus:outline-none"
+                className="head-text !text-2xl max-sm:!text-xl focus:outline-none"
               >
                 {t("contact.success", "Thank you for getting in touch!")}
               </h3>
