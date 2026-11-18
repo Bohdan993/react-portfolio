@@ -75,4 +75,29 @@ describe('i18nextInit', () => {
             await i18n.changeLanguage('en');
         });
     });
+
+    // i18next 21 uses JSON v4 plural suffixes (_one/_few/_many/_other), not v3's _plural/_0/_1/_2.
+    test('a11y.works_shown pluralizes correctly in English', () => {
+        const t = i18n.getFixedT('en');
+
+        expect(t('a11y.works_shown', { count: 1 })).toBe('Showing 1 project');
+        expect(t('a11y.works_shown', { count: 0 })).toBe('Showing 0 projects');
+        expect(t('a11y.works_shown', { count: 2 })).toBe('Showing 2 projects');
+    });
+
+    test.each([
+        [1, 'Показано 1 проєкт'],
+        [2, 'Показано 2 проєкти'],
+        [5, 'Показано 5 проєктів'],
+        [11, 'Показано 11 проєктів'],
+        [21, 'Показано 21 проєкт'],
+        [22, 'Показано 22 проєкти'],
+    ])('a11y.works_shown pluralizes correctly in Ukrainian for %i', (count, expected) => {
+        expect(i18n.getFixedT('uk')('a11y.works_shown', { count })).toBe(expected);
+    });
+
+    test('a11y.opens_new_tab interpolates the link label in both languages', () => {
+        expect(i18n.getFixedT('en')('a11y.opens_new_tab', { label: 'GitHub' })).toBe('GitHub (opens in a new tab)');
+        expect(i18n.getFixedT('uk')('a11y.opens_new_tab', { label: 'GitHub' })).toBe('GitHub (відкривається в новій вкладці)');
+    });
 });

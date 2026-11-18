@@ -42,7 +42,13 @@
     "carousel": "carousel",
     "slide": "slide",
     "slide_position": "{{index}} of {{total}}",
-    "testimonial_slide_status": "Testimonial {{index}} of {{total}}: {{name}}"
+    "testimonial_slide_status": "Testimonial {{index}} of {{total}}: {{name}}",
+    "works_shown_one": "Showing {{count}} project",
+    "works_shown_other": "Showing {{count}} projects",
+    "opens_new_tab": "{{label}} (opens in a new tab)",
+    "loading_works": "Loading projects",
+    "loading_skills": "Loading skills and experience",
+    "loading_testimonials": "Loading testimonials"
   },
   "header": {
     "cta": "Let's talk",

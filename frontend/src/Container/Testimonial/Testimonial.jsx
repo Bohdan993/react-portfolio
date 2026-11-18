@@ -144,7 +144,10 @@ const Testimonial = () => {
                         {t('testimonial.load_error', 'Something went wrong loading testimonials. Please try again later.')}
                     </p>
                 ) : isLoading ? (
-                    <div aria-hidden="true" data-testid="testimonial-placeholder" className={PLACEHOLDER_CLASSES} />
+                    <>
+                        <div role="status" className="sr-only">{t('a11y.loading_testimonials', 'Loading testimonials')}</div>
+                        <div aria-hidden="true" data-testid="testimonial-placeholder" className={PLACEHOLDER_CLASSES} />
+                    </>
                 ) : (
                     testimonials.length > 0 && (
                         <TestimonialCarousel id={CAROUSEL_ID} visibleItems={visibleItems} total={total} direction={direction} />

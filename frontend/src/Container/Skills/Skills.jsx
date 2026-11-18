@@ -171,6 +171,9 @@ const Skills = () => {
         lead={t("skills_section.heading_lead", "Skills &")}
         accent={t("skills_section.heading_accent", "Experience")}
       />
+      {!error && (isSkillsLoading || isExperiencesLoading) && (
+        <div role="status" className="sr-only">{t("a11y.loading_skills", "Loading skills and experience")}</div>
+      )}
       {error ? (
         // Reuses Footer.jsx's established error-message convention
         // (bg-white + text-danger + font-bold text-lg chip, verified there

@@ -42,7 +42,15 @@
         "carousel": "карусель",
         "slide": "слайд",
         "slide_position": "{{index}} з {{total}}",
-        "testimonial_slide_status": "Відгук {{index}} з {{total}}: {{name}}"
+        "testimonial_slide_status": "Відгук {{index}} з {{total}}: {{name}}",
+        "works_shown_one": "Показано {{count}} проєкт",
+        "works_shown_few": "Показано {{count}} проєкти",
+        "works_shown_many": "Показано {{count}} проєктів",
+        "works_shown_other": "Показано {{count}} проєкту",
+        "opens_new_tab": "{{label}} (відкривається в новій вкладці)",
+        "loading_works": "Завантаження проєктів",
+        "loading_skills": "Завантаження навичок і досвіду",
+        "loading_testimonials": "Завантаження відгуків"
     },
     "header": {
         "cta": "Поговорімо",

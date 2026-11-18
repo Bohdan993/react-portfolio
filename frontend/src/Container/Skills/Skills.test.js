@@ -307,6 +307,15 @@ describe('Skills - experience accordion', () => {
 describe('Skills - loading placeholders (layout-shift guard)', () => {
     const neverResolves = () => new Promise(() => {});
 
+    test('announces the loading state via a status element, which is gone once the data arrives', async () => {
+        client.fetch.mockResolvedValue([]);
+
+        render(<Skills />);
+
+        expect(screen.getByText('Loading skills and experience')).toHaveAttribute('role', 'status');
+        await waitForElementToBeRemoved(() => screen.queryByText('Loading skills and experience'));
+    });
+
     test('reserves the skill circles and experience rows with placeholders hidden from assistive tech', () => {
         client.fetch.mockReturnValue(neverResolves());
 

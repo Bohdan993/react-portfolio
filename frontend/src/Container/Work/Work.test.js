@@ -154,6 +154,39 @@ describe('Work filter chips - Enter/Space activation', () => {
     });
 });
 
+describe('Work filter - result count announcement', () => {
+    const getLiveRegion = () => screen.getByRole('status');
+
+    test('has an empty polite live region on first render (nothing is announced)', async () => {
+        await renderWorkAndWaitForData();
+
+        const region = getLiveRegion();
+        expect(region).toHaveAttribute('aria-live', 'polite');
+        expect(region).toBeEmptyDOMElement();
+    });
+
+    test('announces how many projects match once the active filter changes', async () => {
+        await renderWorkAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'Opencart' }));
+        expect(getLiveRegion()).toHaveTextContent('Showing 0 projects');
+
+        userEvent.click(screen.getByRole('button', { name: 'All' }));
+        expect(getLiveRegion()).toHaveTextContent('Showing 2 projects');
+    });
+
+    test('uses the translated a11y.works_shown message', async () => {
+        // The mock returns a translation verbatim (no interpolation); real
+        // plural/interpolation behavior is covered in i18nextInit.test.js.
+        mockTranslations = { 'a11y.works_shown': 'Показано проєкти' };
+        await renderWorkAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'HTML/CSS' }));
+
+        expect(getLiveRegion()).toHaveTextContent('Показано проєкти');
+    });
+});
+
 // Round 4c: the old setTimeout(500) crossfade is gone, replaced by
 // AnimatePresence-driven enter/exit keyed on the Sanity `_id` (the F6
 // prerequisite fix - array-index keys previously broke reconciliation).
@@ -280,6 +313,15 @@ describe('Work cards - preview image loading', () => {
 describe('Work loading placeholders (layout-shift guard)', () => {
     const neverResolves = () => new Promise(() => {});
 
+    test('announces the loading state to assistive tech via a status element, which goes away once loaded', async () => {
+        client.fetch.mockResolvedValue(mockWorks);
+
+        render(<Work />);
+
+        expect(screen.getByText('Loading projects')).toHaveAttribute('role', 'status');
+        await waitForElementToBeRemoved(() => screen.queryByText('Loading projects'));
+    });
+
     test('reserves one row of card-sized placeholders, hidden from assistive tech, while loading', () => {
         client.fetch.mockReturnValue(neverResolves());
 
@@ -297,7 +339,8 @@ describe('Work loading placeholders (layout-shift guard)', () => {
         expect(cards[2]).toHaveClass('hidden', 'lg:block');
         expect(cards[3]).toHaveClass('hidden', 'xxl:block');
         cards.forEach((card) => {
-            expect(card).toHaveClass('rounded-xl', 'xxxl:rounded-2xl');
+            expect(card).toHaveClass('rounded-xl');
+            expect(card).not.toHaveClass('xxxl:rounded-2xl');
             // Same preview box as a real card (230px, 350px from xxxl) and
             // its measured body height.
             expect(card.querySelector('.h-\\[230px\\]')).toHaveClass('xxxl:h-[350px]');

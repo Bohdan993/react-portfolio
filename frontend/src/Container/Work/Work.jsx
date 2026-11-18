@@ -8,6 +8,7 @@ import { urlFor, client } from '../../Api/sanity';
 import { Masonry } from '../../Components/Masonry';
 import { AnimatedTabs } from '../../Components/AnimatedTabs';
 import { SectionTitle } from '../../Components/SectionTitle';
+import { RoundIconButton } from '../../Components/RoundIconButton';
 import './Work.scss';
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
@@ -89,7 +90,7 @@ const WorkCardPlaceholders = () => (
         className="grid w-full gap-4 max-sm:mb-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4"
     >
         {PLACEHOLDER_CARD_VISIBILITY.map((visibility, index) => (
-            <div key={index} className={`rounded-xl bg-white/60 motion-safe:animate-pulse xxxl:rounded-2xl ${visibility}`}>
+            <div key={index} className={`rounded-xl bg-white/60 motion-safe:animate-pulse ${visibility}`}>
                 <div className="p-4">
                     <div className="h-[230px] rounded-md bg-white/70 xxxl:h-[350px]" />
                 </div>
@@ -118,6 +119,9 @@ const Work = () => {
     const [filterWork, setFilterWork] = useState([]);
     const [error, setError] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    // Polite screen-reader message for the filtered result count. Stays empty
+    // until a filter is chosen, so nothing is announced on first render.
+    const [resultAnnouncement, setResultAnnouncement] = useState('');
 
 
     // AnimatedTabs shows each tab string as-is, so it gets the translated
@@ -132,11 +136,9 @@ const Work = () => {
     const onClickHandler = (category) => {
         setActiveFilter(category);
 
-        if(category === "All") {
-            setFilterWork(works);
-        } else {
-            setFilterWork(works.filter(work=>work.tags.includes(category)));
-        }
+        const nextWorks = category === "All" ? works : works.filter(work=>work.tags.includes(category));
+        setFilterWork(nextWorks);
+        setResultAnnouncement(t('a11y.works_shown', 'Showing {{count}} projects', { count: nextWorks.length }));
     }
 
     useEffect(()=>{
@@ -164,6 +166,7 @@ const Work = () => {
                 onChange={(label) => onClickHandler(getFilterByLabel(label))}
                 className="mt-16 mb-8"
             />
+            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">{resultAnnouncement}</div>
             {/* Masonry (Round 5): CSS-columns layout (Components/Masonry) replaces
                 the previous `flex flex-wrap justify-center items-center`
                 container. Round 4c's per-item AnimatePresence enter/exit
@@ -177,7 +180,12 @@ const Work = () => {
                 array from the outside. Everything below (each card's own
                 content, motion props, the `_id`-stable key from the F6 fix,
                 the hover-reveal overlay, the urlFor null-guard) is untouched. */}
-            {isLoading && <WorkCardPlaceholders />}
+            {isLoading && (
+                <>
+                    <div role="status" className="sr-only">{t('a11y.loading_works', 'Loading projects')}</div>
+                    <WorkCardPlaceholders />
+                </>
+            )}
             {error ? (
                 // Reuses Footer.jsx's established error-message convention
                 // (bg-white + text-danger + font-bold text-lg chip, verified
@@ -212,7 +220,7 @@ const Work = () => {
                         // than its column (100% + horizontal margins), reintroducing the
                         // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
                         // just closed one layer up.
-                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-[translate] duration-base ease-standard hover:translate-y-lift-md w-full xxxl:rounded-2xl'
+                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-[translate] duration-base ease-standard hover:translate-y-lift-md w-full'
                             key={work._id}
                             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -242,28 +250,36 @@ const Work = () => {
                                     <div
                                         className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent max-lg:items-end max-lg:justify-end"
                                     >
-                                        <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link" aria-label={t('a11y.work_live_demo', '{{title}} – live demo (opens in a new tab)', { title: work.title })}>
-                                            <motion.div
-                                                whileInView={{scale: [0, 1]}}
-                                                viewport={{ once: true }}
-                                                whileHover={{scale: [1, 0.9]}}
-                                                transition={{duration: 0.25}}
-                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                            >
-                                                <AiFillEye className="w-6 h-6 text-white" aria-hidden="true"/>
-                                            </motion.div>
-                                        </a>
-                                        <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link" aria-label={t('a11y.work_source_code', '{{title}} – source code (opens in a new tab)', { title: work.title })}>
-                                            <motion.div
-                                                whileInView={{scale: [0, 1]}}
-                                                viewport={{ once: true }}
-                                                whileHover={{scale: [1, 0.9]}}
-                                                transition={{duration: 0.25}}
-                                                className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
-                                            >
-                                                <AiFillGithub className="w-6 h-6 text-white" aria-hidden="true"/>
-                                            </motion.div>
-                                        </a>
+                                        <RoundIconButton
+                                            as={motion.a}
+                                            size="lg"
+                                            href={work.projectLink}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="app__work-hover-link m-4"
+                                            label={t('a11y.work_live_demo', '{{title}} – live demo (opens in a new tab)', { title: work.title })}
+                                            whileInView={{scale: [0, 1]}}
+                                            viewport={{ once: true }}
+                                            whileHover={{scale: [1, 0.9]}}
+                                            transition={{duration: 0.25}}
+                                        >
+                                            <AiFillEye aria-hidden="true"/>
+                                        </RoundIconButton>
+                                        <RoundIconButton
+                                            as={motion.a}
+                                            size="lg"
+                                            href={work.codeLink}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="app__work-hover-link m-4"
+                                            label={t('a11y.work_source_code', '{{title}} – source code (opens in a new tab)', { title: work.title })}
+                                            whileInView={{scale: [0, 1]}}
+                                            viewport={{ once: true }}
+                                            whileHover={{scale: [1, 0.9]}}
+                                            transition={{duration: 0.25}}
+                                        >
+                                            <AiFillGithub aria-hidden="true"/>
+                                        </RoundIconButton>
                                     </div>
                                 </div>
                             </div>

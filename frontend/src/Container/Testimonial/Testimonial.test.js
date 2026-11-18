@@ -263,6 +263,14 @@ describe('Testimonial carousel - controls wiring and keyboard scope', () => {
 describe('Testimonial - loading placeholder', () => {
     const getPlaceholder = () => screen.queryByTestId('testimonial-placeholder');
 
+    test('announces the loading state via a status element, which is gone once the data arrives', async () => {
+        client.fetch.mockResolvedValue(mockTestimonials);
+        render(<Testimonial />);
+
+        expect(screen.getByText('Loading testimonials')).toHaveAttribute('role', 'status');
+        await waitFor(() => expect(screen.queryByText('Loading testimonials')).not.toBeInTheDocument());
+    });
+
     test('reserves the carousel space with an aria-hidden placeholder until the data arrives, then shows the carousel', async () => {
         let resolveTestimonials;
         client.fetch.mockImplementation(() => new Promise((resolve) => { resolveTestimonials = resolve; }));
