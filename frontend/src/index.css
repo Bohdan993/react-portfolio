@@ -471,6 +471,14 @@ body {
   @apply text-4xl tracking-title font-bold text-center text-black capitalize;
 }
 
+/* The EN copy relies on `capitalize` for its Title Case ("My works" ->
+   "My Works"), but Ukrainian headings use sentence case, so render the UK
+   copy exactly as written. <html lang> follows the selected language
+   (LanguageSelect.jsx). */
+:lang(uk) .head-text {
+  text-transform: none;
+}
+
 .head-text span {
   color: var(--secondary-color-dark);
 }
