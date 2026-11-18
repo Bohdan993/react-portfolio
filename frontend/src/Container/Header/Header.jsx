@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { FaArrowRight } from "react-icons/fa";
 import { images } from "../../Constants";
+import { EASE_EMPHASIS } from "../../Constants/motion";
 
 import "./Header.scss";
 
@@ -49,7 +50,7 @@ const Header = () => {
         viewport={{ once: true, amount: "some", margin: "0px 0px -10% 0px" }}
         transition={{
           duration: shouldReduceMotion ? 0 : 0.4,
-          ease: [0.22, 1, 0.36, 1],
+          ease: EASE_EMPHASIS,
         }}
         className="flex-1 flex flex-col justify-center items-start h-full mx-8 max-xl:w-full max-xl:mx-0 max-xl:items-center"
       >

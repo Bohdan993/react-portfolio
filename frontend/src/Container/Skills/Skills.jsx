@@ -6,6 +6,7 @@ import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
 import { SectionTitle } from "../../Components/SectionTitle";
 import { urlFor, client } from "../../Api/sanity";
+import { EASE_EMPHASIS } from "../../Constants/motion";
 import "./Skills.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
@@ -64,7 +65,7 @@ const getRevealItemVariants = (shouldReduceMotion) => ({
     y: 0,
     transition: {
       duration: shouldReduceMotion ? 0 : 0.4,
-      ease: [0.22, 1, 0.36, 1],
+      ease: EASE_EMPHASIS,
     },
   },
 });

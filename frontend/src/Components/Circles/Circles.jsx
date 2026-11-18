@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { EASE_EMPHASIS } from '../../Constants/motion';
 import './Circles.css';
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
@@ -781,7 +782,7 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
                 // anywhere near view.
                 viewport={{ once: true, amount: 0 }}
                 onAnimationComplete={() => setHasAppeared(true)}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: EASE_EMPHASIS }}
             />
         </motion.div>
     );

@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { EASE_EMPHASIS } from '../Constants/motion';
 
 // Restrained reveal: explicit at-rest starting state (no more render-then-jump
 // from the missing `initial`), a clean two-keyframe fade+rise (no more
@@ -9,7 +10,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 // 100px to 24px to match the restrained style. `--ease-emphasis` in
 // index.css is the same curve as the array below (cubic-bezier(0.22, 1,
 // 0.36, 1)) - framer-motion transitions take a JS easing array, not a CSS
-// custom property, so it's hardcoded here.
+// custom property, so it comes from EASE_EMPHASIS (Constants/motion.js).
 //
 // `useReducedMotion()` supplements the app-level `<MotionConfig
 // reducedMotion="user">` (App.jsx): that wrapper only neutralizes
@@ -34,7 +35,7 @@ const withMotionWrap = (Component, classNames) => function HOC(props) {
             initial={{ y: shouldReduceMotion ? 0 : 24, opacity: shouldReduceMotion ? 1 : 0 }}
             whileInView={{ y: 0, opacity: 1 }}
             viewport={{ once: true, amount: 'some', margin: '0px 0px -10% 0px' }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: shouldReduceMotion ? 0 : 0.4, ease: EASE_EMPHASIS }}
             className={`${classNames} app__flex`}
         >
             <Component {...props}/>

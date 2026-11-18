@@ -4,6 +4,7 @@ import {motion, useReducedMotion} from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 import { urlFor, client } from '../../Api/sanity';
+import { EASE_EMPHASIS } from '../../Constants/motion';
 import { FlipCards } from '../../Components/FlipCards';
 import { SectionTitle } from '../../Components/SectionTitle';
 
@@ -40,7 +41,7 @@ const getRevealItemVariants = (shouldReduceMotion) => ({
     visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: shouldReduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] },
+        transition: { duration: shouldReduceMotion ? 0 : 0.4, ease: EASE_EMPHASIS },
     },
 });
 

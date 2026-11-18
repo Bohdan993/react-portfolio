@@ -314,7 +314,8 @@
      ring feeling like an ~80ms trail rather than a sluggish catch-up. */
   --duration-cursor-lag: 0.08s;
   --ease-standard: ease-in-out;
-  /* Decelerate curve for section reveals (fade + rise on scroll-into-view). */
+  /* Decelerate curve for section reveals (fade + rise on scroll-into-view).
+     Mirrored as EASE_EMPHASIS in src/Constants/motion.js for framer-motion. */
   --ease-emphasis: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Card/button hover lift distances (Round 4b consumers). */
