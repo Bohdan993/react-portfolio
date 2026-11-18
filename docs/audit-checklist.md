@@ -104,47 +104,47 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
 
 ## 🟡 Medium
 
-- [ ] **[Perf] Five separate Sanity queries** (About, Work, Skills×2, Testimonial). Combine them into one GROQ query that starts early.
-- [ ] **[Perf] Content pops in after loading and shifts the layout.** About renders a "Loading" div, and Work, Skills and Testimonial start empty. Add skeletons or a `min-height`.
-- [ ] **[Perf] Missing preconnect and font preload.**
+- [x] **[Perf] Five separate Sanity queries** (About, Work, Skills×2, Testimonial). Combine them into one GROQ query that starts early.
+- [x] **[Perf] Content pops in after loading and shifts the layout.** About renders a "Loading" div, and Work, Skills and Testimonial start empty. Add skeletons or a `min-height`.
+- [x] **[Perf] Missing preconnect and font preload.**
   - No `preconnect` to `cdn.sanity.io` / `apicdn.sanity.io` in `index.html`.
   - DM Sans (37 KB woff2) isn't preloaded.
-- [ ] **[Perf] Heavy `backdrop-blur` use.** It's on the Footer inputs, the accordion items and the FlipCard backs. Keep it on the navbar only.
-- [ ] **[Perf] `CursorTooltip.jsx:123-136` calls `setState` and reads the layout on every mousemove.** Write the position through a ref or a motion value instead.
-- [ ] **[A11y] Testimonial carousel takes over arrow keys page-wide.**
+- [x] **[Perf] Heavy `backdrop-blur` use.** It's on the Footer inputs, the accordion items and the FlipCard backs. Keep it on the navbar only.
+- [x] **[Perf] `CursorTooltip.jsx:123-136` calls `setState` and reads the layout on every mousemove.** Write the position through a ref or a motion value instead.
+- [x] **[A11y] Testimonial carousel takes over arrow keys page-wide.**
   - `useTestimonialCarousel.js:49-64` listens on `window`, so ←/→ still moves the carousel while typing in the form.
   - Slide changes aren't announced.
   - The blurred side cards are read aloud a second time; add `aria-hidden` + `inert` to them.
-- [ ] **[A11y] Heading levels jump from h2 to h4.**
+- [x] **[A11y] Heading levels jump from h2 to h4.**
   - `Work.jsx:198`, `FlipCards.jsx:166,201` and `ExperienceAccordion.jsx:141`.
   - At `ExperienceAccordion.jsx:141` there's also an `<h4>` inside a `<button>`, which is invalid.
-- [ ] **[A11y] The language button doesn't say what it does.**
+- [x] **[A11y] The language button doesn't say what it does.**
   - `LanguageSelect.jsx:49` has no `aria-haspopup` or `aria-expanded`, and its name is just "EN".
   - The options have no `lang`, and the current language isn't marked.
-- [ ] **[A11y] Project links are hover-only on touch.** The Work card overlay (`Work.jsx:170`) only shows the Live/Code links on hover. Always show them below `lg`.
-- [ ] **[A11y] FlipCards are odd keyboard stops.** `FlipCards.jsx:142-143` puts `tabIndex` and `aria-label` on a `div` with no role.
-- [ ] **[A11y] Endless motion with no pause control** for anyone who hasn't turned on reduced motion (fails 2.2.2): the floating circles and the accordion "ping". Reduced-motion users are already covered.
-- [ ] **[A11y] The fixed navbar can cover the focused element.** Add `scroll-padding-top` (2.4.11).
-- [ ] **[Read] Small text.**
+- [x] **[A11y] Project links are hover-only on touch.** The Work card overlay (`Work.jsx:170`) only shows the Live/Code links on hover. Always show them below `lg`.
+- [x] **[A11y] FlipCards are odd keyboard stops.** `FlipCards.jsx:142-143` puts `tabIndex` and `aria-label` on a `div` with no role.
+- [x] **[A11y] Endless motion with no pause control** for anyone who hasn't turned on reduced motion (fails 2.2.2): the floating circles and the accordion "ping". Reduced-motion users are already covered.
+- [x] **[A11y] The fixed navbar can cover the focused element.** Add `scroll-padding-top` (2.4.11).
+- [x] **[Read] Small text.**
   - `text-sm` is 12.8px. It's used for the uppercase pill with wide letter-spacing, the Footer eyebrow, the Work tag, the testimonial role and the tooltip.
   - Fix: raise `--font-size-sm` to 0.875rem.
-- [ ] **[Read] Text over images is hard to read.**
+- [x] **[Read] Text over images is hard to read.**
   - White FlipCard titles sit on only a 50% gradient over photos (`FlipCards.jsx:164-166,198-201`).
   - Gray text sits on a 25%-white glass panel over green circles.
-- [ ] **[Read] `.head-text` uses `capitalize`** (`index.css:449`), which wrongly Title-Cases Ukrainian headings.
-- [ ] **[Read] Leftover template translation keys** in `public/locales/*/translation.json:3-5` (`hello_welcome_to_react`, …), plus unused `hero_bullet_*` keys.
-- [ ] **[Visual] Section headings are inconsistent.**
+- [x] **[Read] `.head-text` uses `capitalize`** (`index.css:449`), which wrongly Title-Cases Ukrainian headings.
+- [x] **[Read] Leftover template translation keys** in `public/locales/*/translation.json:3-5` (`hello_welcome_to_react`, …), plus unused `hero_bullet_*` keys.
+- [x] **[Visual] Section headings are inconsistent.**
   - Testimonial is left-aligned with no accent span; Footer adds an eyebrow and forces left alignment.
   - The thank-you `h3` reuses the 48px heading size.
   - Fix: one `SectionTitle` component.
-- [ ] **[Visual] Footer intro text is `text-black`** while body copy everywhere else is gray (`Footer.jsx:225`).
-- [ ] **[Visual] Navbar height doesn't match its token.** The bar is `h-20`/`h-16` (80/64px), but `--navbar-height` is 90px (`index.css:303`), so anchor links scroll to the wrong offset.
-- [ ] **[Visual] The language switcher looks different from the rest of the nav.** MUI's 14px uppercase `Button` sits next to the Tailwind nav links (`LanguageSelect.jsx:50,68`).
-- [ ] **[Visual] Breakpoints drift from the shared scale.**
+- [x] **[Visual] Footer intro text is `text-black`** while body copy everywhere else is gray (`Footer.jsx:225`).
+- [x] **[Visual] Navbar height doesn't match its token.** The bar is `h-20`/`h-16` (80/64px), but `--navbar-height` is 90px (`index.css:303`), so anchor links scroll to the wrong offset.
+- [x] **[Visual] The language switcher looks different from the rest of the nav.** MUI's 14px uppercase `Button` sits next to the Tailwind nav links (`LanguageSelect.jsx:50,68`).
+- [x] **[Visual] Breakpoints drift from the shared scale.**
   - `max-[450px]`/`min-[2000px]` in `ExperienceAccordion.jsx:120,184-185` instead of the scale breakpoints.
   - Stale comments about 900px/1024px (`About.jsx:13`, `Footer.jsx:108`, `index.css:413-417`).
   - `xl:columns-5` makes 220px columns (`Masonry.jsx:45`).
-- [ ] **[Visual] One section has different spacing.** `Work.scss:18` uses `padding-top: 8rem`; every other section uses `py-16`.
+- [x] **[Visual] One section has different spacing.** `Work.scss:18` uses `padding-top: 8rem`; every other section uses `py-16`.
 
 ## ⚪ Low
 
