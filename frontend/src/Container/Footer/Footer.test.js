@@ -3,6 +3,8 @@ import '@testing-library/jest-dom';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import Footer from './Footer';
+
 // Mirrors i18next's own missing-key behaviour: return the inline defaultValue
 // (second arg) when one is given, otherwise the key itself. Every call is also
 // recorded on `mockT` (hoisted so the mock factory can see it) so tests can
@@ -18,8 +20,6 @@ vi.mock('react-i18next', () => ({
         },
     }),
 }));
-
-import Footer from './Footer';
 
 function fillValidForm() {
     userEvent.type(screen.getByPlaceholderText('Your Name'), 'Jane Doe');
