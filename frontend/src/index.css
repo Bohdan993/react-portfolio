@@ -286,7 +286,7 @@
      unitless line-height tokens above and the em-relative tracking tokens
      below don't need retuning for these new steps. */
   --font-size-xs: 0.625rem; /* 10px  - reserved, not yet consumed */
-  --font-size-sm: 0.8rem; /* 12.8px - small label/caption/badge */
+  --font-size-sm: 0.875rem; /* 14px - small label/caption/badge; raised off the 1.25 step (12.8px) for legibility */
   --font-size-base: 1rem; /* 16px  - body anchor */
   --font-size-lg: 1.25rem; /* 20px  - card/item title; hero callout paragraph */
   --font-size-xl: 1.5625rem; /* 25px  - large expressive statement (testimonial quote) */
