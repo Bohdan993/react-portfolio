@@ -16,6 +16,15 @@
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
     -->
     <link rel="manifest" href="/manifest.json" />
+    <!--
+      Warm up the two Sanity hosts before the JS bundle asks for them:
+      cdn.sanity.io serves <img> requests (no-cors, so no crossorigin);
+      the query API is called via CORS without credentials, which uses a
+      separate connection pool, hence crossorigin. The project id comes from
+      the same env var as src/Api/sanity.js (useCdn: true -> apicdn host).
+    -->
+    <link rel="preconnect" href="https://cdn.sanity.io" />
+    <link rel="preconnect" href="https://%VITE_PROJECT_ID%.apicdn.sanity.io" crossorigin />
     <!-- Hero portrait is the LCP element: start fetching it before the JS bundle renders the <img>. -->
     <link rel="preload" as="image" href="/images/profile.webp" type="image/webp" fetchpriority="high" />
     <!--
