@@ -208,7 +208,7 @@ const Work = () => {
                                 </div>
                             </div>
                             <div className="p-5 xxxl:p-6">
-                                <h4 className="bold-text leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
+                                <h4 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
                                     {work.title}
                                 </h4>
                                 <p className="p-text">{work.description}</p>
