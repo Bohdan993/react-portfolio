@@ -131,7 +131,9 @@ const About = () => {
             <motion.div
                 initial="hidden"
                 whileInView="visible"
-                viewport={{ once: true, amount: 0.2 }}
+                // 'some', not a fraction: on a phone the one-column grid can
+                // be many viewports tall - see withMotionWrap.js.
+                viewport={{ once: true, amount: 'some', margin: '0px 0px -10% 0px' }}
                 variants={getRevealItemVariants(shouldReduceMotion)}
                 className="mt-8 flex w-full justify-center"
             >

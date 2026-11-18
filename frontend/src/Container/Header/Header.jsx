@@ -44,7 +44,9 @@ const Header = () => {
           opacity: shouldReduceMotion ? 1 : 0,
         }}
         whileInView={{ x: 0, opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
+        // 'some', not a fraction: at 400% zoom this column can be many
+        // viewports tall - see withMotionWrap.js.
+        viewport={{ once: true, amount: "some", margin: "0px 0px -10% 0px" }}
         transition={{
           duration: shouldReduceMotion ? 0 : 0.4,
           ease: [0.22, 1, 0.36, 1],
@@ -170,7 +172,7 @@ const Header = () => {
       <motion.div
         initial={{ opacity: shouldReduceMotion ? 1 : 0 }}
         whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: "some", margin: "0px 0px -10% 0px" }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
         className="flex-1 h-full flex justify-center items-end relative max-xl:my-8"
       >

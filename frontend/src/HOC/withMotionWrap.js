@@ -20,13 +20,20 @@ import { motion, useReducedMotion } from 'framer-motion';
 // with zero animation (not just zero translate), we also collapse the
 // initial state to the final values and zero the transition duration here
 // when the user prefers reduced motion.
+//
+// `amount: 'some'` (not a fraction like 0.2): a fractional amount is a share
+// of the section's OWN area, so a section taller than 1/amount viewports
+// (Work on a phone, any section at 400% zoom) could never reach it and stayed
+// transparent forever with its links still focusable. 'some' fires as soon as
+// any part is visible; the -10% bottom margin keeps the reveal starting a
+// little inside the viewport so it still plays on screen.
 const withMotionWrap = (Component, classNames) => function HOC(props) {
     const shouldReduceMotion = useReducedMotion();
     return (
         <motion.div
             initial={{ y: shouldReduceMotion ? 0 : 24, opacity: shouldReduceMotion ? 1 : 0 }}
             whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 'some', margin: '0px 0px -10% 0px' }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.4, ease: [0.22, 1, 0.36, 1] }}
             className={`${classNames} app__flex`}
         >
