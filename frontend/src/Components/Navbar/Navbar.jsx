@@ -224,9 +224,9 @@ const Navbar = ({ active }) => {
                                     {/* Decorative circles: previously the raster bgWhite.png
                                     background image (blue/gray circles, off-palette). Replaced
                                     with the same green gradient stops Circles.jsx's
-                                    CIRCLE_TYPE_MAP defines for circle-type-1/2/3 (#009951 ->
-                                    #14ae5c -> #85e0a3 -> #aff4c6 -> #cff7d3), reusing those
-                                    exact hex values so this drawer matches the rest of the
+                                    CIRCLE_TYPE_MAP defines for circle-type-1/2/3 (--accent-700 ->
+                                    --accent-600 -> --accent-300 -> --accent-200 -> --accent-100), reusing the same
+                                    --accent-* tokens so this drawer matches the rest of the
                                     site's decorative-circle palette instead of inventing a new
                                     one. Plain static divs (not the animated <Circles/>
                                     component) - that component's scroll-linked parallax
@@ -234,15 +234,15 @@ const Navbar = ({ active }) => {
                                     meaningful inside this position:fixed drawer. */}
                                     <div
                                         aria-hidden="true"
-                                        className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[linear-gradient(to_right_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.27] blur-2xl pointer-events-none"
+                                        className="absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[linear-gradient(to_right_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))] opacity-[0.27] blur-2xl pointer-events-none"
                                     />
                                     <div
                                         aria-hidden="true"
-                                        className="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-[linear-gradient(to_right_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.18] blur-2xl pointer-events-none"
+                                        className="absolute -bottom-24 -left-20 w-72 h-72 rounded-full bg-[linear-gradient(to_right_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))] opacity-[0.18] blur-2xl pointer-events-none"
                                     />
                                     <div
                                         aria-hidden="true"
-                                        className="absolute top-1/3 -left-10 w-40 h-40 rounded-full bg-[linear-gradient(to_left,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)] opacity-[0.14] blur-xl pointer-events-none"
+                                        className="absolute top-1/3 -left-10 w-40 h-40 rounded-full bg-[linear-gradient(to_left,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))] opacity-[0.14] blur-xl pointer-events-none"
                                     />
                                     <button
                                         type="button"

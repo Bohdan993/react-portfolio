@@ -126,13 +126,11 @@ const CIRCLE_CLASS_MAP = {
 
 // Gradient + resting opacity (was .circle-type-N, plain `opacity-[N]`
 // Tailwind utility). Figma Green ramp (600 -> 200, saturated -> light),
-// replacing the old unverified #0cd448-based stops. #009951/#14ae5c match
-// --secondary-color-hover/--secondary-color in index.css; the remaining 3
-// lighter stops (#85e0a3, #aff4c6, #cff7d3) are decorative-only blur-shape
-// gradient stops with no UI/text usage elsewhere, so - consistent with that
-// earlier design-audit decision - they stay inline hex via Tailwind's
-// arbitrary-value gradient syntax rather than being forced into new
-// index.css tokens for a single decorative consumer.
+// replacing the old unverified #0cd448-based stops. All 5 stops
+// (--accent-700 -> --accent-600 -> --accent-300 -> --accent-200 ->
+// --accent-100) come from the --accent-* tokens in index.css, referenced via
+// var() inside Tailwind's arbitrary-value gradient syntax (Tailwind's
+// from/via/to utilities only cover 3 stops).
 //
 // Split out from CIRCLE_CLASS_MAP (opacity used to be baked into the same
 // Tailwind class string as the gradient) so the numeric resting opacity is
@@ -144,11 +142,11 @@ const CIRCLE_CLASS_MAP = {
 // 0.28/0.35/0.53/0.84 pass to read ~50% paler while preserving each type's
 // relative weight) with whatever the animation happened to be mid-cycle.
 const CIRCLE_TYPE_MAP = {
-    'circle-type-1': { gradient: 'bg-[linear-gradient(to_right_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.27 },
-    'circle-type-2': { gradient: 'bg-[linear-gradient(to_left,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.14 },
-    'circle-type-3': { gradient: 'bg-[linear-gradient(to_right_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.18 },
-    'circle-type-4': { gradient: 'bg-[linear-gradient(to_bottom,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.27 },
-    'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,#009951,#14ae5c,#85e0a3,#aff4c6,#cff7d3)]', restOpacity: 0.42 },
+    'circle-type-1': { gradient: 'bg-[linear-gradient(to_right_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.27 },
+    'circle-type-2': { gradient: 'bg-[linear-gradient(to_left,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.14 },
+    'circle-type-3': { gradient: 'bg-[linear-gradient(to_right_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.18 },
+    'circle-type-4': { gradient: 'bg-[linear-gradient(to_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.27 },
+    'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.42 },
 };
 
 // Parallax depth cue (scroll-linked, on top of the appear/float animation

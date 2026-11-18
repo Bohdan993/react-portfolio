@@ -234,8 +234,8 @@
      is a same-family interpolation between --secondary-color and
      --secondary-color-dark). */
   --secondary-color-hover: oklch(0.64 0.19 149.579);
-  /* Accent gradient palette - the exact hex stops hardcoded today in
-     Circles.jsx's CIRCLE_TYPE_MAP and Navbar.jsx's mobile-menu blur shapes
+  /* Accent gradient palette - the gradient stops consumed via var(--accent-*)
+     by Circles.jsx's CIRCLE_TYPE_MAP and Navbar.jsx's mobile-menu blur shapes
      (#009951 -> #14ae5c -> #85e0a3 -> #aff4c6 -> #cff7d3), named on a
      50-900 style scale by OKLCH lightness. Steps with no existing color
      (400/500/800...) are deliberately left undefined; 500 is the brand
