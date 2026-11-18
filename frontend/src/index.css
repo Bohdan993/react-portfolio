@@ -447,9 +447,9 @@ html {
      across the full uncapped `.app__section` outer element.
 
      Responsive horizontal padding (px-4/md:px-5/lg:px-6 = 16px/20px/24px)
-     uses Tailwind's real default md(768px)/lg(1024px) breakpoints -
+     uses Tailwind's real default md(768px)/lg(992px) breakpoints -
      deliberately distinct from this codebase's own custom max-width
-     breakpoints (450px/1200px/2000px etc.) used elsewhere for
+     breakpoints (576px/1200px/2000px etc.) used elsewhere for
      section-specific stacking/layout logic. */
   .app__container {
     @apply w-full max-w-[1440px] mx-auto flex flex-row relative px-4 md:px-5 lg:px-6;

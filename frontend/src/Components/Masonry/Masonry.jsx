@@ -8,8 +8,10 @@ import { AnimatePresence } from 'framer-motion';
 // plain .jsx file, matching every other Components/* entry (Cursor,
 // Navigation, ScrollProgress).
 //
-// CSS-columns masonry (`columns-1 sm:columns-2 md:columns-3 lg:columns-4
-// xl:columns-5`, unchanged from the original demo) lets each child flow
+// CSS-columns masonry (`columns-1 sm:columns-2 lg:columns-3 xxl:columns-4`;
+// the original demo's md:columns-3/lg:columns-4/xl:columns-5 squeezed
+// columns to ~220px inside the 1440px-capped container - this scale keeps
+// them at ~280px+ for the cards' body copy) lets each child flow
 // into whichever column has room next, rather than a strict row-major
 // grid - that's what makes it "masonry" (variable-height items packing
 // tightly) instead of a uniform grid with dead whitespace under shorter
@@ -42,7 +44,7 @@ import { AnimatePresence } from 'framer-motion';
 const Masonry = ({ children, className = '' }) => {
     return (
         <div
-            className={`w-full max-w-full columns-1 sm:columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-4 space-y-4 ${className}`}
+            className={`w-full max-w-full columns-1 sm:columns-2 lg:columns-3 xxl:columns-4 gap-4 space-y-4 ${className}`}
         >
             <AnimatePresence>
                 {children.map((child, index) => (
