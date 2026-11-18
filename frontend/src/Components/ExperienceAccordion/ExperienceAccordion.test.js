@@ -262,37 +262,6 @@ describe('ExperienceAccordion - mouse-follow glow custom properties', () => {
         return container.firstChild;
     }
 
-    // Skipped, not deleted: handleMouseMove/handleMouseLeave (and the row's
-    // onMouseMove/onMouseLeave wiring) are currently commented out in
-    // ExperienceAccordion.jsx by the owner's choice, so the glow is disabled
-    // and these two assertions describe behaviour that is switched off. Turn
-    // them back into `test(...)` when the handlers are uncommented.
-    test.skip('moving the mouse over the row sets --glow-x/--glow-y based on cursor position', () => {
-        const { container } = renderAccordion({ shouldReduceMotion: false });
-        const row = getRow(container);
-
-        fireEvent.mouseMove(row, { clientX: 40, clientY: 15 });
-
-        // jsdom's getBoundingClientRect() defaults to an all-zero rect, so
-        // rect.left/rect.top are 0 and the stored value is the raw
-        // clientX/clientY.
-        expect(row.style.getPropertyValue('--glow-x')).toBe('40px');
-        expect(row.style.getPropertyValue('--glow-y')).toBe('15px');
-    });
-
-    test.skip('the mouse leaving the row clears --glow-x/--glow-y', () => {
-        const { container } = renderAccordion({ shouldReduceMotion: false });
-        const row = getRow(container);
-
-        fireEvent.mouseMove(row, { clientX: 40, clientY: 15 });
-        expect(row.style.getPropertyValue('--glow-x')).toBe('40px');
-
-        fireEvent.mouseLeave(row);
-
-        expect(row.style.getPropertyValue('--glow-x')).toBe('');
-        expect(row.style.getPropertyValue('--glow-y')).toBe('');
-    });
-
     test('mouse-move/mouse-leave are no-ops (do not throw, do not set properties) when shouldReduceMotion is true', () => {
         const { container } = renderAccordion({ shouldReduceMotion: true });
         const row = getRow(container);
