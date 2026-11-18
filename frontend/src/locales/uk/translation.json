@@ -33,7 +33,13 @@
         "skip_to_content": "Перейти до вмісту",
         "main_navigation": "Головна навігація",
         "open_menu": "Відкрити меню",
-        "close_menu": "Закрити меню"
+        "close_menu": "Закрити меню",
+        "logo_alt": "Богдан Труш",
+        "filter_works": "Фільтр робіт за категорією",
+        "show_details": "Показати деталі: {{title}}",
+        "hide_details": "Сховати деталі: {{title}}",
+        "previous_testimonial": "Попередній відгук",
+        "next_testimonial": "Наступний відгук"
     },
     "header": {
         "cta": "Поговорімо",

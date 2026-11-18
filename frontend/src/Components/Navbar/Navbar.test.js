@@ -3,10 +3,16 @@ import '@testing-library/jest-dom';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+let mockTranslations = {};
+
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        // Echo the key, or the i18next defaultValue (2nd arg) when one is given.
-        t: (key, defaultValue) => (typeof defaultValue === 'string' ? defaultValue : key),
+        // A per-test translation when set, else echo the key, or the i18next
+        // defaultValue (2nd arg) when one is given.
+        t: (key, defaultValue) => {
+            if (key in mockTranslations) return mockTranslations[key];
+            return typeof defaultValue === 'string' ? defaultValue : key;
+        },
         i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
@@ -49,6 +55,26 @@ vi.mock('framer-motion', () => {
 
 // eslint-disable-next-line import/first
 import Navbar from './Navbar';
+
+beforeEach(() => {
+    mockTranslations = {};
+});
+
+describe('Navbar logo', () => {
+    test('the logo alt names the site owner, not the word "logo"', () => {
+        render(<Navbar />);
+
+        expect(screen.getByRole('img', { name: 'Bohdan Trush' })).toBeInTheDocument();
+        expect(screen.queryByRole('img', { name: 'logo' })).not.toBeInTheDocument();
+    });
+
+    test('the logo alt is translated via a11y.logo_alt', () => {
+        mockTranslations = { 'a11y.logo_alt': 'Богдан Труш' };
+        render(<Navbar />);
+
+        expect(screen.getByRole('img', { name: 'Богдан Труш' })).toBeInTheDocument();
+    });
+});
 
 describe('Navbar landmark and contrast', () => {
     test('the <nav> landmark has an accessible name', () => {

@@ -117,7 +117,7 @@ const Navbar = ({ active }) => {
                 <img
                     className="w-[90px] xxxl:w-[180px]"
                     src={images.btLogo}
-                    alt="logo"
+                    alt={t('a11y.logo_alt', 'Bohdan Trush')}
                 ></img>
             </div>
             <ul

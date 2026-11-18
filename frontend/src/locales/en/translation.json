@@ -33,7 +33,13 @@
     "skip_to_content": "Skip to content",
     "main_navigation": "Main navigation",
     "open_menu": "Open menu",
-    "close_menu": "Close menu"
+    "close_menu": "Close menu",
+    "logo_alt": "Bohdan Trush",
+    "filter_works": "Filter works by category",
+    "show_details": "Show details about {{title}}",
+    "hide_details": "Hide details about {{title}}",
+    "previous_testimonial": "Previous testimonial",
+    "next_testimonial": "Next testimonial"
   },
   "header": {
     "cta": "Let's talk",

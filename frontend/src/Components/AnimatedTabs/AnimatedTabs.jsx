@@ -1,5 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 // Adapted from a Next.js/TSX/shadcn-style reference ("AnimatedTabs" - a
 // sliding "bubble" highlight behind whichever tab is active) into this
@@ -111,12 +112,13 @@ import { motion, useReducedMotion } from 'framer-motion';
 // `secondary-dark` + white (~5.1:1) - black on `secondary-hover` was ~3.3:1.
 const AnimatedTabs =({ tabs, activeTab, onChange, className = '' }) => {
     const shouldReduceMotion = useReducedMotion();
+    const { t } = useTranslation();
 
     return (
         <div
             className={`flex flex-row justify-center items-center flex-wrap w-full ${className}`}
             role="group"
-            aria-label="Filter works by category"
+            aria-label={t('a11y.filter_works', 'Filter works by category')}
         >
             {tabs.map((tab) => {
                 const isActive = activeTab === tab;

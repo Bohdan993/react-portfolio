@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { HiPlus } from "react-icons/hi";
+import { useTranslation } from "react-i18next";
 
 import "./FlipCards.scss";
 
@@ -117,6 +118,7 @@ import "./FlipCards.scss";
 // pass.
 const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   const shouldReduceMotion = useReducedMotion();
+  const { t } = useTranslation();
   const [openIds, setOpenIds] = useState({});
 
   const toggleOpen = useCallback((id) => {
@@ -206,7 +208,11 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     id={buttonId}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    aria-label={`${isOpen ? "Hide" : "Show"} details about ${item.title}`}
+                    aria-label={
+                      isOpen
+                        ? t("a11y.hide_details", "Hide details about {{title}}", { title: item.title })
+                        : t("a11y.show_details", "Show details about {{title}}", { title: item.title })
+                    }
                     onClick={() => toggleOpen(item.id)}
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-(--duration-base) ease-standard active:scale-90"
                   >

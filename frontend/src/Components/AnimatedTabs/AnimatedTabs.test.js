@@ -14,6 +14,19 @@ vi.mock('framer-motion', () => {
     };
 });
 
+let mockTranslations = {};
+
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        // A per-test translation when set, else the defaultValue (2nd arg),
+        // else the key - the same fallback real i18next uses for a missing key.
+        t: (key, defaultValue) => {
+            if (key in mockTranslations) return mockTranslations[key];
+            return typeof defaultValue === 'string' ? defaultValue : key;
+        },
+    }),
+}));
+
 // eslint-disable-next-line import/first
 import AnimatedTabs from './AnimatedTabs';
 
@@ -24,6 +37,25 @@ const renderTabs = (activeTab = 'All') => render(
 );
 
 const getChip = (name) => screen.getByRole('button', { name });
+
+beforeEach(() => {
+    mockTranslations = {};
+});
+
+describe('AnimatedTabs group label', () => {
+    test('the chip group has an English accessible name by default', () => {
+        renderTabs();
+
+        expect(screen.getByRole('group', { name: 'Filter works by category' })).toBeInTheDocument();
+    });
+
+    test('the chip group label is translated via a11y.filter_works', () => {
+        mockTranslations = { 'a11y.filter_works': 'Фільтр робіт за категорією' };
+        renderTabs();
+
+        expect(screen.getByRole('group', { name: 'Фільтр робіт за категорією' })).toBeInTheDocument();
+    });
+});
 
 describe('AnimatedTabs chip classes', () => {
     test('chips do not use the unlayered .p-text class, whose gray color would override the state colors', () => {
