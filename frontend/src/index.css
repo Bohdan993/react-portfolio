@@ -321,11 +321,19 @@
   --lift-sm: -2px;
   --lift-md: -4px;
 
-  /* Measured rendered height of the fixed/glass Navbar (.app__navbar) at
-     both desktop and mobile viewports via Playwright (Round 4a) - drives
-     scroll-margin-top on section anchor targets so scrolling to a section
-     doesn't clip its heading under the fixed nav. */
-  --navbar-height: 90px;
+  /* Rendered height of the fixed/glass Navbar (.app__navbar): its `h-20`
+     (80px) from lg up, overridden to its `max-lg:h-16` (64px) below lg in the
+     media query right after this block - drives the html scroll-padding-top
+     below so scrolling to a section (or tabbing to an element) doesn't clip
+     it under the fixed nav. */
+  --navbar-height: 80px;
+}
+
+/* Below lg (62rem, 992px) - matches Navbar.jsx's `max-lg:h-16`. */
+@media not all and (min-width: 62rem) {
+  :root {
+    --navbar-height: 64px;
+  }
 }
 
 html {
@@ -360,12 +368,15 @@ body {
    #home/#about/#work/... id via withAppWrap - moved here from .app__container
    in the Round 6 full-bleed-background split, since the id now lives on the
    new full-width outer element, not the 1440px-capped inner one) need
-   scroll-margin-top so the fixed Navbar doesn't clip the section heading on
+   an offset so the fixed Navbar doesn't clip the section heading on
    scroll-to-anchor - a bug independently confirmed 3 times across Rounds
    3a/3b-color/3b-font QA passes. --navbar-height + a 16px breathing-room gap
-   (Space scale value). */
-.app__section {
-  scroll-margin-top: calc(var(--navbar-height) + 16px);
+   (Space scale value). Applied as scroll-padding-top on the root scroller
+   (it was scroll-margin-top on .app__section; the two would stack) so it
+   also covers keyboard focus: an element focused by Tab/Shift+Tab is
+   scrolled clear of the fixed Navbar instead of under it (WCAG 2.4.11). */
+html {
+  scroll-padding-top: calc(var(--navbar-height) + 16px);
 }
 
 /* Tailwind migration (final step - App.scss) - `.app__flex`/`.app__wrapper`/
@@ -560,7 +571,7 @@ body {
    `body` - an ancestor those two elements never render - rather than
    themselves. Kept here as the app's established home for exactly this
    class of global, non-component-scoped rule (see the prefers-reduced-motion
-   block above and .app__section's scroll-margin-top rule earlier in this
+   block above and the html scroll-padding-top rule earlier in this
    file). Native cursor is hidden only when the JS-computed `enabled` gate
    (see Cursor.jsx) is actually true AND this fine-pointer media query
    agrees - scoping both together keeps a single source of truth if the two
