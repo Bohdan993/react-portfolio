@@ -24,9 +24,13 @@ import {Circles} from '../Components/Circles';
 //   Footer) keeps withAppWrap's behavior consistent - sections with no
 //   background color simply show no visible change from the outer element,
 //   but now uniformly get the same responsive content padding/gutter.
+// The outer element is a <section> (not a <div>) so each page section is a
+// real document-structure element inside App.jsx's <main>. It has no
+// accessible name yet (so it is not a "region" landmark): the section
+// headings carry no ids to point aria-labelledby at.
 const withAppWrap = (Component, idName, classNames, circlesClassNames) => function HOC(props) {
     return (
-        <div id={idName} className={`app__section w-full ${classNames ? classNames: ''}`}>
+        <section id={idName} className={`app__section w-full ${classNames ? classNames: ''}`}>
             <div className="app__container">
                 <Circles classNames={circlesClassNames}/>
                 <div className="app__wrapper app__flex">
@@ -39,7 +43,7 @@ const withAppWrap = (Component, idName, classNames, circlesClassNames) => functi
                     </div> */}
                 </div>
             </div>
-        </div>
+        </section>
     );
 }
 
