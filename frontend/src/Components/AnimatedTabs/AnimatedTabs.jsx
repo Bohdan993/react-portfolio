@@ -89,7 +89,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 // shadowing a chip on hover would read as "this is about to DO something"
 // exactly like a CTA, which is the wrong affordance for "this SELECTS a
 // filter, and stays selected/flat once it is." The existing
-// `hover:bg-secondary-hover`/`active:bg-secondary-dark` color-swap already
+// `hover:bg-secondary-dark`/`active:bg-secondary-dark` color-swap already
 // gives clear hover/press feedback appropriate to a toggle/tab, without
 // borrowing a different control's motion language.
 //
@@ -101,7 +101,15 @@ import { motion, useReducedMotion } from 'framer-motion';
 // as a fourth, parallel focus style alongside the two others already in
 // this codebase (Header.scss's `.button--split`, Skills.scss's
 // `.app__skills-exp-work-toggle`).
-const AnimatedTabs = ({ tabs, activeTab, onChange, className = '' }) => {
+//
+// No shared `.p-text` class on the chip: it is deliberately unlayered (see
+// index.css), so its `color: gray` beat every text-color utility here - the
+// active label rendered gray on the green bubble (~2.1:1) and hover colors
+// never applied. Its typography is reproduced with utilities instead
+// (`text-base leading-body xxxl:text-lg`; its `text-left` has no effect on a
+// single-line label inside a centered flex chip). Hover uses
+// `secondary-dark` + white (~5.1:1) - black on `secondary-hover` was ~3.3:1.
+const AnimatedTabs =({ tabs, activeTab, onChange, className = '' }) => {
     const shouldReduceMotion = useReducedMotion();
 
     return (
@@ -128,10 +136,10 @@ const AnimatedTabs = ({ tabs, activeTab, onChange, className = '' }) => {
                                 onChange(tab);
                             }
                         }}
-                        className={`app__work-filter-item relative app__flex p-text py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-colors duration-base ease-standard xxxl:py-4 xxxl:px-8 xxxl:rounded-lg ${
+                        className={`app__work-filter-item relative app__flex text-base leading-body py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-colors duration-base ease-standard xxxl:text-lg xxxl:py-4 xxxl:px-8 xxxl:rounded-lg ${
                             isActive
                                 ? 'text-text-on-accent'
-                                : 'bg-white text-black hover:bg-secondary-hover hover:text-text-on-accent active:bg-secondary-dark active:text-white'
+                                : 'bg-white text-black hover:bg-secondary-dark hover:text-white active:bg-secondary-dark active:text-white'
                         }`}
                     >
                         {isActive && (

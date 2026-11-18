@@ -30,7 +30,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext }) => (
     <div className="app__flex flex-row">
         <button
             type="button"
-            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
+            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
             aria-label="Previous testimonial"
             onClick={handlePrev}
         >
@@ -38,7 +38,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext }) => (
         </button>
         <button
             type="button"
-            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
+            className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
             aria-label="Next testimonial"
             onClick={handleNext}
         >
