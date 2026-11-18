@@ -86,7 +86,9 @@ const ExperienceAccordion = ({
 
   return (
     <div
-      className="group relative rounded-xl border border-lightGray bg-surface-glass backdrop-blur-xl transition-all duration-base ease-standard hover:translate-y-lift-sm focus-within:translate-y-lift-sm"
+      // No backdrop-blur here (owner decision: blur is reserved for the
+      // navbar) - a more opaque white than --surface-glass stands in for it.
+      className="group relative rounded-xl border border-lightGray bg-white/80 transition-all duration-base ease-standard hover:translate-y-lift-sm focus-within:translate-y-lift-sm"
       //   onMouseMove={handleMouseMove}
       //   onMouseLeave={handleMouseLeave}
     >
@@ -114,47 +116,56 @@ const ExperienceAccordion = ({
                 :focus/:focus:not(:focus-visible)/:focus-visible focus-ring
                 pattern only - see that file, and Skills.scss/Header.scss for
                 the same convention. Everything else here is Tailwind. */}
-      <button
-        type="button"
-        id={buttonId}
-        className="app__experience-accordion-toggle relative flex w-full items-start gap-5 rounded-xl border-none bg-transparent m-0 px-6 py-6 text-left cursor-pointer [font:inherit] max-[450px]:gap-4 max-[450px]:px-4 max-[450px]:py-5"
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={onToggle}
-      >
-        <span
-          className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all duration-base ease-standard group-hover:scale-105 border-secondary bg-secondary-light`}
+      {/* APG accordion pattern: the heading wraps the button (a heading
+                inside a <button> is invalid). h3 sits under the section's h2;
+                `m-0 [font:inherit]` keeps it from adding any spacing or type
+                of its own, so the row looks exactly as before. */}
+      <h3 className="m-0 [font:inherit]">
+        <button
+          type="button"
+          id={buttonId}
+          className="app__experience-accordion-toggle relative flex w-full items-start gap-5 rounded-xl border-none bg-transparent m-0 px-6 py-6 text-left cursor-pointer [font:inherit] max-[450px]:gap-4 max-[450px]:px-4 max-[450px]:py-5"
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          onClick={onToggle}
         >
-          {isOpen && !shouldReduceMotion && (
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-full border border-secondary opacity-30 animate-ping"
-            />
-          )}
-          <HiPlus
-            aria-hidden="true"
-            className={`relative h-5 w-5 transition-transform duration-base ease-standard ${isOpen ? "rotate-45 text-secondary-dark" : "text-gray"}`}
-          />
-        </span>
-        <span className="flex flex-1 flex-col gap-3">
-          <span className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-            <h4 className="bold-text">{work.name}</h4>
-            {experience.year && (
-              // Uppercase pill (reference's `meta` category tag,
-              // mapped to `work.company` as the closest
-              // analogous "tag" this Sanity schema has).
-              // `tracking-[0.35em]` is the reference's own
-              // ultra-wide pill letter-spacing - no project
-              // token covers spacing this wide (the tightest
-              // named tokens, --tracking-hero/-title, both go
-              // negative), kept as the load-bearing raw value.
-              <span className="inline-flex w-fit items-center rounded-full border border-lightGray px-3 py-1 text-sm uppercase tracking-[0.35em] text-gray sm:ml-auto">
-                {experience.year}
-              </span>
+          <span
+            className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border transition-all duration-base ease-standard group-hover:scale-105 border-secondary bg-secondary-light`}
+          >
+            {isOpen && !shouldReduceMotion && (
+              <span
+                aria-hidden="true"
+                // 3 pulses, then stop (WCAG 2.2.2 - no endless decorative motion).
+                className="pointer-events-none absolute inset-0 rounded-full border border-secondary opacity-30 animate-ping [animation-iteration-count:3]"
+              />
             )}
+            <HiPlus
+              aria-hidden="true"
+              className={`relative h-5 w-5 transition-transform duration-base ease-standard ${isOpen ? "rotate-45 text-secondary-dark" : "text-gray"}`}
+            />
           </span>
-        </span>
-      </button>
+          <span className="flex flex-1 flex-col gap-3">
+            <span className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+              <span className="bold-text">{work.name}</span>
+              {experience.year && (
+                // Uppercase pill (reference's `meta` category tag,
+                // mapped to `work.company` as the closest
+                // analogous "tag" this Sanity schema has).
+                // `tracking-[0.35em]` is the reference's own
+                // ultra-wide pill letter-spacing - no project
+                // token covers spacing this wide (the tightest
+                // named tokens, --tracking-hero/-title, both go
+                // negative), kept as the load-bearing raw value.
+                // text-black, not text-gray: gray only reaches ~4.3:1 on
+                // the white/80 row over a green circle (needs 4.5:1).
+                <span className="inline-flex w-fit items-center rounded-full border border-lightGray px-3 py-1 text-sm uppercase tracking-[0.35em] text-black sm:ml-auto">
+                  {experience.year}
+                </span>
+              )}
+            </span>
+          </span>
+        </button>
+      </h3>
       <AnimatePresence initial={false}>
         {isOpen && (
           <motion.div
@@ -182,12 +193,13 @@ const ExperienceAccordion = ({
                             nested inside the interactive button), so the
                             indent is reproduced manually instead. */}
             <div className="px-6 pb-6 pl-[5.75rem] max-[450px]:px-4 max-[450px]:pl-4">
-              <ul className="list-disc m-0 p-0 text-base min-[2000px]:text-lg">
+              <ul className="list-disc m-0 p-0 text-base xxxl:text-lg">
                 {bullets.map((bullet, bulletIndex) => (
                   // eslint-disable-next-line react/no-array-index-key
                   <li
                     key={bulletIndex}
-                    className="font-normal text-gray leading-body mb-2 last:mb-0"
+                    // text-black for >=4.5:1 over the circles (see pill).
+                    className="font-normal text-black leading-body mb-2 last:mb-0"
                   >
                     {bullet}
                   </li>

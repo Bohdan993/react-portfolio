@@ -14,14 +14,26 @@ import ExperienceAccordion from './ExperienceAccordion';
 // tree (mouse-glow custom properties, reduced-motion branching, the exact
 // shape of the onToggle call).
 
+// Same shapes Skills.jsx passes in: `work` is one entry of a Sanity
+// `experiences` document's `works` array, `experience` is that parent
+// document itself (the pill shows its `year`).
 const defaultWork = {
+    _key: 'work-1',
     name: 'Front End Developer',
     company: 'Norml Studio',
+    description: 'Built forms.\nMaintained WordPress sites.',
+};
+
+const defaultExperience = {
+    _id: 'experience-1',
+    year: '2025 - Present',
+    works: [defaultWork],
 };
 
 function renderAccordion(overrides = {}) {
     const props = {
         work: defaultWork,
+        experience: defaultExperience,
         panelId: 'panel-1',
         isOpen: false,
         onToggle: vi.fn(),
@@ -35,18 +47,18 @@ function renderAccordion(overrides = {}) {
 }
 
 describe('ExperienceAccordion - trigger button', () => {
-    test('renders the role name and the company as an uppercase pill', () => {
+    test('renders the role name and the experience year as an uppercase pill', () => {
         renderAccordion();
 
         expect(screen.getByRole('button', { name: /Front End Developer/ })).toBeInTheDocument();
-        expect(screen.getByText('Norml Studio')).toBeInTheDocument();
+        expect(screen.getByText('2025 - Present')).toBeInTheDocument();
     });
 
-    test('renders no pill at all when work.company is missing', () => {
-        renderAccordion({ work: { name: 'Freelancer' } });
+    test('renders no pill at all when experience.year is missing', () => {
+        renderAccordion({ work: { name: 'Freelancer' }, experience: { _id: 'experience-2', works: [] } });
 
         expect(screen.getByRole('button', { name: 'Freelancer' })).toBeInTheDocument();
-        expect(screen.queryByText('Norml Studio')).not.toBeInTheDocument();
+        expect(screen.queryByText('2025 - Present')).not.toBeInTheDocument();
     });
 
     test('the trigger is a real <button type="button"> wired to panelId via aria-controls', () => {
@@ -109,6 +121,25 @@ describe('ExperienceAccordion - trigger button', () => {
         userEvent.click(button);
 
         expect(onToggle).toHaveBeenCalledTimes(1);
+    });
+
+    // WAI-ARIA APG accordion pattern: the heading wraps the button (a heading
+    // inside a <button> is invalid - buttons only allow phrasing content and
+    // flatten their children's roles). h3 because the Skills section title
+    // is the h2 above it.
+    test('the trigger button sits inside an h3 heading that is named by the role title', () => {
+        renderAccordion();
+
+        const heading = screen.getByRole('heading', { level: 3, name: /Front End Developer/ });
+        const button = screen.getByRole('button', { name: /Front End Developer/ });
+        expect(heading).toContainElement(button);
+    });
+
+    test('no heading element is nested inside the trigger button', () => {
+        renderAccordion();
+
+        const button = screen.getByRole('button', { name: /Front End Developer/ });
+        expect(button.querySelector('h1, h2, h3, h4, h5, h6')).toBeNull();
     });
 });
 
@@ -186,6 +217,28 @@ describe('ExperienceAccordion - reduced motion', () => {
 
         expect(container.querySelector('.animate-ping')).toBeInTheDocument();
     });
+
+    // WCAG 2.2.2 (Pause, Stop, Hide): the decorative ping must stop on its
+    // own instead of looping for as long as the item stays open. jsdom does
+    // not compute Tailwind CSS, so the iteration-count utility is asserted
+    // on the class list (verified as `animation-iteration-count: 3` in a
+    // real browser).
+    test('limits the open-state ping-pulse ring to 3 iterations instead of looping forever', () => {
+        const { container } = renderAccordion({ shouldReduceMotion: false, isOpen: true });
+
+        const ping = container.querySelector('.animate-ping');
+        expect(ping).toHaveClass('[animation-iteration-count:3]');
+    });
+});
+
+describe('ExperienceAccordion - surface', () => {
+    // Owner decision: backdrop-blur is reserved for the navbar; this row
+    // uses a more opaque white surface instead.
+    test('the row uses no backdrop-blur utility', () => {
+        const { container } = renderAccordion();
+
+        expect(container.firstChild.className).not.toMatch(/backdrop-blur/);
+    });
 });
 
 describe('ExperienceAccordion - mouse-follow glow custom properties', () => {
@@ -199,7 +252,12 @@ describe('ExperienceAccordion - mouse-follow glow custom properties', () => {
         return container.firstChild;
     }
 
-    test('moving the mouse over the row sets --glow-x/--glow-y based on cursor position', () => {
+    // Skipped, not deleted: handleMouseMove/handleMouseLeave (and the row's
+    // onMouseMove/onMouseLeave wiring) are currently commented out in
+    // ExperienceAccordion.jsx by the owner's choice, so the glow is disabled
+    // and these two assertions describe behaviour that is switched off. Turn
+    // them back into `test(...)` when the handlers are uncommented.
+    test.skip('moving the mouse over the row sets --glow-x/--glow-y based on cursor position', () => {
         const { container } = renderAccordion({ shouldReduceMotion: false });
         const row = getRow(container);
 
@@ -212,7 +270,7 @@ describe('ExperienceAccordion - mouse-follow glow custom properties', () => {
         expect(row.style.getPropertyValue('--glow-y')).toBe('15px');
     });
 
-    test('the mouse leaving the row clears --glow-x/--glow-y', () => {
+    test.skip('the mouse leaving the row clears --glow-x/--glow-y', () => {
         const { container } = renderAccordion({ shouldReduceMotion: false });
         const row = getRow(container);
 
