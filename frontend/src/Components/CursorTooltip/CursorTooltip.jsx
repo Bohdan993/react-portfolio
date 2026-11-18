@@ -99,9 +99,33 @@ const CursorTooltip = ({ label, children }) => {
   // for the scale entrance/exit below.)
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const tooltipRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const [pointerFine] = useState(prefersFinePointer);
+
+  // The tooltip's size, cached for clampToViewport below rather than read
+  // there: offsetWidth/offsetHeight force a synchronous layout, and that
+  // runs on every mousemove. Measured when the box mounts and again
+  // whenever it resizes (e.g. the web font swapping in) where
+  // ResizeObserver exists; zero while it isn't mounted.
+  const tooltipSizeRef = useRef({ width: 0, height: 0 });
+  const resizeObserverRef = useRef(null);
+  const setTooltipNode = useCallback((node) => {
+    resizeObserverRef.current?.disconnect();
+    resizeObserverRef.current = null;
+    if (!node) {
+      tooltipSizeRef.current = { width: 0, height: 0 };
+      return;
+    }
+
+    const measure = () => {
+      tooltipSizeRef.current = { width: node.offsetWidth, height: node.offsetHeight };
+    };
+    measure();
+    if (typeof ResizeObserver === 'function') {
+      resizeObserverRef.current = new ResizeObserver(measure);
+      resizeObserverRef.current.observe(node);
+    }
+  }, []);
 
   // Clamps against the tooltip's own measured size (once mounted) so a
   // trigger near the right/bottom viewport edge doesn't push the label
@@ -114,9 +138,7 @@ const CursorTooltip = ({ label, children }) => {
       return { x, y };
     }
 
-    const node = tooltipRef.current;
-    const width = node?.offsetWidth ?? 0;
-    const height = node?.offsetHeight ?? 0;
+    const { width, height } = tooltipSizeRef.current;
     const maxX = Math.max(window.innerWidth - width - EDGE_MARGIN, EDGE_MARGIN);
     const maxY = Math.max(window.innerHeight - height - EDGE_MARGIN, EDGE_MARGIN);
 
@@ -212,7 +234,7 @@ const CursorTooltip = ({ label, children }) => {
       <AnimatePresence>
         {visible && (
           <motion.div
-            ref={tooltipRef}
+            ref={setTooltipNode}
             aria-hidden="true"
             className="fixed z-30 whitespace-nowrap rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-black shadow-hover pointer-events-none"
             style={{ left: x, top: y }}

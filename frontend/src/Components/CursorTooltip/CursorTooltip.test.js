@@ -139,3 +139,50 @@ describe('CursorTooltip - Escape to dismiss (WCAG 1.4.13)', () => {
         expect(screen.getByText('React')).toBeInTheDocument();
     });
 });
+
+describe('CursorTooltip - viewport clamping', () => {
+    // jsdom has no layout (offsetWidth/offsetHeight are always 0), so the
+    // tooltip's size is faked through the prototype getters.
+    function stubTooltipSize(width, height) {
+        return {
+            widthGetter: vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(width),
+            heightGetter: vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(height),
+        };
+    }
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    test('keeps the tooltip inside the viewport near the right/bottom edge', async () => {
+        stubFinePointer(true);
+        stubTooltipSize(120, 30);
+        const trigger = renderTooltip();
+
+        fireEvent.mouseEnter(trigger, { clientX: 100, clientY: 100 });
+        fireEvent.mouseMove(trigger, { clientX: window.innerWidth - 10, clientY: window.innerHeight - 10 });
+
+        const tooltip = screen.getByText('React');
+        // EDGE_MARGIN = 8: right/bottom edge minus the tooltip size minus the margin.
+        await waitFor(() => expect(tooltip.style.left).toBe(`${window.innerWidth - 120 - 8}px`));
+        expect(tooltip.style.top).toBe(`${window.innerHeight - 30 - 8}px`);
+    });
+
+    test('mousemove does not read the tooltip size (no forced layout) once it is measured', () => {
+        stubFinePointer(true);
+        const { widthGetter, heightGetter } = stubTooltipSize(120, 30);
+        const trigger = renderTooltip();
+        fireEvent.mouseEnter(trigger, { clientX: 100, clientY: 100 });
+        const widthReads = widthGetter.mock.calls.length;
+        const heightReads = heightGetter.mock.calls.length;
+
+        fireEvent.mouseMove(trigger, { clientX: 150, clientY: 150 });
+        fireEvent.mouseMove(trigger, { clientX: 200, clientY: 200 });
+        fireEvent.mouseMove(trigger, { clientX: 250, clientY: 250 });
+
+        expect(widthGetter.mock.calls.length).toBe(widthReads);
+        expect(heightGetter.mock.calls.length).toBe(heightReads);
+        // ...and not because it was never measured at all.
+        expect(widthReads).toBeGreaterThan(0);
+    });
+});
