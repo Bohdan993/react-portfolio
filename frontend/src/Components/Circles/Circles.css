@@ -1,10 +1,11 @@
-/* Perpetual "float" of the decorative circles (see the Circle component in
-   Circles.jsx). Was a framer-motion `repeat: Infinity` loop, which v6 drives
-   from JS on the main thread every frame for every circle, on- or off-screen.
-   As a CSS animation of transform/opacity only, the browser can run it on the
-   compositor instead. Same motion as before: rest -> drift -> rest over one
-   per-circle duration, easeInOut on each half (framer's easeInOut is exactly
-   CSS ease-in-out), translate before scale (framer's transform order). The
+/* "Float" of the decorative circles (see the Circle component in
+   Circles.jsx): up to 3 cycles, at most 30 s, then the circle rests. Was a
+   framer-motion `repeat: Infinity` loop, which v6 drives from JS on the main
+   thread every frame for every circle, on- or off-screen. As a CSS animation
+   of transform/opacity only, the browser can run it on the compositor
+   instead. Same motion per cycle: rest -> drift -> rest over one per-circle
+   duration, easeInOut on each half (framer's easeInOut is exactly CSS
+   ease-in-out), translate before scale (framer's transform order). The
    per-circle values come from custom properties set inline by Circle. */
 @keyframes circle-float {
   0%,
@@ -19,8 +20,11 @@
   }
 }
 
+/* Finite, not `infinite` (WCAG 2.2.2 Pause, Stop, Hide): Circle passes an
+   iteration count that keeps the whole float within ~30 s. Every cycle ends on
+   the rest keyframe, and `forwards` holds it, so the stop causes no jump. */
 .circle-float {
-  animation: circle-float var(--circle-float-duration) ease-in-out infinite;
+  animation: circle-float var(--circle-float-duration) ease-in-out var(--circle-float-iterations) forwards;
 }
 
 /* Circle never adds the class under reduced motion; this also stops the

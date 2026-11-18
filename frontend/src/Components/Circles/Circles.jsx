@@ -541,6 +541,14 @@ const getDocumentTop = (node) => {
 // already moving by the time it scrolls into view.
 const FLOAT_VISIBILITY_MARGIN = '200px';
 
+// WCAG 2.2.2 (Pause, Stop, Hide): the float stops on its own after about
+// three cycles and never runs longer than ~30 s of on-screen time.
+const FLOAT_MAX_CYCLES = 3;
+const FLOAT_MAX_SECONDS = 30;
+
+const getFloatIterations = (durationSeconds) =>
+    Math.max(1, Math.min(FLOAT_MAX_CYCLES, Math.floor(FLOAT_MAX_SECONDS / durationSeconds)));
+
 // Adapted (technique only, not literal code) from a Next.js/TSX
 // "FloatingBubblesBackground" reference's `<motion.circle>` sub-component:
 // each bubble there fades/scales in from nothing, then drifts forever
@@ -566,7 +574,8 @@ const FLOAT_VISIBILITY_MARGIN = '200px';
 // there's no risk of re-entering the appear branch.
 // (Update: the float phase now runs as a CSS animation - `hasAppeared` adds
 // the `.circle-float` class instead of swapping the `whileInView` target; see
-// `floatStyle` in Circle below.)
+// `floatStyle` in Circle below. It is no longer endless either: it runs up to
+// 3 cycles, at most 30 s, then rests - see getFloatIterations.)
 //
 // Reduced motion: mirrors withMotionWrap.js's own established convention
 // (collapse the initial state to the final value and zero the transition
@@ -722,6 +731,7 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
 
     const floatStyle = {
         '--circle-float-duration': `${duration}s`,
+        '--circle-float-iterations': getFloatIterations(duration),
         '--circle-float-x': `${driftX}px`,
         '--circle-float-y': `${driftY}px`,
         '--circle-rest-opacity': restOpacity,

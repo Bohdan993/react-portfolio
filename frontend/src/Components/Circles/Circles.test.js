@@ -37,9 +37,24 @@ vi.mock('framer-motion', () => {
 import { useReducedMotion } from 'framer-motion';
 // eslint-disable-next-line import/first
 import Circles from './Circles';
+// eslint-disable-next-line import/first
+import { readFileSync } from 'fs';
+
+// Read from disk: Vitest replaces imported .css (even `?raw`) with an empty string.
+const circlesCss = readFileSync(`${__dirname}/Circles.css`, 'utf8');
 
 const ONE_CIRCLE = [['circle-1', 'circle-position-1', 'circle-type-1']];
 const REST_OPACITY_TYPE_1 = 0.27;
+// WCAG 2.2.2: decorative motion must stop on its own; the owner chose about
+// three cycles, never more than ~30 s.
+const MAX_FLOAT_SECONDS = 30;
+const MAX_FLOAT_CYCLES = 3;
+
+// The body of the first CSS rule whose selector is exactly `selector`.
+const cssRuleBody = (selector) => {
+    const start = circlesCss.indexOf(`${selector} {`);
+    return start === -1 ? null : circlesCss.slice(start, circlesCss.indexOf('}', start));
+};
 
 const outerProps = () => motionDivProps.filter((p) => !String(p.className).includes('rounded-full'));
 const innerProps = () => motionDivProps.filter((p) => String(p.className).includes('rounded-full'));
@@ -126,6 +141,42 @@ describe('Circles', () => {
         expect(style['--circle-float-opacity']).toBeCloseTo(REST_OPACITY_TYPE_1 * 0.7);
     });
 
+    test('stops the float after a few cycles, within 30 seconds, for every possible duration', () => {
+        useReducedMotion.mockReturnValue(false);
+        // Math.random drives the 6-12 s duration; cover both ends and the middle.
+        [0, 0.5, 0.6667, 0.9999].forEach((randomValue) => {
+            const randomSpy = vi.spyOn(Math, 'random').mockReturnValue(randomValue);
+            const { unmount } = renderAndFinishEntrance();
+            randomSpy.mockRestore();
+
+            const { style } = lastInnerProps();
+            const durationSeconds = parseFloat(style['--circle-float-duration']);
+            const iterations = Number(style['--circle-float-iterations']);
+            expect(Number.isInteger(iterations)).toBe(true);
+            expect(iterations).toBeGreaterThanOrEqual(1);
+            expect(iterations).toBeLessThanOrEqual(MAX_FLOAT_CYCLES);
+            expect(iterations * durationSeconds).toBeLessThanOrEqual(MAX_FLOAT_SECONDS);
+            unmount();
+        });
+    });
+
+    test('runs the CSS float a finite number of times and holds the rest pose at the end', () => {
+        const floatRule = cssRuleBody('.circle-float');
+
+        expect(floatRule).not.toBeNull();
+        expect(floatRule).not.toMatch(/infinite/);
+        expect(floatRule).toMatch(/var\(--circle-float-iterations\)/);
+        expect(floatRule).toMatch(/\bforwards\b/);
+        // The last keyframe is the rest pose, so stopping causes no jump.
+        expect(circlesCss).toMatch(/0%,\s*100% \{\s*opacity: var\(--circle-rest-opacity\);\s*transform: translate\(0, 0\) scale\(1\);/);
+    });
+
+    test('keeps disabling the CSS float under prefers-reduced-motion', () => {
+        const reducedMotionBlock = circlesCss.slice(circlesCss.indexOf('@media (prefers-reduced-motion: reduce)'));
+
+        expect(reducedMotionBlock).toMatch(/\.circle-float \{\s*animation: none;/);
+    });
+
     test('pauses the float while the circle is off screen and resumes it when it is back', () => {
         useReducedMotion.mockReturnValue(false);
 
@@ -136,6 +187,19 @@ describe('Circles', () => {
 
         expect(offScreenState).toBe('paused');
         expect(playState()).toBe('running');
+    });
+
+    test('keeps the float class while pausing, so leaving the screen does not restart the cycles', () => {
+        useReducedMotion.mockReturnValue(false);
+
+        renderAndFinishEntrance();
+        const floatClassStates = [];
+        [false, true, false, true].forEach((isOnScreen) => {
+            setOnScreen(isOnScreen);
+            floatClassStates.push(floatClassApplied());
+        });
+
+        expect(floatClassStates).toEqual([true, true, true, true]);
     });
 
     test('stops watching visibility when the circle unmounts', () => {
