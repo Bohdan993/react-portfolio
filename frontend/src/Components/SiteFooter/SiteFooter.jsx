@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { FaGithub, FaLinkedin } from 'react-icons/fa';
 
+import { RoundIconButton } from '../RoundIconButton';
 import './SiteFooter.scss';
 
 // The REAL site footer bar (not to be confused with Container/Footer, which
@@ -80,25 +81,30 @@ const SiteFooter = () => {
                         already-verified-safe token pairing this codebase
                         uses elsewhere (Work.jsx's skill tags, measured
                         4.549:1 in index.css's own comment - well past the
-                        3:1 icon floor and the 4.5:1 text floor both). */}
-                    <a
-                        className="app__site-footer-link flex items-center justify-center w-10 h-10 rounded-full text-white transition-[background-color,color] duration-base ease-standard hover:bg-secondary-light hover:text-secondary-dark"
+                        3:1 icon floor and the 4.5:1 text floor both).
+                        UPDATE: the icons now use the shared RoundIconButton look
+                        (white disc, green icon, accent-fill hover), so the
+                        colors reasoned about above no longer apply here. */}
+                    <RoundIconButton
+                        as="a"
+                        className="app__site-footer-link"
                         href="https://github.com/bohdan993"
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="GitHub"
+                        label={t('a11y.opens_new_tab', '{{label}} (opens in a new tab)', { label: 'GitHub' })}
                     >
-                        <FaGithub className="w-6 h-6" />
-                    </a>
-                    <a
-                        className="app__site-footer-link flex items-center justify-center w-10 h-10 rounded-full text-white transition-[background-color,color] duration-base ease-standard hover:bg-secondary-light hover:text-secondary-dark"
+                        <FaGithub aria-hidden="true" />
+                    </RoundIconButton>
+                    <RoundIconButton
+                        as="a"
+                        className="app__site-footer-link"
                         href="https://www.linkedin.com/in/bohdan-trush-2a677620a/"
                         target="_blank"
                         rel="noreferrer"
-                        aria-label="LinkedIn"
+                        label={t('a11y.opens_new_tab', '{{label}} (opens in a new tab)', { label: 'LinkedIn' })}
                     >
-                        <FaLinkedin className="w-6 h-6" />
-                    </a>
+                        <FaLinkedin aria-hidden="true" />
+                    </RoundIconButton>
                 </div>
             </div>
         </footer>

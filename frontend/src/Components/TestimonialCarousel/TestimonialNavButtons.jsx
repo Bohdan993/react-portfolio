@@ -1,6 +1,7 @@
 import React from 'react';
 import { HiChevronLeft, HiChevronRight } from 'react-icons/hi';
 import { useTranslation } from 'react-i18next';
+import { RoundIconButton } from '../RoundIconButton';
 
 // Extracted verbatim out of TestimonialCarousel.jsx (same classNames, icons,
 // aria-labels, and `.app__testimonial-nav-btn` focus-ring convention) so it
@@ -34,24 +35,24 @@ const TestimonialNavButtons = ({ handlePrev, handleNext, controls }) => {
 
     return (
         <div className="app__flex flex-row">
-            <button
-                type="button"
-                className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
-                aria-label={t('a11y.previous_testimonial', 'Previous testimonial')}
+            <RoundIconButton
+                size="lg"
+                className="app__testimonial-nav-btn m-4"
+                label={t('a11y.previous_testimonial', 'Previous testimonial')}
                 aria-controls={controls}
                 onClick={handlePrev}
             >
-                <HiChevronLeft />
-            </button>
-            <button
-                type="button"
-                className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
-                aria-label={t('a11y.next_testimonial', 'Next testimonial')}
+                <HiChevronLeft aria-hidden="true" />
+            </RoundIconButton>
+            <RoundIconButton
+                size="lg"
+                className="app__testimonial-nav-btn m-4"
+                label={t('a11y.next_testimonial', 'Next testimonial')}
                 aria-controls={controls}
                 onClick={handleNext}
             >
-                <HiChevronRight />
-            </button>
+                <HiChevronRight aria-hidden="true" />
+            </RoundIconButton>
         </div>
     );
 };

@@ -89,12 +89,12 @@ describe('Navbar landmark and contrast', () => {
         expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
     });
 
-    test('the open-menu icon is dark on the green button (white was ~2.3:1)', () => {
+    test('the open-menu icon is secondary-dark on a white disc (~5:1), the shared round-button look', () => {
         render(<Navbar />);
 
-        const icon = screen.getByRole('button', { name: 'Open menu' }).querySelector('svg');
-        expect(icon).toHaveClass('text-text-on-accent');
-        expect(icon).not.toHaveClass('text-white');
+        const button = screen.getByRole('button', { name: 'Open menu' });
+        expect(button).toHaveClass('bg-white', 'text-secondary-dark');
+        expect(button).not.toHaveClass('text-white');
     });
 
     test('the close icon and drawer-link hover use passing color pairs', async () => {
@@ -102,9 +102,9 @@ describe('Navbar landmark and contrast', () => {
         userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
         const dialog = await screen.findByRole('dialog', { name: 'Menu' });
 
-        const closeIcon = screen.getByRole('button', { name: 'Close menu' }).querySelector('svg');
-        expect(closeIcon).toHaveClass('text-secondary-dark');
-        expect(closeIcon).not.toHaveClass('text-secondary');
+        const closeButton = screen.getByRole('button', { name: 'Close menu' });
+        expect(closeButton).toHaveClass('text-secondary-dark');
+        expect(closeButton).not.toHaveClass('text-secondary');
 
         dialog.querySelectorAll('a').forEach((link) => {
             expect(link).toHaveClass('hover:bg-secondary-dark', 'hover:text-white');

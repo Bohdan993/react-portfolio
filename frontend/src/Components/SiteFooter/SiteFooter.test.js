@@ -4,13 +4,18 @@ import { render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key, options) => {
+        t: (key, defaultValueOrOptions, options) => {
             if (key === 'bohdan') {
                 return 'Bohdan Trush';
             }
 
             if (key === 'footer_copyright') {
-                return `Copyright © ${options.year} ${options.name}. All rights reserved.`;
+                return `Copyright © ${defaultValueOrOptions.year} ${defaultValueOrOptions.name}. All rights reserved.`;
+            }
+
+            // Default-value form: return the English default with {{placeholders}} filled in.
+            if (typeof defaultValueOrOptions === 'string') {
+                return defaultValueOrOptions.replace(/{{\s*(\w+)\s*}}/g, (_, name) => options[name]);
             }
 
             return key;
@@ -40,7 +45,7 @@ describe('SiteFooter', () => {
     test('GitHub link points to the real profile and opens in a new tab', () => {
         render(<SiteFooter />);
 
-        const githubLink = screen.getByRole('link', { name: 'GitHub' });
+        const githubLink = screen.getByRole('link', { name: 'GitHub (opens in a new tab)' });
         expect(githubLink).toHaveAttribute('href', 'https://github.com/bohdan993');
         expect(githubLink).toHaveAttribute('target', '_blank');
         expect(githubLink).toHaveAttribute('rel', 'noreferrer');
@@ -49,13 +54,22 @@ describe('SiteFooter', () => {
     test('LinkedIn link points to the real profile and opens in a new tab', () => {
         render(<SiteFooter />);
 
-        const linkedinLink = screen.getByRole('link', { name: 'LinkedIn' });
+        const linkedinLink = screen.getByRole('link', { name: 'LinkedIn (opens in a new tab)' });
         expect(linkedinLink).toHaveAttribute(
             'href',
             'https://www.linkedin.com/in/bohdan-trush-2a677620a/'
         );
         expect(linkedinLink).toHaveAttribute('target', '_blank');
         expect(linkedinLink).toHaveAttribute('rel', 'noreferrer');
+    });
+
+    test('both social links announce that they open in a new tab', () => {
+        render(<SiteFooter />);
+
+        screen.getAllByRole('link').forEach((link) => {
+            expect(link).toHaveAttribute('target', '_blank');
+            expect(link).toHaveAccessibleName(/\(opens in a new tab\)$/);
+        });
     });
 
     test('all social links are real, focusable anchors with no disabled state', () => {

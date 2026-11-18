@@ -33,8 +33,8 @@ describe('TestimonialNavButtons icon colors', () => {
             renderButtons();
 
             const button = screen.getByRole('button', { name });
-            expect(button).toHaveClass('[&>svg]:text-secondary-dark');
-            expect(button).not.toHaveClass('[&>svg]:text-secondary');
+            expect(button).toHaveClass('text-secondary-dark');
+            expect(button).not.toHaveClass('text-secondary');
         },
     );
 });

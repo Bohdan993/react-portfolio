@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import {HiMenuAlt4, HiX} from 'react-icons/hi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LanguageSelect } from '../../Components/LanguageSelect';
+import { RoundIconButton } from '../../Components/RoundIconButton';
 import './Navbar.scss';
 import { images } from '../../Constants';
 import { useTranslation } from "react-i18next";
@@ -113,7 +114,7 @@ const Navbar = ({ active }) => {
             className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
         >
             <div
-                className="app__navbar-logo flex justify-start items-center"
+                className="app__navbar-logo shrink-0 flex justify-start items-center"
             >
                 <img
                     className="w-[90px] xxxl:w-[180px]"
@@ -140,10 +141,10 @@ const Navbar = ({ active }) => {
                     return (
                     <li
                         key={item.id}
-                        className={`app__flex p-text mx-4 cursor-pointer${isActive ? ' active' : ''}`}
+                        className={`app__flex p-text mx-2 xl:mx-4 cursor-pointer${isActive ? ' active' : ''}`}
                     >
                         <a
-                            className="app__navbar-link relative inline-block py-2 px-4 no-underline uppercase font-semibold text-black xxxl:py-4 xxxl:px-8"
+                            className="app__navbar-link relative inline-block whitespace-nowrap py-2 px-4 no-underline uppercase font-semibold text-black xxxl:py-4 xxxl:px-8"
                             href={`#${item.id}`}
                             aria-current={isActive ? 'location' : undefined}
                         >
@@ -162,18 +163,16 @@ const Navbar = ({ active }) => {
             <div
                 className="app__navbar-menu relative flex justify-center items-center lg:hidden"
             >
-                <button
-                    type="button"
-                    className="app__navbar-menu-btn_open bg-secondary border-none p-0 [font:inherit] w-10 h-10 rounded-full flex justify-center items-center cursor-pointer"
-                    aria-label={t('a11y.open_menu', 'Open menu')}
+                <RoundIconButton
+                    className="app__navbar-menu-btn_open"
+                    label={t('a11y.open_menu', 'Open menu')}
                     aria-expanded={toggle}
                     aria-controls={MOBILE_MENU_ID}
                     ref={toggleRef}
                     onClick={()=>setToggle(true)}
                 >
-                    {/* Dark icon on the green fill (text-on-accent, ~4.5:1); white measured ~2.3:1. */}
-                    <HiMenuAlt4 className="w-[60%] h-[60%] text-text-on-accent"></HiMenuAlt4>
-                </button>
+                    <HiMenuAlt4 aria-hidden="true" />
+                </RoundIconButton>
                 {createPortal(
                     <AnimatePresence>
                         {toggle && (
@@ -245,16 +244,14 @@ const Navbar = ({ active }) => {
                                         aria-hidden="true"
                                         className="absolute top-1/3 -left-10 w-40 h-40 rounded-full bg-[linear-gradient(to_left,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))] opacity-[0.14] blur-xl pointer-events-none"
                                     />
-                                    <button
-                                        type="button"
-                                        className="app__navbar-menu-btn_close bg-transparent border-none p-0 [font:inherit] cursor-pointer"
-                                        aria-label={t('a11y.close_menu', 'Close menu')}
+                                    <RoundIconButton
+                                        className="app__navbar-menu-btn_close m-2"
+                                        label={t('a11y.close_menu', 'Close menu')}
                                         ref={closeRef}
                                         onClick={()=>setToggle(false)}
                                     >
-                                        {/* secondary-dark on white ~5.4:1 (text-secondary was ~2.3:1). */}
-                                        <HiX className="w-8 h-8 text-secondary-dark my-2 mx-4"></HiX>
-                                    </button>
+                                        <HiX aria-hidden="true" />
+                                    </RoundIconButton>
                                     <ul
                                         className="app__navbar-links flex flex-col justify-start items-start h-full w-full m-0 p-0 list-none"
                                     >
