@@ -189,6 +189,10 @@ const Header = () => {
           className="w-full object-contain z-[1] max-w-full"
           src={images.profile}
           alt="Profile"
+          width={528}
+          height={658}
+          decoding="async"
+          fetchpriority="high"
         ></img>
 
         {/* <motion.img

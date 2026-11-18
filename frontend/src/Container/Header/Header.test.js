@@ -72,3 +72,31 @@ describe('Header hero reveal', () => {
         expect(portraitColumn.whileInView).toEqual({ opacity: 1 });
     });
 });
+
+describe('Header hero portrait (LCP image)', () => {
+    test('serves the WebP from a stable, preloadable URL', () => {
+        const { getByAltText } = render(<Header />);
+
+        expect(getByAltText('Profile')).toHaveAttribute('src', '/images/profile.webp');
+    });
+
+    test('reserves its intrinsic size so it causes no layout shift', () => {
+        const { getByAltText } = render(<Header />);
+
+        const portrait = getByAltText('Profile');
+        expect(portrait).toHaveAttribute('width', '528');
+        expect(portrait).toHaveAttribute('height', '658');
+    });
+
+    test('is fetched with high priority, decoded off the main thread and never lazy-loaded', () => {
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const { getByAltText } = render(<Header />);
+
+        const portrait = getByAltText('Profile');
+        expect(portrait).toHaveAttribute('fetchpriority', 'high');
+        expect(portrait).toHaveAttribute('decoding', 'async');
+        expect(portrait).not.toHaveAttribute('loading');
+        expect(consoleError).not.toHaveBeenCalled();
+        consoleError.mockRestore();
+    });
+});

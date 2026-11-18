@@ -23,7 +23,6 @@ import about02 from '../Assets/about02.png';
 import about03 from '../Assets/about03.png';
 import about04 from '../Assets/about04.png';
 
-import profile from '../Assets/profile.png';
 import circle from '../Assets/circle.svg';
 import btLogo from '../Assets/bt-logo.svg';
 
@@ -34,6 +33,10 @@ import bolt from '../Assets/bolt.png';
 import nb from '../Assets/nb.png';
 import skype from '../Assets/skype.png';
 import spotify from '../Assets/spotify.png';
+
+// Hero portrait (the LCP image) lives in public/ rather than being imported,
+// so it keeps a stable, unhashed URL that index.html can preload.
+const profile = '/images/profile.webp';
 
 const images = {
   email,
