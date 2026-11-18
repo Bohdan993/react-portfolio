@@ -148,25 +148,25 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
 
 ## ⚪ Low
 
-- [ ] **[Perf] 33 image imports in `src/Constants/images.js`, only 2 used.** That's about 3.3 MB of unused PNGs in `dist`.
-- [ ] **[Perf] Stale CRA `build/` folder** (614 KB JS + 5 MB `.map`). Confirm the deploy serves `dist/`.
-- [ ] **[Perf] Unused dependencies.** `react-tooltip` and `web-vitals` are unused, and the testing libraries are listed under `dependencies`.
-- [ ] **[Perf] `transition-all` on the Work cards** (`Work.jsx:148`).
-- [ ] **[A11y] Weak `alt` text.** `alt="logo"` (`Navbar.jsx:58`), `alt="Profile"` (`Header.jsx:189`). Avatars and skill icons should use `alt=""`.
-- [ ] **[A11y] New-tab links don't say they open a new tab** (`Work.jsx`, `SiteFooter.jsx:87,96`).
-- [ ] **[A11y] Wrong `aria-current` value.** It uses `"page"`; in-page sections should use `"location"` (`Navbar.jsx:85`, `Navigation.jsx:39`).
-- [ ] **[A11y] Status changes aren't announced.**
+- [x] **[Perf] 33 image imports in `src/Constants/images.js`, only 2 used.** That's about 3.3 MB of unused PNGs in `dist`.
+- [x] **[Perf] Stale CRA `build/` folder** (614 KB JS + 5 MB `.map`). Confirm the deploy serves `dist/`.
+- [x] **[Perf] Unused dependencies.** `react-tooltip` and `web-vitals` are unused, and the testing libraries are listed under `dependencies`.
+- [x] **[Perf] `transition-all` on the Work cards** (`Work.jsx:148`).
+- [x] **[A11y] Weak `alt` text.** `alt="logo"` (`Navbar.jsx:58`), `alt="Profile"` (`Header.jsx:189`). Avatars and skill icons should use `alt=""`.
+- [x] **[A11y] New-tab links don't say they open a new tab** (`Work.jsx`, `SiteFooter.jsx:87,96`).
+- [x] **[A11y] Wrong `aria-current` value.** It uses `"page"`; in-page sections should use `"location"` (`Navbar.jsx:85`, `Navigation.jsx:39`).
+- [x] **[A11y] Status changes aren't announced.**
   - Loading and error messages have no `role="status"`/`"alert"` (About, Work, Skills).
   - The Work filter result count isn't announced.
-- [ ] **[Visual] Leftover files.**
+- [x] **[Visual] Leftover files.**
   - Unused logos (`logo.png`/`logo.svg` "MICAEL" template, `logo-no-background.*`) and backgrounds (`bgIMG`, `bgWhite`).
   - `about01-04` and the brand logos sit behind commented-out code.
   - CRA `README.md`, an empty `ErrorBoundary.css`, and the CRA comment in `index.html`.
-- [ ] **[Visual] Animation values aren't from tokens.** The easing `[0.22,1,0.36,1]` is repeated in `Header.jsx`, `About.jsx` and `Skills.jsx` instead of using `--ease-emphasis`, and durations are written two different ways.
-- [ ] **[Visual] Round icon buttons don't match.** There are four size/color variants (`TestimonialNavButtons`, `Work`, `Navbar`, `SiteFooter`).
-- [ ] **[Visual] One radius is off the scale.** `xxxl:rounded-2xl` (`Work.jsx:148`). `--font-size-xs` and `--radius-sm` are defined but unused.
-- [ ] **[Visual] Menu order doesn't match the page.** The nav goes Home → About → Portfolio, but the page shows Work before About, and there's no Testimonial link (`Navbar.jsx:41-47`).
-- [ ] **[Read] Accordion comment doesn't match the code.** It says the pill shows the company, but it renders the year, and the company is never shown (`ExperienceAccordion.jsx:33,143`).
+- [x] **[Visual] Animation values aren't from tokens.** The easing `[0.22,1,0.36,1]` is repeated in `Header.jsx`, `About.jsx` and `Skills.jsx` instead of using `--ease-emphasis`, and durations are written two different ways.
+- [x] **[Visual] Round icon buttons don't match.** There are four size/color variants (`TestimonialNavButtons`, `Work`, `Navbar`, `SiteFooter`).
+- [x] **[Visual] One radius is off the scale.** `xxxl:rounded-2xl` (`Work.jsx:148`). `--font-size-xs` and `--radius-sm` are defined but unused.
+- [x] **[Visual] Menu order doesn't match the page.** The nav goes Home → About → Portfolio, but the page shows Work before About, and there's no Testimonial link (`Navbar.jsx:41-47`).
+- [x] **[Read] Accordion comment doesn't match the code.** It says the pill shows the company, but it renders the year, and the company is never shown (`ExperienceAccordion.jsx:33,143`).
 
 ## Already in good shape
 - `lang` updates when the language changes.
