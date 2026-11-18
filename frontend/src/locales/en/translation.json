@@ -30,6 +30,58 @@
     "contact_name": "Your name",
     "contact_email": "Your email",
     "contact_message": "Your message",
-    "skip_to_content": "Skip to content"
+    "skip_to_content": "Skip to content",
+    "main_navigation": "Main navigation",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
+  },
+  "header": {
+    "cta": "Let's talk",
+    "portrait_alt": "Portrait of Bohdan Trush",
+    "role_prefix": "A",
+    "role_from": "from"
+  },
+  "about_section": {
+    "error": "Something went wrong",
+    "loading": "Loading",
+    "heading_intro": "I know that",
+    "heading_good_design": "Good Design",
+    "heading_means": "means",
+    "heading_good_business": "Good Business"
+  },
+  "errors": {
+    "boom": "BOOM!",
+    "something_wrong": "something has gone terribly wrong",
+    "specialists_on_it": "(but we have already set specialists to fix it)"
+  },
+  "skills_section": {
+    "heading_lead": "Skills &",
+    "heading_accent": "Experience",
+    "load_error": "Something went wrong loading skills and experience. Please try again later."
+  },
+  "testimonial": {
+    "heading": "Testimonial",
+    "load_error": "Something went wrong loading testimonials. Please try again later."
+  },
+  "work": {
+    "filter_all": "All",
+    "filter_emails": "Emails",
+    "load_error": "Something went wrong loading these projects. Please try again later."
+  },
+  "contact": {
+    "eyebrow": "Contact Me",
+    "heading": "I Want To Hear",
+    "heading_highlight": "From You",
+    "intro": "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.",
+    "email_label": "Email",
+    "placeholder_name": "Your Name",
+    "placeholder_email": "Your Email",
+    "placeholder_message": "Your Message",
+    "submit": "Send Message",
+    "sending": "Sending...",
+    "error_required": "Please fill in your name, email, and message.",
+    "error_email": "Please provide a valid email address.",
+    "error_generic": "Something went wrong. Please try again later.",
+    "success": "Thank you for getting in touch!"
   }
 }

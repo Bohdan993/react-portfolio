@@ -30,6 +30,56 @@
         "contact_name": "Ваше ім'я",
         "contact_email": "Ваша електронна пошта",
         "contact_message": "Ваше повідомлення",
-        "skip_to_content": "Перейти до вмісту"
+        "skip_to_content": "Перейти до вмісту",
+        "main_navigation": "Головна навігація",
+        "open_menu": "Відкрити меню",
+        "close_menu": "Закрити меню"
+    },
+    "header": {
+        "cta": "Поговорімо",
+        "portrait_alt": "Портрет Богдана Труша"
+    },
+    "about_section": {
+        "error": "Щось пішло не так",
+        "loading": "Завантаження…",
+        "heading_intro": "Я знаю, що",
+        "heading_good_design": "хороший дизайн",
+        "heading_means": "означає",
+        "heading_good_business": "успішний бізнес"
+    },
+    "errors": {
+        "boom": "БАБАХ!",
+        "something_wrong": "щось пішло геть не так",
+        "specialists_on_it": "(але ми вже відправили фахівців усе лагодити)"
+    },
+    "skills_section": {
+        "heading_lead": "Навички та",
+        "heading_accent": "досвід",
+        "load_error": "Не вдалося завантажити навички та досвід. Спробуйте пізніше."
+    },
+    "testimonial": {
+        "heading": "Відгуки",
+        "load_error": "Не вдалося завантажити відгуки. Спробуйте пізніше."
+    },
+    "work": {
+        "filter_all": "Усі",
+        "filter_emails": "Email-розсилки",
+        "load_error": "Не вдалося завантажити проєкти. Спробуйте пізніше."
+    },
+    "contact": {
+        "eyebrow": "Зв'яжіться зі мною",
+        "heading": "Буду радий",
+        "heading_highlight": "почути вас",
+        "intro": "Маєте ідею проєкту чи просто хочете привітатися? Напишіть мені нижче — я відповім якнайшвидше.",
+        "email_label": "Ел. пошта",
+        "placeholder_name": "Ваше ім'я",
+        "placeholder_email": "Ваша ел. пошта",
+        "placeholder_message": "Ваше повідомлення",
+        "submit": "Надіслати",
+        "sending": "Надсилання...",
+        "error_required": "Будь ласка, вкажіть ім'я, ел. пошту та повідомлення.",
+        "error_email": "Будь ласка, вкажіть коректну адресу ел. пошти.",
+        "error_generic": "Щось пішло не так. Спробуйте, будь ласка, пізніше.",
+        "success": "Дякую, що написали!"
     }
 }
