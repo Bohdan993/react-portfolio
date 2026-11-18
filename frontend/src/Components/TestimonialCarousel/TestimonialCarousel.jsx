@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { CAROUSEL_REGION_ATTRIBUTE } from './useTestimonialCarousel';
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
@@ -205,8 +207,9 @@ const testimonialSlideVariants = {
 // mobile only ever needs the center/highlighted styling, side-card-only
 // concerns like the left/right gradient overlays don't apply) rather than
 // share it, trading a little duplication for zero risk to the desktop card.
-const TestimonialCardMobile = ({ item, direction, shouldReduceMotion }) => (
+const TestimonialCardMobile = ({ item, direction, shouldReduceMotion, slideProps }) => (
     <motion.div
+        {...slideProps}
         custom={{ direction, shouldReduceMotion }}
         variants={testimonialSlideVariants}
         initial="enter"
@@ -290,11 +293,28 @@ const TestimonialDivider = () => {
 // bg-secondary/border-secondary fill doesn't make the added shadow read as
 // redundant/heavy - it's the same depth cue at the same weight as the two
 // existing showcase-card types, just previously missing here.
-const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
+const TestimonialCard = ({ item, isCenter, shouldReduceMotion, slideProps }) => {
     const isPresent = useIsPresent();
+    const cardRef = useRef(null);
+
+    // The blurred side cards repeat quotes that aren't the current slide, so
+    // they're hidden from assistive tech (aria-hidden below) and made inert
+    // (not focusable, not searchable). Set imperatively because React 17
+    // doesn't know the `inert` prop. A card keeps its key while it moves
+    // between slots, so this re-runs whenever it becomes / stops being center.
+    useEffect(() => {
+        if (isCenter) {
+            cardRef.current.removeAttribute('inert');
+        } else {
+            cardRef.current.setAttribute('inert', '');
+        }
+    }, [isCenter]);
 
     return (
         <motion.div
+            {...slideProps}
+            ref={cardRef}
+            aria-hidden={isCenter ? undefined : 'true'}
             layout
             initial={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -392,20 +412,59 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion }) => {
 // handed - no behavior change to the sliding/AnimatePresence mechanics below.
 const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
     const shouldReduceMotion = useReducedMotion();
+    const { t } = useTranslation();
+
+    // Used by the mobile single-card slide and the live region below -
+    // resolves correctly whether `visibleItems` has 3 slots
+    // (left/center/right) or just 1 (the `showSideCards === false`
+    // sparse-dataset branch in useTestimonialCarousel.js), since both always
+    // label the active item `position: 'center'`.
+    const centerItem = visibleItems.find((item) => item.position === 'center') ?? visibleItems[0];
+    const centerId = centerItem?.id;
+
+    // The live region stays empty until the visitor actually changes the
+    // slide, so the first render (and page load) announces nothing.
+    const initialCenterIdRef = useRef(centerId);
+    const [hasNavigated, setHasNavigated] = useState(false);
+    useEffect(() => {
+        if (initialCenterIdRef.current === undefined) {
+            initialCenterIdRef.current = centerId;
+        } else if (centerId !== initialCenterIdRef.current) {
+            setHasNavigated(true);
+        }
+    }, [centerId]);
 
     if (total === 0) {
         return null;
     }
 
-    // Used by the mobile single-card slide below only - resolves correctly
-    // whether `visibleItems` has 3 slots (left/center/right) or just 1 (the
-    // `showSideCards === false` sparse-dataset branch in
-    // useTestimonialCarousel.js), since both always label the active item
-    // `position: 'center'`.
-    const centerItem = visibleItems.find((item) => item.position === 'center') ?? visibleItems[0];
+    // APG carousel pattern: each card is a "slide" group named by its
+    // position, inside the "carousel" region rendered below.
+    const getSlideProps = (item) => ({
+        role: 'group',
+        'aria-roledescription': t('a11y.slide', 'slide'),
+        'aria-label': t('a11y.slide_position', '{{index}} of {{total}}', { index: item.index + 1, total }),
+    });
+
+    const announcement = hasNavigated
+        ? t('a11y.testimonial_slide_status', 'Testimonial {{index}} of {{total}}: {{name}}', {
+              index: centerItem.index + 1,
+              total,
+              name: centerItem.name,
+          })
+        : '';
 
     return (
-        <>
+        <div
+            role="region"
+            aria-roledescription={t('a11y.carousel', 'carousel')}
+            aria-label={t('a11y.testimonials_carousel', 'Testimonials')}
+            {...{ [CAROUSEL_REGION_ATTRIBUTE]: '' }}
+            className="w-full"
+        >
+            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+                {announcement}
+            </div>
             {/* Desktop (>= md / 768px): the original left/center/right sliding
                 3-up layout, untouched - see this file's header comment for its
                 full history. Simply not rendered below `md` now (was an
@@ -429,6 +488,7 @@ const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
                                             item={item}
                                             isCenter={isCenter}
                                             shouldReduceMotion={shouldReduceMotion}
+                                            slideProps={getSlideProps(item)}
                                         />
                                     </React.Fragment>
                                 );
@@ -456,10 +516,11 @@ const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
                         item={centerItem}
                         direction={direction}
                         shouldReduceMotion={shouldReduceMotion}
+                        slideProps={getSlideProps(centerItem)}
                     />
                 </AnimatePresence>
             </div>
-        </>
+        </div>
     );
 };
 

@@ -13,6 +13,25 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 // remaining header comment for the sparse-dataset (`showSideCards`) and
 // AnimatePresence/key-discipline reasoning that still applies to
 // `visibleItems` here.
+
+// Marks TestimonialCarousel.jsx's root (the carousel region) so the arrow-key
+// handler below can tell which section of the page the carousel lives in.
+export const CAROUSEL_REGION_ATTRIBUTE = 'data-testimonial-carousel';
+
+const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
+
+// True when a keydown target belongs to the carousel: inside the same
+// <section> as the carousel region (which also holds the prev/next buttons)
+// and not a text field, where the arrows must keep moving the caret.
+function isCarouselKeyboardScope(target) {
+    if (!(target instanceof Element) || target.closest(EDITABLE_SELECTOR)) {
+        return false;
+    }
+
+    const section = target.closest('section');
+    return Boolean(section && section.querySelector(`[${CAROUSEL_REGION_ATTRIBUTE}]`));
+}
+
 export default function useTestimonialCarousel(items) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const total = items.length;
@@ -41,17 +60,23 @@ export default function useTestimonialCarousel(items) {
         setCurrentIndex((prev) => (prev - 1 + total) % total);
     }, [total]);
 
-    // Global arrow-key navigation, matching the reference. Verified this
-    // doesn't collide with anything else in the app: the only other
-    // `onKeyDown` in the codebase (Work.jsx's filter chips) is a scoped
-    // per-element handler, not a window-level listener, and nothing else in
-    // src/ attaches a global keydown listener.
+    // Arrow-key navigation, scoped to the carousel: it used to fire for every
+    // ArrowLeft/ArrowRight on the page, so typing in the contact form or
+    // using the language menu also moved the slides. The prev/next buttons
+    // live in Testimonial.jsx's heading row, outside TestimonialCarousel's
+    // region, so the scope is the section that holds both (see
+    // isCarouselKeyboardScope above). Still a window listener because the
+    // hook has no element of its own to attach it to.
     useEffect(() => {
         if (total <= 1) {
             return undefined;
         }
 
         const handleKeyDown = (event) => {
+            if (event.defaultPrevented || !isCarouselKeyboardScope(event.target)) {
+                return;
+            }
+
             if (event.key === 'ArrowLeft') {
                 handlePrev();
             } else if (event.key === 'ArrowRight') {
@@ -68,17 +93,19 @@ export default function useTestimonialCarousel(items) {
             return [];
         }
 
+        // `index` (0-based position in `items`) lets TestimonialCarousel label
+        // each slide "N of total" without being handed `currentIndex`.
         if (!showSideCards) {
-            return [{ ...items[currentIndex], position: 'center' }];
+            return [{ ...items[currentIndex], position: 'center', index: currentIndex }];
         }
 
         const leftIndex = (currentIndex - 1 + total) % total;
         const rightIndex = (currentIndex + 1) % total;
 
         return [
-            { ...items[leftIndex], position: 'left' },
-            { ...items[currentIndex], position: 'center' },
-            { ...items[rightIndex], position: 'right' },
+            { ...items[leftIndex], position: 'left', index: leftIndex },
+            { ...items[currentIndex], position: 'center', index: currentIndex },
+            { ...items[rightIndex], position: 'right', index: rightIndex },
         ];
     }, [items, currentIndex, total, showSideCards]);
 

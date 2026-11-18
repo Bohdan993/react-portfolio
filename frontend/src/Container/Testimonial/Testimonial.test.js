@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, within, waitFor, act } from '@testing-library/react';
+import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 const mockTestimonials = [
@@ -209,17 +209,21 @@ describe('Testimonial carousel controls - index navigation', () => {
         expect(within(getCenterCard()).getByText('Company Two')).toBeInTheDocument();
     });
 
-    test('the ArrowRight/ArrowLeft keys also move the centered testimonial (reference-parity keyboard nav)', async () => {
+    test('the ArrowRight/ArrowLeft keys also move the centered testimonial while a carousel control has focus', async () => {
         await renderTestimonialAndWaitForData();
 
         expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+        // The keyboard nav (useTestimonialCarousel.js) only reacts while focus
+        // is inside the testimonial section; userEvent.keyboard types into the
+        // focused element like a real key press.
+        screen.getByRole('button', { name: 'Next testimonial' }).focus();
 
-        fireArrowKey('ArrowRight');
+        userEvent.keyboard('{ArrowRight}');
         await waitFor(() => {
             expect(within(getCenterCard()).getByText('Feedback two')).toBeInTheDocument();
         });
 
-        fireArrowKey('ArrowLeft');
+        userEvent.keyboard('{ArrowLeft}');
         await waitFor(() => {
             expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
         });
@@ -263,17 +267,6 @@ describe('Testimonial carousel - mobile single-card slide', () => {
     });
 });
 
-function fireArrowKey(key) {
-    // Dispatched directly on `window` (not a rendered element) since
-    // TestimonialCarousel's keyboard nav is a window-level listener, not a
-    // per-element onKeyDown - wrapped in act() so the resulting
-    // setCurrentIndex state update is flushed synchronously like a real
-    // browser event would be under userEvent/fireEvent.
-    act(() => {
-        const event = new KeyboardEvent('keydown', { key, bubbles: true });
-        window.dispatchEvent(event);
-    });
-}
 
 describe('Testimonial carousel controls - Enter/Space activation', () => {
     // TestimonialCarousel.jsx attaches no custom onKeyDown handler to these
