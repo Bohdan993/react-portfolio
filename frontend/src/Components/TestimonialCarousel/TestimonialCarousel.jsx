@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { CAROUSEL_REGION_ATTRIBUTE } from './useTestimonialCarousel';
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
@@ -410,7 +409,9 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion, slideProps }) => 
 // the nav buttons rendered next to its heading, above the carousel. This
 // component now just renders the animated card row from whatever state it's
 // handed - no behavior change to the sliding/AnimatePresence mechanics below.
-const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
+// `id` goes on the carousel region so the external prev/next buttons can
+// reference it with aria-controls.
+const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
     const shouldReduceMotion = useReducedMotion();
     const { t } = useTranslation();
 
@@ -456,10 +457,10 @@ const TestimonialCarousel = ({ visibleItems, total, direction = 1 }) => {
 
     return (
         <div
+            id={id}
             role="region"
             aria-roledescription={t('a11y.carousel', 'carousel')}
             aria-label={t('a11y.testimonials_carousel', 'Testimonials')}
-            {...{ [CAROUSEL_REGION_ATTRIBUTE]: '' }}
             className="w-full"
         >
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">

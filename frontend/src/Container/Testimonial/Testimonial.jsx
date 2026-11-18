@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useMemo} from 'react';
+import React, {useState, useEffect, useMemo, useRef} from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { withMotionWrap, withAppWrap } from '../../HOC';
@@ -9,6 +9,19 @@ import { SectionTitle } from '../../Components/SectionTitle';
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = 'testimonial-heading';
+
+// The carousel region's id, referenced by the prev/next buttons' aria-controls.
+const CAROUSEL_ID = 'testimonial-carousel';
+
+// Space reserved while the testimonials load, so the section doesn't grow
+// (and push the footer down) when the data arrives. Heights measured on the
+// production build with the live Sanity data at its first slide: the region
+// is 411.5px at 390px wide (< sm, it varies with the first quote's wrapping),
+// 299px at 576px (sm) and a constant 449px from md up (fixed 300px-wide
+// cards). The heading row also grows from the h2's height to the nav
+// buttons' (50px + 2 x 16px margin; 100px + 2 x 16px at xxxl) once they appear.
+const PLACEHOLDER_CLASSES = 'w-full h-[411.5px] sm:h-[299px] md:h-[449px]';
+const LOADING_HEADING_ROW_CLASSES = 'min-h-[82px] xxxl:min-h-[132px]';
 
 import './Testimonial.scss';
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
@@ -49,8 +62,15 @@ const classNames = [
 const Testimonial = () => {
     const { t } = useTranslation();
     // const [brands, setBrands] = useState([]);
-    const [testimonials, setTestimonials] = useState([]);
+    // `null` until the fetch settles, so "still loading" and "loaded, but
+    // empty" stay distinguishable (the placeholder below shows only for the first).
+    const [testimonials, setTestimonials] = useState(null);
     const [error, setError] = useState(false);
+    const isLoading = testimonials === null && !error;
+
+    // Holds both the heading row's nav buttons and the carousel - the scope
+    // in which the arrow keys change the slide (see useTestimonialCarousel.js).
+    const keyboardScopeRef = useRef(null);
 
     // Mapped once per `testimonials` change (rather than inline in JSX) so
     // `useTestimonialCarousel` below receives a stable array reference across
@@ -58,7 +78,7 @@ const Testimonial = () => {
     // needlessly recomputing its `visibleItems` memo every render.
     const carouselItems = useMemo(
         () =>
-            testimonials.map((t) => ({
+            (testimonials ?? []).map((t) => ({
                 id: t._id,
                 name: t.name,
                 role: t.company,
@@ -74,7 +94,7 @@ const Testimonial = () => {
     // Calling it here lets the nav buttons (rendered next to the heading,
     // below) and the sliding card row (rendered further down) share the same
     // `currentIndex` - see useTestimonialCarousel.js's own header comment.
-    const { visibleItems, total, handlePrev, handleNext, direction } = useTestimonialCarousel(carouselItems);
+    const { visibleItems, total, handlePrev, handleNext, direction } = useTestimonialCarousel(carouselItems, keyboardScopeRef);
 
     useEffect(()=>{
         const query = '*[_type == "testimonials"]';
@@ -96,33 +116,41 @@ const Testimonial = () => {
 
     return (
         <>
-            {/* Heading + nav buttons share one fixed-position row at the top of
-                the section (per the reference screenshot's layout idea only -
-                NOT its serif heading styling, which this site doesn't use).
-                The buttons no longer live below the card row, so they can't
-                shift position as differently-sized testimonials slide through
-                the center card below - the whole point of this move. Guarded
-                by the same `total > 1` condition TestimonialCarousel's nav
-                buttons used to check internally. */}
-            <div className="w-full flex flex-row items-center justify-between">
-                <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
-                {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} />}
+            {/* Keyboard scope: holds both the nav buttons and the carousel.
+                `contents` gives it no box of its own, so the heading row and
+                carousel stay direct flex items of withMotionWrap's column
+                exactly as before. */}
+            <div ref={keyboardScopeRef} className="contents">
+                {/* Heading + nav buttons share one fixed-position row at the top of
+                    the section (per the reference screenshot's layout idea only -
+                    NOT its serif heading styling, which this site doesn't use).
+                    The buttons no longer live below the card row, so they can't
+                    shift position as differently-sized testimonials slide through
+                    the center card below - the whole point of this move. Guarded
+                    by the same `total > 1` condition TestimonialCarousel's nav
+                    buttons used to check internally. */}
+                <div className={`w-full flex flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
+                    <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
+                    {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} controls={CAROUSEL_ID} />}
+                </div>
+                {error ? (
+                    // Reuses Footer.jsx's established error-message convention
+                    // (bg-white + text-danger + font-bold text-lg chip, verified
+                    // there against index.css's --color-danger token) rather
+                    // than inventing a new error style - see the fetch
+                    // .catch() above. The heading row above stays visible;
+                    // only the data-dependent carousel is swapped out.
+                    <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+                        {t('testimonial.load_error', 'Something went wrong loading testimonials. Please try again later.')}
+                    </p>
+                ) : isLoading ? (
+                    <div aria-hidden="true" data-testid="testimonial-placeholder" className={PLACEHOLDER_CLASSES} />
+                ) : (
+                    testimonials.length > 0 && (
+                        <TestimonialCarousel id={CAROUSEL_ID} visibleItems={visibleItems} total={total} direction={direction} />
+                    )
+                )}
             </div>
-            {error ? (
-                // Reuses Footer.jsx's established error-message convention
-                // (bg-white + text-danger + font-bold text-lg chip, verified
-                // there against index.css's --color-danger token) rather
-                // than inventing a new error style - see the fetch
-                // .catch() above. The heading row above stays visible;
-                // only the data-dependent carousel is swapped out.
-                <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-                    {t('testimonial.load_error', 'Something went wrong loading testimonials. Please try again later.')}
-                </p>
-            ) : (
-                testimonials.length > 0 && (
-                    <TestimonialCarousel visibleItems={visibleItems} total={total} direction={direction} />
-                )
-            )}
             {/* <div
                 className="app__flex flex-wrap w-full mt-8"
             >

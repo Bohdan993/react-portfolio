@@ -39,6 +39,15 @@ describe('TestimonialNavButtons icon colors', () => {
     );
 });
 
+describe('TestimonialNavButtons aria-controls', () => {
+    test('both buttons point at the element id passed as `controls`', () => {
+        render(<TestimonialNavButtons handlePrev={() => {}} handleNext={() => {}} controls="testimonial-carousel" />);
+
+        expect(screen.getByRole('button', { name: 'Previous testimonial' })).toHaveAttribute('aria-controls', 'testimonial-carousel');
+        expect(screen.getByRole('button', { name: 'Next testimonial' })).toHaveAttribute('aria-controls', 'testimonial-carousel');
+    });
+});
+
 describe('TestimonialNavButtons labels', () => {
     test('the prev/next labels are translated via a11y.previous_testimonial / a11y.next_testimonial', () => {
         mockTranslations = {

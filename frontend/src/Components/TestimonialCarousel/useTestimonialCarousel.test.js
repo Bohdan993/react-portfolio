@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import '@testing-library/jest-dom';
 import { render, screen, fireEvent } from '@testing-library/react';
-import useTestimonialCarousel, { CAROUSEL_REGION_ATTRIBUTE } from './useTestimonialCarousel';
+import useTestimonialCarousel from './useTestimonialCarousel';
 
 const items = [
     { id: 't1', name: 'Name One', quote: 'Feedback one' },
@@ -9,21 +9,24 @@ const items = [
     { id: 't3', name: 'Name Three', quote: 'Feedback three' },
 ];
 
-// Mirrors the real page: Testimonial.jsx renders the prev/next buttons in its
-// heading row and the carousel region below it, both inside one <section>
-// (withAppWrap), while the contact form lives in another section.
+// Mirrors the real page: Testimonial.jsx wraps the prev/next buttons (heading
+// row) and the carousel region below them in one keyboard-scope element whose
+// ref it passes to the hook, while the contact form lives in another section.
 function Harness() {
-    const { currentIndex, handlePrev, handleNext } = useTestimonialCarousel(items);
-    const attributes = { [CAROUSEL_REGION_ATTRIBUTE]: '' };
+    const scopeRef = useRef(null);
+    const { currentIndex, handlePrev, handleNext } = useTestimonialCarousel(items, scopeRef);
 
     return (
         <>
             <section>
-                <button type="button" onClick={handlePrev}>Previous testimonial</button>
-                <button type="button" onClick={handleNext}>Next testimonial</button>
-                <input aria-label="Search inside carousel section" />
-                <div {...attributes}>
-                    <output data-testid="current-index">{currentIndex}</output>
+                <button type="button">Outside the carousel scope</button>
+                <div ref={scopeRef}>
+                    <button type="button" onClick={handlePrev}>Previous testimonial</button>
+                    <button type="button" onClick={handleNext}>Next testimonial</button>
+                    <input aria-label="Search inside carousel section" />
+                    <div>
+                        <output data-testid="current-index">{currentIndex}</output>
+                    </div>
                 </div>
             </section>
             <section>
@@ -64,6 +67,16 @@ describe('useTestimonialCarousel arrow-key navigation', () => {
         const input = screen.getByRole('textbox', { name: 'Search inside carousel section' });
 
         fireEvent.keyDown(input, { key: 'ArrowRight' });
+
+        expect(currentIndex()).toBe('0');
+    });
+
+    test('arrow keys on a control in the same section but outside the scope element do not change the slide', () => {
+        render(<Harness />);
+        const outsideButton = screen.getByRole('button', { name: 'Outside the carousel scope' });
+        outsideButton.focus();
+
+        fireEvent.keyDown(outsideButton, { key: 'ArrowRight' });
 
         expect(currentIndex()).toBe('0');
     });

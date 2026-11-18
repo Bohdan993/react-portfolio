@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import '@testing-library/jest-dom';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,12 +29,14 @@ const items = [
 ];
 
 // Same wiring as Testimonial.jsx: one hook call shared by the nav buttons
-// (outside the carousel) and the carousel itself, inside one <section>.
+// (outside the carousel) and the carousel itself, inside one keyboard-scope
+// element whose ref goes to the hook.
 function Harness({ list = items }) {
-    const { visibleItems, total, direction, handlePrev, handleNext } = useTestimonialCarousel(list);
+    const scopeRef = useRef(null);
+    const { visibleItems, total, direction, handlePrev, handleNext } = useTestimonialCarousel(list, scopeRef);
 
     return (
-        <section>
+        <section ref={scopeRef}>
             <button type="button" onClick={handlePrev}>Previous testimonial</button>
             <button type="button" onClick={handleNext}>Next testimonial</button>
             <TestimonialCarousel visibleItems={visibleItems} total={total} direction={direction} />
@@ -59,6 +61,12 @@ describe('TestimonialCarousel - carousel semantics', () => {
         render(<Harness />);
 
         expect(getRegion()).toHaveAttribute('aria-roledescription', 'carousel');
+    });
+
+    test('the region carries the id it is given, so controls can point at it with aria-controls', () => {
+        render(<TestimonialCarousel id="testimonial-carousel" visibleItems={[{ ...items[0], position: 'center', index: 0 }]} total={1} />);
+
+        expect(getRegion()).toHaveAttribute('id', 'testimonial-carousel');
     });
 
     test('the region name and role descriptions are translatable', () => {

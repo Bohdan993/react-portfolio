@@ -230,6 +230,70 @@ describe('Testimonial carousel controls - index navigation', () => {
     });
 });
 
+describe('Testimonial carousel - controls wiring and keyboard scope', () => {
+    test('the prev/next buttons have aria-controls pointing at the carousel region id', async () => {
+        await renderTestimonialAndWaitForData();
+
+        const regionId = screen.getByRole('region', { name: 'Testimonials' }).id;
+
+        expect(regionId).not.toBe('');
+        expect(screen.getByRole('button', { name: 'Previous testimonial' })).toHaveAttribute('aria-controls', regionId);
+        expect(screen.getByRole('button', { name: 'Next testimonial' })).toHaveAttribute('aria-controls', regionId);
+    });
+
+    test('arrow keys in an input or on a button elsewhere on the page do not move the slide', async () => {
+        render(
+            <>
+                <Testimonial />
+                <input aria-label="Elsewhere input" />
+                <button type="button">Elsewhere button</button>
+            </>
+        );
+        await screen.findByTestId('testimonial-card-center');
+
+        screen.getByRole('textbox', { name: 'Elsewhere input' }).focus();
+        userEvent.keyboard('{ArrowRight}');
+        screen.getByRole('button', { name: 'Elsewhere button' }).focus();
+        userEvent.keyboard('{ArrowRight}');
+
+        expect(within(getCenterCard()).getByText('Feedback one')).toBeInTheDocument();
+    });
+});
+
+describe('Testimonial - loading placeholder', () => {
+    const getPlaceholder = () => screen.queryByTestId('testimonial-placeholder');
+
+    test('reserves the carousel space with an aria-hidden placeholder until the data arrives, then shows the carousel', async () => {
+        let resolveTestimonials;
+        client.fetch.mockImplementation(() => new Promise((resolve) => { resolveTestimonials = resolve; }));
+        render(<Testimonial />);
+
+        expect(getPlaceholder()).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.queryByRole('region', { name: 'Testimonials' })).not.toBeInTheDocument();
+
+        resolveTestimonials(mockTestimonials);
+
+        expect(await screen.findByRole('region', { name: 'Testimonials' })).toBeInTheDocument();
+        expect(getPlaceholder()).not.toBeInTheDocument();
+    });
+
+    test('the placeholder is replaced by the error message when loading fails', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Testimonial />);
+
+        await screen.findByRole('alert');
+        expect(getPlaceholder()).not.toBeInTheDocument();
+    });
+
+    test('the placeholder goes away when the dataset is empty', async () => {
+        client.fetch.mockResolvedValue([]);
+        render(<Testimonial />);
+
+        await waitFor(() => expect(getPlaceholder()).not.toBeInTheDocument());
+        expect(screen.queryByRole('region', { name: 'Testimonials' })).not.toBeInTheDocument();
+    });
+});
+
 // Mobile single-card slide (TestimonialCarousel.jsx's `< md` block, added
 // alongside the pre-existing desktop 3-up layout to fix the "looks bad on
 // mobile" report) - mirrors the exact same centered testimonial the desktop

@@ -27,7 +27,9 @@ import { useTranslation } from 'react-i18next';
 // callers render this only when `total > 1` (mirrors the previous inline
 // guard in TestimonialCarousel.jsx and the sparse-dataset handling documented
 // there), so this component itself renders unconditionally once mounted.
-const TestimonialNavButtons = ({ handlePrev, handleNext }) => {
+// `controls` is the id of the carousel region the buttons operate (rendered
+// elsewhere in the tree), exposed to assistive tech via aria-controls.
+const TestimonialNavButtons = ({ handlePrev, handleNext, controls }) => {
     const { t } = useTranslation();
 
     return (
@@ -36,6 +38,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext }) => {
                 type="button"
                 className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
                 aria-label={t('a11y.previous_testimonial', 'Previous testimonial')}
+                aria-controls={controls}
                 onClick={handlePrev}
             >
                 <HiChevronLeft />
@@ -44,6 +47,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext }) => {
                 type="button"
                 className="app__testimonial-nav-btn app__flex w-[50px] h-[50px] rounded-full bg-white border-none cursor-pointer m-4 transition-[background-color] duration-base ease-standard hover:bg-secondary [&>svg]:w-6 [&>svg]:h-6 [&>svg]:text-secondary-dark hover:[&>svg]:text-text-on-accent xxxl:w-[100px] xxxl:h-[100px] xxxl:[&>svg]:w-10 xxxl:[&>svg]:h-10"
                 aria-label={t('a11y.next_testimonial', 'Next testimonial')}
+                aria-controls={controls}
                 onClick={handleNext}
             >
                 <HiChevronRight />

@@ -14,25 +14,23 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 // AnimatePresence/key-discipline reasoning that still applies to
 // `visibleItems` here.
 
-// Marks TestimonialCarousel.jsx's root (the carousel region) so the arrow-key
-// handler below can tell which section of the page the carousel lives in.
-export const CAROUSEL_REGION_ATTRIBUTE = 'data-testimonial-carousel';
-
 const EDITABLE_SELECTOR = 'input, textarea, select, [contenteditable]:not([contenteditable="false"])';
 
-// True when a keydown target belongs to the carousel: inside the same
-// <section> as the carousel region (which also holds the prev/next buttons)
-// and not a text field, where the arrows must keep moving the caret.
-function isCarouselKeyboardScope(target) {
+// True when a keydown target belongs to the carousel: inside the caller's
+// scope element (which holds both the prev/next buttons and the carousel
+// region) and not a text field, where the arrows must keep moving the caret.
+function isCarouselKeyboardScope(target, scopeElement) {
     if (!(target instanceof Element) || target.closest(EDITABLE_SELECTOR)) {
         return false;
     }
 
-    const section = target.closest('section');
-    return Boolean(section && section.querySelector(`[${CAROUSEL_REGION_ATTRIBUTE}]`));
+    return Boolean(scopeElement && scopeElement.contains(target));
 }
 
-export default function useTestimonialCarousel(items) {
+// `keyboardScopeRef`: ref to the element that contains both the prev/next
+// buttons and the carousel. Arrow keys only change the slide while focus is
+// inside it; without it, arrow-key navigation stays off.
+export default function useTestimonialCarousel(items, keyboardScopeRef) {
     const [currentIndex, setCurrentIndex] = useState(0);
     const total = items.length;
     const showSideCards = total >= 3;
@@ -64,16 +62,18 @@ export default function useTestimonialCarousel(items) {
     // ArrowLeft/ArrowRight on the page, so typing in the contact form or
     // using the language menu also moved the slides. The prev/next buttons
     // live in Testimonial.jsx's heading row, outside TestimonialCarousel's
-    // region, so the scope is the section that holds both (see
-    // isCarouselKeyboardScope above). Still a window listener because the
-    // hook has no element of its own to attach it to.
+    // region, so the scope is the caller's element that holds both (see
+    // isCarouselKeyboardScope above). Still a window listener rather than one
+    // on the scope element: React 17 runs its onKeyDown handlers at the root,
+    // after a listener on the scope element would already have fired, so the
+    // `defaultPrevented` check below only sees them from the window.
     useEffect(() => {
         if (total <= 1) {
             return undefined;
         }
 
         const handleKeyDown = (event) => {
-            if (event.defaultPrevented || !isCarouselKeyboardScope(event.target)) {
+            if (event.defaultPrevented || !isCarouselKeyboardScope(event.target, keyboardScopeRef?.current)) {
                 return;
             }
 
@@ -86,7 +86,7 @@ export default function useTestimonialCarousel(items) {
 
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [handleNext, handlePrev, total]);
+    }, [handleNext, handlePrev, total, keyboardScopeRef]);
 
     const visibleItems = useMemo(() => {
         if (total === 0) {
