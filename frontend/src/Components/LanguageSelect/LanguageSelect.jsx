@@ -1,20 +1,20 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import ArrowDropDown from "@material-ui/icons/ArrowDropDown";
-
-import Popover from "@material-ui/core/Popover";
-import List from "@material-ui/core/List";
-import ListItem from "@material-ui/core/ListItem";
-import ListSubheader from "@material-ui/core/ListSubheader";
-import { Button } from "@material-ui/core";
+import { MdArrowDropDown, MdCheck } from "react-icons/md";
 
 import './LanguageSelect.scss';
 
 const languageMap = {
-  en: { label: "EN", dir: "ltr", active: true },
-  uk: { label: "УКР", dir: "ltr", active: false },
+  en: { label: "EN", name: "English", dir: "ltr", active: true },
+  uk: { label: "УКР", name: "Українська", dir: "ltr", active: false },
 };
+
+// Single instance per page (rendered once, in Navbar's desktop row), so static
+// ids are enough to wire aria-controls / aria-labelledby (React 17 has no useId).
+const MENU_ID = "language-select-menu";
+const MENU_LABEL_ID = "language-select-menu-label";
+const LANGUAGE_CODES = Object.keys(languageMap);
 
 
 
@@ -24,67 +24,142 @@ const LanguageSelect = () => {
   const baseLanguage = (i18n.resolvedLanguage || i18n.language || "en").split("-")[0];
   const selected = languageMap[baseLanguage] ? baseLanguage : "en";
 
-  const [menuAnchor, setMenuAnchor] = React.useState(null);
+  const [isOpen, setIsOpen] = React.useState(false);
+  const rootRef = React.useRef(null);
+  const triggerRef = React.useRef(null);
+  const itemRefs = React.useRef({});
 
   React.useEffect(() => {
     document.body.dir = languageMap[selected].dir;
     document.documentElement.lang = selected;
-  }, [menuAnchor, selected]);
+  }, [isOpen, selected]);
+
+  // Menu-button pattern (WAI-ARIA APG): opening moves focus to the checked item.
+  React.useEffect(() => {
+    if (isOpen) {
+      itemRefs.current[selected].focus();
+    }
+  }, [isOpen, selected]);
+
+  React.useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+    const closeOnOutsideClick = (event) => {
+      if (!rootRef.current.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", closeOnOutsideClick);
+    return () => document.removeEventListener("mousedown", closeOnOutsideClick);
+  }, [isOpen]);
+
+  const closeAndFocusTrigger = () => {
+    setIsOpen(false);
+    triggerRef.current.focus();
+  };
+
+  const selectLanguage = (code) => {
+    i18n.changeLanguage(code);
+    closeAndFocusTrigger();
+  };
+
+  const handleTriggerKeyDown = (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setIsOpen(true);
+    }
+  };
+
+  const handleItemKeyDown = (event, code) => {
+    const index = LANGUAGE_CODES.indexOf(code);
+    const focusItemAt = (nextIndex) => {
+      const wrapped = (nextIndex + LANGUAGE_CODES.length) % LANGUAGE_CODES.length;
+      itemRefs.current[LANGUAGE_CODES[wrapped]].focus();
+    };
+
+    switch (event.key) {
+      case "ArrowDown":
+        event.preventDefault();
+        focusItemAt(index + 1);
+        break;
+      case "ArrowUp":
+        event.preventDefault();
+        focusItemAt(index - 1);
+        break;
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        selectLanguage(code);
+        break;
+      case "Escape":
+        event.preventDefault();
+        closeAndFocusTrigger();
+        break;
+      case "Tab":
+        // No preventDefault: closing and refocusing the trigger first lets the
+        // browser's own Tab move on from the trigger, never from a hidden item.
+        closeAndFocusTrigger();
+        break;
+      default:
+        break;
+    }
+  };
 
   // Tailwind migration (step 8a) - `d-flex`/`justify-content-end`/
   // `align-items-center` were dead Bootstrap-style class names with no
   // matching CSS anywhere in this project (no Bootstrap dependency is
   // installed) - replaced with their real Tailwind equivalents below.
-  // `language-select-root` is kept as-is: it's not a styling class of its
-  // own, it's the scoping selector LanguageSelect.scss's MUI overrides key
-  // off (see that file - kept as scoped SCSS rather than moved to inline
-  // Tailwind classes on the MUI <Button>/<ListItem>, because a
-  // same-specificity Tailwind utility class on those components would tie
-  // with MUI's own JSS-injected default hover rules, and JSS inserts its
-  // <style> tags after the page's compiled CSS bundle - so on a cascade tie
-  // MUI's own style would silently win and the Tailwind override would
-  // never render).
+  // `language-select-trigger`/`language-select-item` are scoping hooks for
+  // LanguageSelect.scss's shared focus-ring rule (same approach as
+  // Navbar.scss's `.app__navbar-link`); the text styling mirrors Navbar's
+  // desktop links (16px, semibold, `text-black`).
+  const current = languageMap[selected];
   return (
-      <div className="language-select-root flex justify-end items-center">
-        <Button onClick={({ currentTarget }) => setMenuAnchor(currentTarget)} disableRipple>
-          {languageMap[selected].label}
-          <ArrowDropDown fontSize="small" />
-        </Button>
-        <Popover
-          open={!!menuAnchor}
-          anchorEl={menuAnchor}
-          onClose={() => setMenuAnchor(null)}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "right"
-          }}
-          transformOrigin={{
-            vertical: "top",
-            horizontal: "right"
-          }}
+      <div ref={rootRef} className="language-select-root relative flex justify-end items-center">
+        <button
+          ref={triggerRef}
+          type="button"
+          className="language-select-trigger inline-flex items-center py-2 pl-4 pr-2 text-base leading-body font-semibold text-black cursor-pointer transition-[color] duration-base ease-standard hover:text-secondary-dark xxxl:py-4 xxxl:pl-8 xxxl:pr-4"
+          aria-haspopup="true"
+          aria-expanded={isOpen}
+          aria-controls={MENU_ID}
+          aria-label={`${current.label} (${current.name}). ${t("a11y.change_language", "Change language")}`}
+          onClick={() => setIsOpen((wasOpen) => !wasOpen)}
+          onKeyDown={handleTriggerKeyDown}
         >
-          <div>
-            <List>
-              <ListSubheader>{t("select_language")}</ListSubheader>
-              {Object.keys(languageMap)?.map(item => (
-                <ListItem
-                  className="language-list-item"
-                  button
-                  key={item}
-                  onClick={() => {
-                    i18n.changeLanguage(item);
-                    setMenuAnchor(null);
-                  }}
-                  disableRipple
-                >
-                  <span>
-                    {languageMap[item].label}
-                  </span>
-                </ListItem>
-              ))}
-            </List>
+          {current.label}
+          <MdArrowDropDown aria-hidden="true" className="w-5 h-5" />
+        </button>
+        <div
+          hidden={!isOpen}
+          className="absolute right-0 top-full mt-2 z-[3] min-w-[10rem] py-2 bg-white rounded-md shadow-overlay"
+        >
+          <div id={MENU_LABEL_ID} className="px-4 py-2 text-sm leading-body text-gray">
+            {t("select_language")}
           </div>
-        </Popover>
+          <ul id={MENU_ID} role="menu" aria-labelledby={MENU_LABEL_ID} className="m-0 p-0 list-none">
+            {Object.keys(languageMap)?.map(item => (
+              <li
+                key={item}
+                ref={(node) => { itemRefs.current[item] = node; }}
+                role="menuitemradio"
+                aria-checked={item === selected}
+                lang={item}
+                tabIndex={-1}
+                className="language-select-item flex items-center justify-between gap-4 py-2 px-4 text-base leading-body font-semibold text-black cursor-pointer transition-[background-color] duration-base ease-standard hover:bg-primary"
+                onClick={() => selectLanguage(item)}
+                onKeyDown={(event) => handleItemKeyDown(event, item)}
+              >
+                <span>
+                  {languageMap[item].label}
+                  <span className="sr-only"> ({languageMap[item].name})</span>
+                </span>
+                {item === selected && <MdCheck aria-hidden="true" className="w-4 h-4" />}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
   );
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 // mockI18n is mutated per-test before render(); the useTranslation() mock
 // reads it at call time (during render), so reassigning it in each test
@@ -9,7 +10,11 @@ import { render, screen } from '@testing-library/react';
 let mockI18n = { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() };
 
 vi.mock('react-i18next', () => ({
-    useTranslation: () => ({ t: (key) => key, i18n: mockI18n }),
+    // Echo the key, or the i18next defaultValue (2nd arg) when one is given.
+    useTranslation: () => ({
+        t: (key, defaultValue) => (typeof defaultValue === 'string' ? defaultValue : key),
+        i18n: mockI18n,
+    }),
 }));
 
 // eslint-disable-next-line import/first
@@ -110,5 +115,174 @@ describe('LanguageSelect resolved-language handling', () => {
         render(<LanguageSelect />);
 
         expect(document.documentElement.lang).toBe('uk');
+    });
+});
+
+describe('LanguageSelect menu button', () => {
+    afterEach(() => {
+        setMockI18n({});
+    });
+
+    function getTrigger() {
+        return screen.getByRole('button', { name: /Change language/ });
+    }
+
+    test('trigger exposes a menu popup and an accessible name that says what it does', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+
+        render(<LanguageSelect />);
+
+        const trigger = getTrigger();
+        expect(trigger).toHaveAccessibleName('EN (English). Change language');
+        expect(trigger).toHaveAttribute('aria-haspopup', 'true');
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    test('clicking the trigger toggles aria-expanded and shows the controlled menu', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+
+        userEvent.click(trigger);
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        const menu = screen.getByRole('menu');
+        expect(trigger).toHaveAttribute('aria-controls', menu.id);
+        expect(menu).toHaveAccessibleName('select_language');
+
+        userEvent.click(trigger);
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    test('menu items carry the right lang attribute and checked state for the current language', () => {
+        setMockI18n({ language: 'uk-UA', resolvedLanguage: 'uk-UA' });
+        render(<LanguageSelect />);
+
+        userEvent.click(getTrigger());
+
+        const english = screen.getByRole('menuitemradio', { name: /EN/ });
+        const ukrainian = screen.getByRole('menuitemradio', { name: /УКР/ });
+        expect(english).toHaveAttribute('lang', 'en');
+        expect(ukrainian).toHaveAttribute('lang', 'uk');
+        expect(english).toHaveAttribute('aria-checked', 'false');
+        expect(ukrainian).toHaveAttribute('aria-checked', 'true');
+    });
+
+    test('opening the menu moves focus to the current language item', () => {
+        setMockI18n({ language: 'uk', resolvedLanguage: 'uk' });
+        render(<LanguageSelect />);
+
+        userEvent.click(getTrigger());
+
+        expect(screen.getByRole('menuitemradio', { name: /УКР/ })).toHaveFocus();
+    });
+
+    test('keyboard: Enter opens, arrows move between items, Enter selects, closes and refocuses the trigger', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+
+        userEvent.tab();
+        expect(trigger).toHaveFocus();
+        userEvent.keyboard('{Enter}');
+        expect(screen.getByRole('menuitemradio', { name: /EN/ })).toHaveFocus();
+
+        userEvent.keyboard('{ArrowDown}');
+        expect(screen.getByRole('menuitemradio', { name: /УКР/ })).toHaveFocus();
+        userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('menuitemradio', { name: /EN/ })).toHaveFocus();
+        userEvent.keyboard('{ArrowUp}');
+        expect(screen.getByRole('menuitemradio', { name: /УКР/ })).toHaveFocus();
+
+        userEvent.keyboard('{Enter}');
+
+        expect(mockI18n.changeLanguage).toHaveBeenCalledWith('uk');
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger).toHaveFocus();
+    });
+
+    test('keyboard: Space selects the focused item', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        userEvent.click(getTrigger());
+
+        userEvent.keyboard('{ArrowDown}');
+        userEvent.keyboard(' ');
+
+        expect(mockI18n.changeLanguage).toHaveBeenCalledWith('uk');
+        expect(getTrigger()).toHaveFocus();
+    });
+
+    test('Escape closes the menu without selecting and returns focus to the trigger', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+        userEvent.click(trigger);
+
+        userEvent.keyboard('{Escape}');
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+        expect(mockI18n.changeLanguage).not.toHaveBeenCalled();
+    });
+
+    test('Tab closes the menu without selecting', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+        userEvent.click(trigger);
+
+        userEvent.tab();
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+        expect(mockI18n.changeLanguage).not.toHaveBeenCalled();
+    });
+
+    test('clicking outside closes the menu', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+        userEvent.click(trigger);
+
+        userEvent.click(document.body);
+
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+    });
+
+    test('clicking an item selects it, closes the menu and returns focus to the trigger', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        const trigger = getTrigger();
+        userEvent.click(trigger);
+
+        userEvent.click(screen.getByRole('menuitemradio', { name: /УКР/ }));
+
+        expect(mockI18n.changeLanguage).toHaveBeenCalledWith('uk');
+        expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        expect(trigger).toHaveFocus();
+    });
+
+    test('updates <html lang> after a language is selected', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        // Mirror the real i18n instance: changeLanguage updates the resolved
+        // language that the next render reads.
+        mockI18n.changeLanguage = vi.fn((lng) => {
+            mockI18n.language = lng;
+            mockI18n.resolvedLanguage = lng;
+        });
+        render(<LanguageSelect />);
+        expect(document.documentElement.lang).toBe('en');
+
+        userEvent.click(getTrigger());
+        userEvent.click(screen.getByRole('menuitemradio', { name: /УКР/ }));
+
+        expect(document.documentElement.lang).toBe('uk');
+        expect(getTrigger()).toHaveAccessibleName('УКР (Українська). Change language');
     });
 });

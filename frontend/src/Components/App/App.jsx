@@ -12,7 +12,6 @@ import { Navigation } from '../Navigation';
 import { ScrollProgress } from '../ScrollProgress';
 import { Cursor } from '../Cursor';
 import { SiteFooter } from '../SiteFooter';
-import { createTheme, ThemeProvider } from '@material-ui/core';
 import { MotionConfig } from 'framer-motion';
 
 // Must match the idName passed to each Container's withAppWrap(...) call, AND
@@ -21,39 +20,6 @@ import { MotionConfig } from 'framer-motion';
 // 'home, about, work, ...', out of step with the real render order, which fed
 // Navigation.jsx's scroll-spy dots a non-monotonic sequence.
 const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
-
-const theme = createTheme({
-  typography: {
-      fontFamily: ['DM Sans Variable', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', 'sans-serif'].join(','),
-      fontSize: 16
-  },
-  overrides: {
-      MuiButton: {
-          root: {
-              // ButtonBase.js sets `outline: 0` directly on `.MuiButtonBase-root`
-              // (specificity 0,1,0). A plain `&.Mui-focusVisible` override here only
-              // reaches 0,2,0 (`.MuiButton-root.Mui-focusVisible`), which in practice
-              // still loses to the ButtonBase reset. Chaining `.MuiButtonBase-root`
-              // into the selector pushes this to 0,3,0 so it wins on specificity
-              // alone, regardless of JSS sheet injection order.
-              '&.MuiButtonBase-root.Mui-focusVisible': {
-                  outline: 'var(--focus-ring-width) solid var(--focus-ring-color)',
-                  outlineOffset: 'var(--focus-ring-offset)',
-                  boxShadow: '0 0 0 var(--focus-ring-offset) var(--focus-ring-halo)',
-              },
-          },
-      },
-      MuiListItem: {
-          button: {
-              '&.Mui-focusVisible': {
-                  outline: 'var(--focus-ring-width) solid var(--focus-ring-color)',
-                  outlineOffset: 'var(--focus-ring-offset)',
-                  boxShadow: '0 0 0 var(--focus-ring-offset) var(--focus-ring-halo)',
-              },
-          },
-      },
-  },
-});
 
 function App() {
   const [activeSection, setActiveSection] = useState(SECTION_IDS[0]);
@@ -93,31 +59,29 @@ function App() {
 
   return (
     <ErrorBoundary>
-      <ThemeProvider theme={theme}>
-        {/* Round 4a: framer-motion v6 (v6.2.8+) ships MotionConfig's
-            `reducedMotion="user"` - it reads prefers-reduced-motion itself via
-            useReducedMotion(), so every motion/whileInView prop below is
-            automatically neutralized for users who request reduced motion,
-            with no per-component matchMedia plumbing needed. */}
-        <MotionConfig reducedMotion="user">
-          {/* Tailwind migration (final step) - was the App.scss `.app` class
-              (background-color/font-family/overflow), this file's only
-              consumer of it. */}
-          <div className="bg-primary font-base overflow-hidden">
-            <ScrollProgress/>
-            <Cursor/>
-            <Navigation active={activeSection}/>
-            <Navbar active={activeSection}></Navbar>
-            <Header></Header>
-            <Work></Work>
-            <About></About>
-            <Skills></Skills>
-            <Testimonial></Testimonial>
-            <Footer></Footer>
-            <SiteFooter/>
-          </div>
-        </MotionConfig>
-      </ThemeProvider>
+      {/* Round 4a: framer-motion v6 (v6.2.8+) ships MotionConfig's
+          `reducedMotion="user"` - it reads prefers-reduced-motion itself via
+          useReducedMotion(), so every motion/whileInView prop below is
+          automatically neutralized for users who request reduced motion,
+          with no per-component matchMedia plumbing needed. */}
+      <MotionConfig reducedMotion="user">
+        {/* Tailwind migration (final step) - was the App.scss `.app` class
+            (background-color/font-family/overflow), this file's only
+            consumer of it. */}
+        <div className="bg-primary font-base overflow-hidden">
+          <ScrollProgress/>
+          <Cursor/>
+          <Navigation active={activeSection}/>
+          <Navbar active={activeSection}></Navbar>
+          <Header></Header>
+          <Work></Work>
+          <About></About>
+          <Skills></Skills>
+          <Testimonial></Testimonial>
+          <Footer></Footer>
+          <SiteFooter/>
+        </div>
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

@@ -1,15 +1,20 @@
-.language-select-root {
-    .MuiButton-root {
-        transition: background-color var(--duration-base) var(--ease-standard), color var(--duration-base) var(--ease-standard);
-    }
-    .MuiButton-root:hover {
-        background-color: transparent;
-        color: var(--secondary-color-dark);
-    }
-}
+// Shared focus-ring rule (see src/styles/_focus.scss and Navbar.scss) - kept
+// as SCSS rather than Tailwind focus variants so `:focus-visible` reliably
+// wins over the `:focus:not(:focus-visible)` outline removal.
+@import '../../styles/focus';
 
-.MuiListItem-button.language-list-item {
-    &:hover {
-        background-color: var(--primary-color);
+.language-select-trigger,
+.language-select-item {
+    &:focus {
+        @include focus-ring;
+    }
+
+    &:focus:not(:focus-visible) {
+        outline: none;
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        @include focus-ring;
     }
 }

@@ -21,7 +21,7 @@ const SHARED_CURSOR_CLASSES = 'fixed top-0 left-0 z-20 pointer-events-none round
 // Navbar links, Navigation scroll-spy dots, SiteFooter icons, Work filter
 // chips, Testimonial controls, and Footer links with zero per-component
 // wiring - purely via document-level event delegation.
-const INTERACTIVE_SELECTOR = 'a, button, [role="button"], .MuiButtonBase-root';
+const INTERACTIVE_SELECTOR = 'a, button, [role="button"]';
 
 const prefersFinePointer = () =>
   typeof window !== 'undefined'
