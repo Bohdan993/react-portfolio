@@ -10,16 +10,25 @@ const languageMap = {
   uk: { label: "УКР", name: "Українська", dir: "ltr", active: false },
 };
 
-// Single instance per page (rendered once, in Navbar's desktop row), so static
-// ids are enough to wire aria-controls / aria-labelledby (React 17 has no useId).
-const MENU_ID = "language-select-menu";
-const MENU_LABEL_ID = "language-select-menu-label";
 const LANGUAGE_CODES = Object.keys(languageMap);
+// Navbar renders two instances (desktop row + mobile drawer), so the ids that
+// wire aria-controls / aria-labelledby must be unique per instance. React 17
+// has no useId, hence a module counter read once per instance.
+let instanceCount = 0;
 
 
 
-const LanguageSelect = () => {
+// `menuClassName` positions the popup; the default opens it below the trigger,
+// right-aligned (desktop row). The mobile drawer passes its own position.
+const LanguageSelect = ({ menuClassName = "right-0 top-full mt-2" }) => {
   const { t, i18n } = useTranslation();
+
+  const [instanceId] = React.useState(() => {
+    instanceCount += 1;
+    return `language-select-${instanceCount}`;
+  });
+  const menuId = `${instanceId}-menu`;
+  const menuLabelId = `${instanceId}-menu-label`;
 
   const baseLanguage = (i18n.resolvedLanguage || i18n.language || "en").split("-")[0];
   const selected = languageMap[baseLanguage] ? baseLanguage : "en";
@@ -123,7 +132,7 @@ const LanguageSelect = () => {
           className="language-select-trigger inline-flex items-center py-2 pl-4 pr-2 text-base leading-body font-semibold text-black cursor-pointer transition-[color] duration-base ease-standard hover:text-secondary-dark xxxl:py-4 xxxl:pl-8 xxxl:pr-4"
           aria-haspopup="true"
           aria-expanded={isOpen}
-          aria-controls={MENU_ID}
+          aria-controls={menuId}
           aria-label={`${current.label} (${current.name}). ${t("a11y.change_language", "Change language")}`}
           onClick={() => setIsOpen((wasOpen) => !wasOpen)}
           onKeyDown={handleTriggerKeyDown}
@@ -133,12 +142,12 @@ const LanguageSelect = () => {
         </button>
         <div
           hidden={!isOpen}
-          className="absolute right-0 top-full mt-2 z-[3] min-w-[10rem] py-2 bg-white rounded-md shadow-overlay"
+          className={`absolute ${menuClassName} z-[3] min-w-[10rem] py-2 bg-white rounded-md shadow-overlay`}
         >
-          <div id={MENU_LABEL_ID} className="px-4 py-2 text-sm leading-body text-gray">
+          <div id={menuLabelId} className="px-4 py-2 text-sm leading-body text-gray">
             {t("select_language")}
           </div>
-          <ul id={MENU_ID} role="menu" aria-labelledby={MENU_LABEL_ID} className="m-0 p-0 list-none">
+          <ul id={menuId} role="menu" aria-labelledby={menuLabelId} className="m-0 p-0 list-none">
             {Object.keys(languageMap)?.map(item => (
               <li
                 key={item}

@@ -71,6 +71,10 @@ const Navbar = ({ active }) => {
 
         const handleKeyDown = (event) => {
             if (event.key === 'Escape') {
+                // An inner widget already handled this Escape (e.g. the
+                // drawer's LanguageSelect closing its open menu): close only
+                // that, not the whole drawer.
+                if (event.defaultPrevented) return;
                 setToggle(false);
                 return;
             }
@@ -104,6 +108,7 @@ const Navbar = ({ active }) => {
 
     return (
         <nav
+            aria-label={t('a11y.main_navigation', 'Main navigation')}
             className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
         >
             <div
@@ -139,18 +144,17 @@ const Navbar = ({ active }) => {
                         <a
                             className="app__navbar-link relative inline-block py-2 px-4 no-underline uppercase font-semibold text-black xxxl:py-4 xxxl:px-8"
                             href={`#${item.id}`}
-                            aria-current={isActive ? 'page' : undefined}
+                            aria-current={isActive ? 'location' : undefined}
                         >
                             {item.name}
                         </a>
                     </li>
                 )})}
             </ul>
-                {/* Language selector: desktop-only. Hidden in the mobile view (same
-                lg breakpoint the desktop nav <ul> above already uses) rather than
-                inside the slide-out drawer - it currently renders in the shared nav
-                row, not the drawer markup, so it's never actually part of the mobile
-                menu; it just used to keep showing next to the hamburger button. */}
+                {/* Language selector, desktop instance. Hidden in the mobile view (same
+                lg breakpoint the desktop nav <ul> above already uses); below lg a
+                second instance renders inside the slide-out drawer instead (WCAG
+                1.4.10 - the switcher must not disappear on small screens). */}
                 <div className="max-lg:hidden">
                     <LanguageSelect />
                 </div>
@@ -160,13 +164,14 @@ const Navbar = ({ active }) => {
                 <button
                     type="button"
                     className="app__navbar-menu-btn_open bg-secondary border-none p-0 [font:inherit] w-10 h-10 rounded-full flex justify-center items-center cursor-pointer"
-                    aria-label="Open menu"
+                    aria-label={t('a11y.open_menu', 'Open menu')}
                     aria-expanded={toggle}
                     aria-controls={MOBILE_MENU_ID}
                     ref={toggleRef}
                     onClick={()=>setToggle(true)}
                 >
-                    <HiMenuAlt4 className="w-[60%] h-[60%] text-white"></HiMenuAlt4>
+                    {/* Dark icon on the green fill (text-on-accent, ~4.5:1); white measured ~2.3:1. */}
+                    <HiMenuAlt4 className="w-[60%] h-[60%] text-text-on-accent"></HiMenuAlt4>
                 </button>
                 {createPortal(
                     <AnimatePresence>
@@ -242,11 +247,12 @@ const Navbar = ({ active }) => {
                                     <button
                                         type="button"
                                         className="app__navbar-menu-btn_close bg-transparent border-none p-0 [font:inherit] cursor-pointer"
-                                        aria-label="Close menu"
+                                        aria-label={t('a11y.close_menu', 'Close menu')}
                                         ref={closeRef}
                                         onClick={()=>setToggle(false)}
                                     >
-                                        <HiX className="w-8 h-8 text-secondary my-2 mx-4"></HiX>
+                                        {/* secondary-dark on white ~5.4:1 (text-secondary was ~2.3:1). */}
+                                        <HiX className="w-8 h-8 text-secondary-dark my-2 mx-4"></HiX>
                                     </button>
                                     <ul
                                         className="app__navbar-links flex flex-col justify-start items-start h-full w-full m-0 p-0 list-none"
@@ -272,7 +278,9 @@ const Navbar = ({ active }) => {
                                                     // the drawer - so it's reproduced verbatim here (inline-block/py-2
                                                     // px-4/rounded-full/hover:bg-secondary-hover) rather than "cleaned
                                                     // up", to keep this conversion a pure mechanism swap.
-                                                    className="app__navbar-link-mobile inline-block py-2 px-4 rounded-full text-black no-underline text-base uppercase font-semibold transition-[color] duration-base ease-standard hover:bg-secondary-hover hover:text-secondary-dark"
+                                                    // Hover colors later changed for WCAG AA: secondary-dark on
+                                                    // secondary-hover measured ~1.7:1; white on secondary-dark ~5.4:1.
+                                                    className="app__navbar-link-mobile inline-block py-2 px-4 rounded-full text-black no-underline text-base uppercase font-semibold transition-[color] duration-base ease-standard hover:bg-secondary-dark hover:text-white"
                                                     href={`#${item.id}`}
                                                     onClick={()=>setToggle(false)}
                                                 >
@@ -281,6 +289,15 @@ const Navbar = ({ active }) => {
                                             </motion.li>
                                         ))}
                                     </ul>
+                                    {/* Mobile language selector (the desktop one is hidden below lg).
+                                    Sits at the drawer's bottom-left, aligned with the link text, so
+                                    its menu opens upward and left-aligned to stay inside this
+                                    overflow-hidden drawer. Choosing a language keeps the drawer
+                                    open: the drawer re-renders in the new language as visible
+                                    confirmation, and focus stays on the trigger. */}
+                                    <div className="self-start m-4">
+                                        <LanguageSelect menuClassName="left-0 bottom-full mb-2" />
+                                    </div>
                                 </motion.div>
                             </React.Fragment>
                         )}

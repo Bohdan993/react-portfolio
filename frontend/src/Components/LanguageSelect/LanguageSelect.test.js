@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // mockI18n is mutated per-test before render(); the useTranslation() mock
@@ -266,6 +266,48 @@ describe('LanguageSelect menu button', () => {
         expect(mockI18n.changeLanguage).toHaveBeenCalledWith('uk');
         expect(trigger).toHaveAttribute('aria-expanded', 'false');
         expect(trigger).toHaveFocus();
+    });
+
+    test('marks a handled Escape as defaultPrevented so an enclosing dialog can ignore it', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<LanguageSelect />);
+        userEvent.click(getTrigger());
+
+        const notPrevented = fireEvent.keyDown(screen.getByRole('menuitemradio', { name: /EN/ }), { key: 'Escape' });
+
+        expect(notPrevented).toBe(false);
+    });
+
+    test('two instances get distinct ids, each trigger wired to its own menu and label', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<><LanguageSelect /><LanguageSelect /></>);
+
+        const triggers = screen.getAllByRole('button', { name: /Change language/ });
+        const menuIds = triggers.map((trigger) => trigger.getAttribute('aria-controls'));
+        expect(new Set(menuIds).size).toBe(2);
+
+        triggers.forEach((trigger, index) => {
+            const menu = document.getElementById(menuIds[index]);
+            expect(trigger.parentElement).toContainElement(menu);
+            const label = document.getElementById(menu.getAttribute('aria-labelledby'));
+            expect(trigger.parentElement).toContainElement(label);
+        });
+
+        userEvent.click(triggers[1]);
+        expect(screen.getByRole('menu')).toHaveAttribute('id', menuIds[1]);
+    });
+
+    test('menuClassName replaces the default below-right popup position', () => {
+        setMockI18n({ language: 'en', resolvedLanguage: 'en' });
+        render(<><LanguageSelect /><LanguageSelect menuClassName="left-0 bottom-full mb-2" /></>);
+
+        const [defaultPopup, customPopup] = screen.getAllByRole('button', { name: /Change language/ })
+            .map((trigger) => document.getElementById(trigger.getAttribute('aria-controls')).parentElement);
+
+        expect(defaultPopup).toHaveClass('absolute', 'right-0', 'top-full', 'mt-2');
+        expect(customPopup).toHaveClass('absolute', 'left-0', 'bottom-full', 'mb-2');
+        expect(customPopup).not.toHaveClass('top-full');
+        expect(customPopup).not.toHaveClass('right-0');
     });
 
     test('updates <html lang> after a language is selected', () => {

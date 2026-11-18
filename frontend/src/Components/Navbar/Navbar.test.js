@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 vi.mock('react-i18next', () => ({
@@ -43,14 +43,44 @@ vi.mock('framer-motion', () => {
     };
 });
 
-// LanguageSelect is unrelated to the menu behavior under test (and has its
-// own test file); stub it so these tests don't depend on its implementation.
-vi.mock('../LanguageSelect', () => ({
-    LanguageSelect: () => null,
-}));
+// LanguageSelect is NOT stubbed: the mobile drawer now contains a second
+// instance, and its focus trap / Escape handling must cooperate with the
+// real menu button (its own behavior is covered in LanguageSelect.test.js).
 
 // eslint-disable-next-line import/first
 import Navbar from './Navbar';
+
+describe('Navbar landmark and contrast', () => {
+    test('the <nav> landmark has an accessible name', () => {
+        render(<Navbar />);
+
+        expect(screen.getByRole('navigation', { name: 'Main navigation' })).toBeInTheDocument();
+    });
+
+    test('the open-menu icon is dark on the green button (white was ~2.3:1)', () => {
+        render(<Navbar />);
+
+        const icon = screen.getByRole('button', { name: 'Open menu' }).querySelector('svg');
+        expect(icon).toHaveClass('text-text-on-accent');
+        expect(icon).not.toHaveClass('text-white');
+    });
+
+    test('the close icon and drawer-link hover use passing color pairs', async () => {
+        render(<Navbar />);
+        userEvent.click(screen.getByRole('button', { name: 'Open menu' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+
+        const closeIcon = screen.getByRole('button', { name: 'Close menu' }).querySelector('svg');
+        expect(closeIcon).toHaveClass('text-secondary-dark');
+        expect(closeIcon).not.toHaveClass('text-secondary');
+
+        dialog.querySelectorAll('a').forEach((link) => {
+            expect(link).toHaveClass('hover:bg-secondary-dark', 'hover:text-white');
+            expect(link).not.toHaveClass('hover:bg-secondary-hover');
+            expect(link).not.toHaveClass('hover:text-secondary-dark');
+        });
+    });
+});
 
 describe('Navbar mobile menu controls', () => {
     test('the open-menu control renders as a real <button> with an accessible label', () => {
@@ -136,13 +166,17 @@ describe('Navbar mobile menu focus management', () => {
         const closeButton = screen.getByRole('button', { name: 'Close menu' });
         const drawerLinks = dialog.querySelectorAll('a');
         const lastLink = drawerLinks[drawerLinks.length - 1];
+        const languageTrigger = within(dialog).getByRole('button', { name: /Change language/ });
 
         lastLink.focus();
+        userEvent.tab();
+        expect(languageTrigger).toHaveFocus();
+
         userEvent.tab();
         expect(closeButton).toHaveFocus();
 
         userEvent.tab({ shift: true });
-        expect(lastLink).toHaveFocus();
+        expect(languageTrigger).toHaveFocus();
     });
 
     test('Escape closes the menu and returns focus to the open-menu button', async () => {
@@ -188,6 +222,95 @@ describe('Navbar mobile menu focus management', () => {
     });
 });
 
+describe('Navbar language switcher in the mobile drawer', () => {
+    const openDrawer = async () => {
+        const openButton = screen.getByRole('button', { name: 'Open menu' });
+        userEvent.click(openButton);
+        const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+        const languageTrigger = within(dialog).getByRole('button', { name: /Change language/ });
+        return { openButton, dialog, languageTrigger };
+    };
+
+    test('the open drawer contains a language switcher (WCAG 1.4.10: not desktop-only)', async () => {
+        render(<Navbar />);
+
+        const { languageTrigger } = await openDrawer();
+
+        expect(languageTrigger).toHaveAttribute('aria-haspopup', 'true');
+    });
+
+    test('the desktop and drawer instances use distinct ids, each trigger controlling its own menu', async () => {
+        render(<Navbar />);
+        await openDrawer();
+
+        const triggers = screen.getAllByRole('button', { name: /Change language/ });
+        expect(triggers).toHaveLength(2);
+
+        const menuIds = triggers.map((trigger) => trigger.getAttribute('aria-controls'));
+        expect(new Set(menuIds).size).toBe(2);
+        triggers.forEach((trigger, index) => {
+            const menu = document.getElementById(menuIds[index]);
+            expect(menu).toHaveAttribute('role', 'menu');
+            expect(trigger.parentElement).toContainElement(menu);
+        });
+
+        const allIds = Array.from(document.querySelectorAll('[id]')).map((element) => element.id);
+        expect(new Set(allIds).size).toBe(allIds.length);
+    });
+
+    test('the drawer instance opens its menu upward and left-aligned so it fits inside the drawer', async () => {
+        render(<Navbar />);
+        const { languageTrigger } = await openDrawer();
+
+        const popup = document.getElementById(languageTrigger.getAttribute('aria-controls')).parentElement;
+
+        expect(popup).toHaveClass('bottom-full', 'left-0');
+        expect(popup).not.toHaveClass('top-full');
+    });
+
+    test('Escape closes only the open language menu first, a second Escape closes the drawer', async () => {
+        render(<Navbar />);
+        const { openButton, dialog, languageTrigger } = await openDrawer();
+        userEvent.click(languageTrigger);
+        expect(within(dialog).getByRole('menuitemradio', { name: /EN/ })).toHaveFocus();
+
+        userEvent.keyboard('{Escape}');
+
+        expect(languageTrigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
+        expect(languageTrigger).toHaveFocus();
+
+        userEvent.keyboard('{Escape}');
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        expect(openButton).toHaveFocus();
+    });
+
+    test('Tab from an open language menu item closes it and wraps to the close button', async () => {
+        render(<Navbar />);
+        const { languageTrigger } = await openDrawer();
+        userEvent.click(languageTrigger);
+
+        userEvent.tab();
+
+        expect(languageTrigger).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.getByRole('button', { name: 'Close menu' })).toHaveFocus();
+    });
+
+    test('choosing a language keeps the drawer open with focus back on its trigger', async () => {
+        render(<Navbar />);
+        const { dialog, languageTrigger } = await openDrawer();
+        userEvent.click(languageTrigger);
+
+        userEvent.click(within(dialog).getByRole('menuitemradio', { name: /УКР/ }));
+
+        expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument();
+        expect(languageTrigger).toHaveFocus();
+    });
+});
+
 describe('Navbar active-section nav pill', () => {
     // Primary desktop nav links live directly under `.app__navbar-links > li`;
     // the mobile-menu duplicate list (rendered only while toggled open) does
@@ -202,11 +325,11 @@ describe('Navbar active-section nav pill', () => {
         ['work', 2],
         ['skills', 3],
         ['footer', 4],
-    ])('marks exactly the %s link as aria-current="page" when active="%s"', (activeId, expectedIndex) => {
+    ])('marks exactly the %s link as aria-current="location" when active="%s"', (activeId, expectedIndex) => {
         const { container } = render(<Navbar active={activeId} />);
 
         const links = getPrimaryLinks(container);
-        const currentLinks = links.filter((link) => link.getAttribute('aria-current') === 'page');
+        const currentLinks = links.filter((link) => link.getAttribute('aria-current') === 'location');
 
         expect(currentLinks).toHaveLength(1);
         expect(currentLinks[0]).toBe(links[expectedIndex]);
@@ -221,7 +344,7 @@ describe('Navbar active-section nav pill', () => {
         expect(activeItems).toHaveLength(1);
 
         const activeLink = activeItems[0].querySelector('a');
-        expect(activeLink).toHaveAttribute('aria-current', 'page');
+        expect(activeLink).toHaveAttribute('aria-current', 'location');
         expect(activeLink).toHaveTextContent('skills');
     });
 
