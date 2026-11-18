@@ -1,5 +1,5 @@
-import React, { useCallback, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence, useMotionValue, useReducedMotion } from 'framer-motion';
 
 // Reference checked live (Playwright) against https://dizme.vercel.app/#portfolio
 // per the task that introduced this component: hovering a portfolio
@@ -92,7 +92,13 @@ const prefersFinePointer = () =>
 // exact same string.
 const CursorTooltip = ({ label, children }) => {
   const [visible, setVisible] = useState(false);
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  // Position lives in motion values, not React state: framer-motion writes
+  // them straight to the node's left/top on its own animation frame, so
+  // following the cursor doesn't re-render this component on every
+  // mousemove. (Not `style.transform` - framer-motion owns the transform
+  // for the scale entrance/exit below.)
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
   const tooltipRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const [pointerFine] = useState(prefersFinePointer);
@@ -120,9 +126,15 @@ const CursorTooltip = ({ label, children }) => {
     };
   }, []);
 
+  const setPosition = useCallback((nextX, nextY) => {
+    const clamped = clampToViewport(nextX, nextY);
+    x.set(clamped.x);
+    y.set(clamped.y);
+  }, [clampToViewport, x, y]);
+
   const positionFromPointer = useCallback((event) => {
-    setCoords(clampToViewport(event.clientX + OFFSET_X, event.clientY + OFFSET_Y));
-  }, [clampToViewport]);
+    setPosition(event.clientX + OFFSET_X, event.clientY + OFFSET_Y);
+  }, [setPosition]);
 
   const handleMouseEnter = useCallback((event) => {
     if (!pointerFine) return;
@@ -147,11 +159,26 @@ const CursorTooltip = ({ label, children }) => {
   // UI's Tooltip), rather than leaving it stuck at a stale mouse position.
   const handleFocus = useCallback((event) => {
     const rect = event.currentTarget.getBoundingClientRect();
-    setCoords(clampToViewport(rect.left + rect.width / 2 + OFFSET_X, rect.bottom + 4));
+    setPosition(rect.left + rect.width / 2 + OFFSET_X, rect.bottom + 4);
     setVisible(true);
-  }, [clampToViewport]);
+  }, [setPosition]);
 
   const handleBlur = useCallback(() => setVisible(false), []);
+
+  // WCAG 1.4.13 (dismissible): Escape hides the tooltip without moving
+  // focus or the pointer. Listened for on `document` rather than on the
+  // child, because a hover-triggered tooltip's trigger usually doesn't have
+  // focus. It stays hidden until the next mouseenter/focus - mousemove
+  // only repositions, it never re-shows.
+  useEffect(() => {
+    if (!visible) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setVisible(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [visible]);
 
   const child = React.Children.only(children);
   const clonedChild = React.cloneElement(child, {
@@ -188,7 +215,7 @@ const CursorTooltip = ({ label, children }) => {
             ref={tooltipRef}
             aria-hidden="true"
             className="fixed z-30 whitespace-nowrap rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-black shadow-hover pointer-events-none"
-            style={{ left: coords.x, top: coords.y }}
+            style={{ left: x, top: y }}
             initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}

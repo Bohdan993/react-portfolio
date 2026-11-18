@@ -176,22 +176,31 @@ const Skills = () => {
                             (why the floating box itself is aria-hidden instead of
                             wired as a WAI-ARIA "tooltip" pattern). */}
                 <CursorTooltip label={skill.name}>
+                  {/* role="img": screen readers often ignore an aria-label
+                                  on a role-less div, so give the focusable circle
+                                  a role that its injected aria-label can name. */}
                   <div
+                    role="img"
                     className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
                     style={{ backgroundColor: skill.bgColor }}
                   >
-                    {/* aria-hidden: the accessible name now lives on this
+                    {/* aria-hidden + alt="": the accessible name lives on this
                                     div's own aria-label (injected by CursorTooltip),
-                                    not here - kept as a decorative image (with `alt`
-                                    still set, so a broken-image fallback still reads
-                                    sensibly) rather than exposing the same name to
-                                    assistive tech twice from two different elements. */}
+                                    not here - a purely decorative image rather than
+                                    exposing the same name to assistive tech twice
+                                    from two different elements. width/height match
+                                    the default 45px render (w-1/2 of the 90px circle);
+                                    128px source covers the 75px xxxl size at 1.7x. */}
                     {skill.icon && (
                       <img
                         aria-hidden="true"
                         className="w-1/2 h-1/2"
-                        src={urlFor(skill.icon).url()}
-                        alt={skill.name}
+                        src={urlFor(skill.icon).width(128).url()}
+                        alt=""
+                        width={45}
+                        height={45}
+                        loading="lazy"
+                        decoding="async"
                       />
                     )}
                   </div>

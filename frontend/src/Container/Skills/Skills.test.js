@@ -48,7 +48,10 @@ vi.mock('../../Api/sanity', () => ({
     // Mirrors the real (fixed) urlFor contract: a falsy source resolves to
     // null instead of a builder object, and a real source resolves to an
     // object exposing .url() (never an implicit toString()).
-    urlFor: vi.fn((source) => (source ? { url: () => 'mock-icon-url' } : null)),
+    urlFor: vi.fn((source) => (source ? {
+        url: () => 'mock-icon-url',
+        width: (w) => ({ url: () => `mock-icon-url?w=${w}` }),
+    } : null)),
 }));
 
 // eslint-disable-next-line import/first
@@ -71,7 +74,10 @@ beforeEach(() => {
     // no-op before every test - the vi.mock() factory literal above only
     // runs once at mock-eval time, so it must be re-armed here every time,
     // exactly like client.fetch above.
-    urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
+    urlFor.mockImplementation((source) => (source ? {
+        url: () => 'mock-url',
+        width: (w) => ({ url: () => `mock-url?w=${w}` }),
+    } : null));
 });
 
 afterEach(() => {
@@ -122,7 +128,7 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
         // it's kept intentionally, as a broken-image-fallback affordance.
         const images = container.querySelectorAll('img');
         expect(images).toHaveLength(1);
-        expect(images[0]).toHaveAttribute('alt', 'With Icon');
+        expect(images[0]).toHaveAttribute('alt', '');
         expect(images[0]).toHaveAttribute('aria-hidden', 'true');
     });
 
@@ -149,6 +155,29 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
 
         icon.focus();
         expect(icon).toHaveFocus();
+    });
+});
+
+describe('Skills - skill icon accessible name and image loading', () => {
+    test('each skill icon wrapper is exposed as an image named after the skill', async () => {
+        await renderSkillsAndWaitForData();
+
+        mockSkills.forEach((skill) => {
+            const icon = screen.getByRole('img', { name: skill.name });
+            expect(icon).toHaveAttribute('tabIndex', '0');
+        });
+    });
+
+    test('the inner icon <img> is decorative, lazy-loaded and requested at 128px wide', async () => {
+        const { container } = await renderSkillsAndWaitForData();
+
+        const image = container.querySelector('img');
+        expect(image).toHaveAttribute('alt', '');
+        expect(image).toHaveAttribute('loading', 'lazy');
+        expect(image).toHaveAttribute('decoding', 'async');
+        expect(image).toHaveAttribute('width', '45');
+        expect(image).toHaveAttribute('height', '45');
+        expect(image.getAttribute('src')).toContain('w=128');
     });
 });
 
