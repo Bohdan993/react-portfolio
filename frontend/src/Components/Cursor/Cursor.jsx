@@ -7,8 +7,8 @@ import { useReducedMotion } from 'framer-motion';
 // `body.custom-cursor-active` media-query rule, which targets an ancestor
 // this component never renders - now lives in index.css (see its own
 // comment there), the app's established home for exactly this class of
-// global, non-component-scoped rule (prefers-reduced-motion, .app__section
-// scroll-margin-top). z-20: current max in the stack is 10 (Navigation
+// global, non-component-scoped rule (prefers-reduced-motion, html
+// scroll-padding-top). z-20: current max in the stack is 10 (Navigation
 // dot-rail) - 20 clears that with headroom. pointer-events
 // -none is mandatory on both - without it this overlay would swallow every
 // click on the page.
