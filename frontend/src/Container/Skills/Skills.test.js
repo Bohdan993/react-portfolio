@@ -302,6 +302,68 @@ describe('Skills - experience accordion', () => {
     });
 });
 
+// Both columns used to be empty until Sanity answered, then grow to their full
+// height, pushing every section below them down.
+describe('Skills - loading placeholders (layout-shift guard)', () => {
+    const neverResolves = () => new Promise(() => {});
+
+    test('reserves the skill circles and experience rows with placeholders hidden from assistive tech', () => {
+        client.fetch.mockReturnValue(neverResolves());
+
+        render(<Skills />);
+
+        const circles = screen.getAllByTestId('skill-placeholder');
+        expect(circles).toHaveLength(8);
+        circles.forEach((circle) => {
+            expect(circle).toHaveAttribute('aria-hidden', 'true');
+            // Same margins as a skill tile...
+            expect(circle).toHaveClass('m-4', 'xxxl:mx-8');
+            // ...and the same circle size at every breakpoint.
+            expect(circle.firstElementChild).toHaveClass(
+                'rounded-full', 'w-[90px]', 'h-[90px]', 'xxxl:w-[150px]', 'xxxl:h-[150px]', 'max-sm:w-[70px]', 'max-sm:h-[70px]',
+            );
+        });
+
+        const rows = screen.getAllByTestId('experience-placeholder');
+        expect(rows).toHaveLength(3);
+        rows.forEach((row) => {
+            expect(row).toHaveAttribute('aria-hidden', 'true');
+            // Same vertical rhythm as an experience entry (my-4) and its role (mb-4).
+            expect(row).toHaveClass('w-full', 'my-4');
+            expect(row.firstElementChild).toHaveClass('rounded-xl', 'mb-4');
+        });
+    });
+
+    test('replaces both sets of placeholders once the data arrives', async () => {
+        await renderSkillsAndWaitForData();
+        await screen.findAllByRole('button', { name: /Front End Developer/ });
+
+        expect(screen.queryByTestId('skill-placeholder')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('experience-placeholder')).not.toBeInTheDocument();
+    });
+
+    test('each column swaps its placeholders independently, as soon as its own query answers', async () => {
+        client.fetch.mockImplementation((query) => (
+            query.includes('skills') ? Promise.resolve(mockSkills) : neverResolves()
+        ));
+
+        await renderSkillsAndWaitForData();
+
+        expect(screen.queryByTestId('skill-placeholder')).not.toBeInTheDocument();
+        expect(screen.getAllByTestId('experience-placeholder')).toHaveLength(3);
+    });
+
+    test('shows no placeholders when the data fails to load', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+
+        render(<Skills />);
+
+        await screen.findByRole('alert');
+        expect(screen.queryByTestId('skill-placeholder')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('experience-placeholder')).not.toBeInTheDocument();
+    });
+});
+
 describe('Skills - translated UI strings', () => {
     test('the English heading keeps its "Skills & <span>Experience</span>" text and structure', async () => {
         await renderSkillsAndWaitForData();

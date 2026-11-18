@@ -57,16 +57,52 @@ const classNames = [
 ]
 
 // Project previews are object-cover'd into a fixed-height box (230px, 350px
-// from xxxl), so their rendered width is the larger of the box width and
-// box height x image aspect (the Sanity previews are 4:3 -> 307px / 467px).
-// Box width follows Masonry's columns-1/2/3/4/5 grid inside the 1440px-capped
-// `.app__container`: one column below sm (100vw minus the 16px page gutters
-// and the card's 16px padding, both sides), at most 327px from sm up.
+// from xxxl), so their drawn width is the larger of the box width and box
+// height x image aspect (the Sanity previews are 4:3 -> 307px / 467px).
+// Box width = Masonry column (columns-1 / sm:2 / lg:3 / xxl:4, 16px gap,
+// inside `.app__container`: 1440px cap, 16/20/24px side padding from 0/md/lg)
+// minus the card's 2 x 16px padding. Widest box per range, measured at the
+// top of each range (no scrollbar): <576 100vw - 64px; 576-767 328px (2 cols);
+// 768-991 436px (2 cols); 992-1399 408px (3 cols); 1400-1999 304px (4 cols,
+// below the 307px height bound); 2000+ 304px wide but 350px tall -> 467px.
 const PREVIEW_WIDTHS = [400, 800, 1200];
-const PREVIEW_SIZES = '(min-width: 125rem) 467px, (min-width: 36rem) 327px, calc(100vw - 64px)';
+const PREVIEW_SIZES = '(min-width: 125rem) 467px, (min-width: 87.5rem) 307px, (min-width: 62rem) 408px, (min-width: 48rem) 436px, (min-width: 36rem) 328px, calc(100vw - 64px)';
 
 const getPreviewSrcSet = (image) =>
     PREVIEW_WIDTHS.map((width) => `${urlFor(image).width(width).url()} ${width}w`).join(', ');
+
+// Loading placeholders: exactly one row of card-sized boxes - a box only
+// shows once Masonry has a column for it (columns-1/sm:2/lg:3/xxl:4) - in a
+// grid with Masonry's own column count and gap, so the section is already
+// (at least) its loaded height while Sanity answers instead of growing by a
+// row of cards and pushing the page down. The preview box matches a real
+// card's (p-4 + 230px, 350px from xxxl); the body has the measured height of
+// a real card's title, description line and tag pill (139px, 134px below sm,
+// 160px from xxxl). `max-sm:mb-4`: in a single column Masonry keeps its
+// item's bottom margin; with 2+ columns it is dropped at the column end.
+const PLACEHOLDER_CARD_VISIBILITY = ['', 'hidden sm:block', 'hidden lg:block', 'hidden xxl:block'];
+
+const WorkCardPlaceholders = () => (
+    <div
+        data-testid="work-placeholders"
+        aria-hidden="true"
+        className="grid w-full gap-4 max-sm:mb-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4"
+    >
+        {PLACEHOLDER_CARD_VISIBILITY.map((visibility, index) => (
+            <div key={index} className={`rounded-xl bg-white/60 motion-safe:animate-pulse xxxl:rounded-2xl ${visibility}`}>
+                <div className="p-4">
+                    <div className="h-[230px] rounded-md bg-white/70 xxxl:h-[350px]" />
+                </div>
+                <div className="h-[139px] p-5 max-sm:h-[134px] xxxl:h-[160px] xxxl:p-6">
+                    <div className="h-5 w-2/3 rounded-md bg-white/70 mb-3" />
+                    <div className="h-3 w-full rounded-md bg-white/70 mb-2" />
+                    <div className="h-3 w-5/6 rounded-md bg-white/70" />
+                    <div className="h-5 w-20 rounded-full bg-white/70 mt-3" />
+                </div>
+            </div>
+        ))}
+    </div>
+);
 
 // Filter values: Sanity `tags` strings (plus 'All') that onClickHandler
 // matches on, so they stay untranslated - only the chip labels are.
@@ -81,6 +117,7 @@ const Work = () => {
     const [works, setWorks] = useState([]);
     const [filterWork, setFilterWork] = useState([]);
     const [error, setError] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
 
 
     // AnimatedTabs shows each tab string as-is, so it gets the translated
@@ -113,6 +150,9 @@ const Work = () => {
             .catch(() => {
                 setError(true);
             })
+            .finally(() => {
+                setIsLoading(false);
+            })
     }, []);
 
     return (
@@ -137,6 +177,7 @@ const Work = () => {
                 array from the outside. Everything below (each card's own
                 content, motion props, the `_id`-stable key from the F6 fix,
                 the hover-reveal overlay, the urlFor null-guard) is untouched. */}
+            {isLoading && <WorkCardPlaceholders />}
             {error ? (
                 // Reuses Footer.jsx's established error-message convention
                 // (bg-white + text-danger + font-bold text-lg chip, verified

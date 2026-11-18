@@ -86,10 +86,33 @@ const parseDescriptionBullets = (description) => {
     .map((line) => (line.startsWith("- ") ? line.slice(2) : line));
 };
 
+// Loading placeholders: skill circles (same tile margins and circle size at
+// every breakpoint) and closed-accordion-height experience rows (same my-4 /
+// mb-4 rhythm), so both columns are already about their loaded height while
+// Sanity answers instead of growing and pushing the page down. The counts
+// match the current `skills` / experience-role documents.
+const SKILL_PLACEHOLDER_COUNT = 8;
+const EXPERIENCE_PLACEHOLDER_COUNT = 3;
+const PLACEHOLDER_SURFACE_CLASSES = "bg-white/60 motion-safe:animate-pulse";
+
+const skillPlaceholders = Array.from({ length: SKILL_PLACEHOLDER_COUNT }, (_, index) => (
+  <div key={index} data-testid="skill-placeholder" aria-hidden="true" className="m-4 xxxl:mx-8">
+    <div className={`w-[90px] h-[90px] rounded-full ${PLACEHOLDER_SURFACE_CLASSES} xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]`} />
+  </div>
+));
+
+const experiencePlaceholders = Array.from({ length: EXPERIENCE_PLACEHOLDER_COUNT }, (_, index) => (
+  <div key={index} data-testid="experience-placeholder" aria-hidden="true" className="w-full my-4">
+    <div className={`h-[100px] rounded-xl mb-4 ${PLACEHOLDER_SURFACE_CLASSES}`} />
+  </div>
+));
+
 const Skills = () => {
   const { t } = useTranslation();
   const [skills, setSkills] = useState([]);
   const [experiences, setExperiences] = useState([]);
+  const [isSkillsLoading, setIsSkillsLoading] = useState(true);
+  const [isExperiencesLoading, setIsExperiencesLoading] = useState(true);
   // Round 5 accordion: only one role's bullet panel is open at a time
   // (the more common accordion UX). Tracked by a composite
   // "{experience._id}-{work._key}" id rather than just work._key, since
@@ -124,12 +147,16 @@ const Skills = () => {
       setSkills(data);
     }).catch(() => {
       setError(true);
+    }).finally(() => {
+      setIsSkillsLoading(false);
     });
 
     client.fetch(experienceQuery).then((data) => {
       setExperiences(data);
     }).catch(() => {
       setError(true);
+    }).finally(() => {
+      setIsExperiencesLoading(false);
     });
   }, []);
 
@@ -166,7 +193,7 @@ const Skills = () => {
             shouldReduceMotion,
           )}
         >
-          {skills?.map((skill) => {
+          {isSkillsLoading ? skillPlaceholders : skills?.map((skill) => {
             return (
               <motion.div
                 variants={getRevealItemVariants(shouldReduceMotion)}
@@ -219,7 +246,7 @@ const Skills = () => {
           })}
         </motion.div>
         <motion.div className="flex-1 flex justify-start items-start flex-col max-lg:mt-8">
-          {experiences?.map((experience) => {
+          {isExperiencesLoading ? experiencePlaceholders : experiences?.map((experience) => {
             return (
               <motion.div
                 className="w-full flex flex-row justify-start items-start my-4"

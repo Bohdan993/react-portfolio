@@ -258,6 +258,67 @@ describe('Work cards - preview image loading', () => {
             expect(image.getAttribute('sizes')).toMatch(/\(min-width: [\d.]+rem\) \d+px/);
         });
     });
+
+    // Widest drawn preview per Masonry breakpoint (columns-1/2/3/4 inside the
+    // 1440px .app__container): the larger of the column's image box width and
+    // the 4:3 image's width at the fixed box height (230px -> 307px, 350px -> 467px).
+    test('sizes describe the widest preview drawn at each Masonry breakpoint', async () => {
+        const { container } = render(<Work />);
+        await screen.findByText('Work One');
+
+        container.querySelectorAll('img').forEach((image) => {
+            expect(image).toHaveAttribute(
+                'sizes',
+                '(min-width: 125rem) 467px, (min-width: 87.5rem) 307px, (min-width: 62rem) 408px, (min-width: 48rem) 436px, (min-width: 36rem) 328px, calc(100vw - 64px)'
+            );
+        });
+    });
+});
+
+// The grid used to be empty until Sanity answered, then grow by a full row of
+// cards, pushing every section below it down.
+describe('Work loading placeholders (layout-shift guard)', () => {
+    const neverResolves = () => new Promise(() => {});
+
+    test('reserves one row of card-sized placeholders, hidden from assistive tech, while loading', () => {
+        client.fetch.mockReturnValue(neverResolves());
+
+        render(<Work />);
+
+        const placeholders = screen.getByTestId('work-placeholders');
+        expect(placeholders).toHaveAttribute('aria-hidden', 'true');
+        // Same column count and gap as Masonry at every breakpoint.
+        expect(placeholders).toHaveClass('grid', 'gap-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3', 'xxl:grid-cols-4');
+        const cards = Array.from(placeholders.children);
+        expect(cards).toHaveLength(4);
+        // Exactly one row: a placeholder only shows once its column exists.
+        expect(cards[0]).not.toHaveClass('hidden');
+        expect(cards[1]).toHaveClass('hidden', 'sm:block');
+        expect(cards[2]).toHaveClass('hidden', 'lg:block');
+        expect(cards[3]).toHaveClass('hidden', 'xxl:block');
+        cards.forEach((card) => {
+            expect(card).toHaveClass('rounded-xl', 'xxxl:rounded-2xl');
+            // Same preview box as a real card (230px, 350px from xxxl) and
+            // its measured body height.
+            expect(card.querySelector('.h-\\[230px\\]')).toHaveClass('xxxl:h-[350px]');
+            expect(card.querySelector('.h-\\[139px\\]')).toHaveClass('max-sm:h-[134px]', 'xxxl:h-[160px]');
+        });
+    });
+
+    test('replaces the placeholders with the project cards once the data arrives', async () => {
+        await renderWorkAndWaitForData();
+
+        expect(screen.queryByTestId('work-placeholders')).not.toBeInTheDocument();
+    });
+
+    test('shows no placeholders when the data fails to load', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+
+        render(<Work />);
+
+        await screen.findByRole('alert');
+        expect(screen.queryByTestId('work-placeholders')).not.toBeInTheDocument();
+    });
 });
 
 describe('Work - translated UI strings', () => {

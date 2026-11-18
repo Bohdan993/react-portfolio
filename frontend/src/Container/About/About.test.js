@@ -121,6 +121,53 @@ describe('About card background images', () => {
     });
 });
 
+// The section used to render only a "Loading" line until Sanity answered,
+// then grow by a whole card grid, pushing everything below it down.
+describe('About loading placeholders (layout-shift guard)', () => {
+    const neverResolves = () => new Promise(() => {});
+
+    test('reserves the card grid with card-sized placeholders hidden from assistive tech', () => {
+        client.fetch.mockReturnValue(neverResolves());
+
+        render(<About />);
+
+        const placeholders = screen.getByTestId('about-placeholders');
+        expect(placeholders).toHaveAttribute('aria-hidden', 'true');
+        // Same grid as FlipCards, so each box lands where a card will.
+        expect(placeholders).toHaveClass('grid', 'w-full', 'max-w-6xl', 'gap-4', 'p-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        expect(placeholders.children).toHaveLength(4);
+        Array.from(placeholders.children).forEach((card) => {
+            // FlipCards' card heights: 200px stacked card below lg, h-80 / 420px flip card from lg / xxxl.
+            expect(card).toHaveClass('h-[200px]', 'lg:h-80', 'xxxl:h-[420px]', 'rounded-xl');
+        });
+    });
+
+    test('shows the section heading while loading, so the section keeps its name and height', () => {
+        client.fetch.mockReturnValue(neverResolves());
+
+        render(<About />);
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'about-heading');
+    });
+
+    test('replaces the placeholders with the cards once the data arrives', async () => {
+        render(<About />);
+
+        await screen.findByText('Frontend');
+
+        expect(screen.queryByTestId('about-placeholders')).not.toBeInTheDocument();
+    });
+
+    test('shows no placeholders when the data fails to load', async () => {
+        client.fetch.mockRejectedValue(new Error('network down'));
+
+        render(<About />);
+
+        await screen.findByRole('alert');
+        expect(screen.queryByTestId('about-placeholders')).not.toBeInTheDocument();
+    });
+});
+
 describe('About section copy translation', () => {
     test('announces a translated loading status while the data is fetched', async () => {
         render(<About />);
@@ -128,6 +175,14 @@ describe('About section copy translation', () => {
         expect(screen.getByRole('status')).toHaveTextContent('about_section.loading');
         expect(tCalls).toContainEqual(['about_section.loading', 'Loading']);
         await screen.findByText('Frontend');
+    });
+
+    test('keeps the loading status text available to screen readers only', async () => {
+        render(<About />);
+
+        expect(screen.getByRole('status')).toHaveClass('sr-only');
+        await screen.findByText('Frontend');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     test('announces a translated error when the data fails to load', async () => {

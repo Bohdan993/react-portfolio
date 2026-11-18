@@ -45,6 +45,28 @@ const getRevealItemVariants = (shouldReduceMotion) => ({
 });
 
 
+// Loading placeholders: one box per card, in FlipCards' own grid and at its
+// card heights (200px stacked card below lg, h-80 / 420px flip card from lg /
+// xxxl), so the section is already its loaded height while Sanity answers
+// instead of growing by a whole card grid and pushing the page down. Four =
+// one desktop row, the current number of `abouts` documents.
+const PLACEHOLDER_CARD_COUNT = 4;
+
+const AboutCardPlaceholders = () => (
+    <div className="mt-8 flex w-full justify-center">
+        <div
+            data-testid="about-placeholders"
+            aria-hidden="true"
+            className="grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+            {Array.from({ length: PLACEHOLDER_CARD_COUNT }, (_, index) => (
+                <div key={index} className="h-[200px] rounded-xl bg-white/60 motion-safe:animate-pulse lg:h-80 xxxl:h-[420px]" />
+            ))}
+        </div>
+    </div>
+);
+
+
 const About = () => {
 
     const initialState = {
@@ -91,21 +113,35 @@ const About = () => {
 
     // console.log(abouts)
 
+    // Two-line heading: passed as children (not lead/accent) so its markup
+    // stays exactly as before. Shared by the loading and loaded states, so
+    // the heading (and the section's aria-labelledby target) is there from
+    // the first render.
+    const heading = (
+        <SectionTitle id={HEADING_ID}>
+            {t('about_section.heading_intro', 'I know that')}
+            <span> {t('about_section.heading_good_design', 'Good Design')}</span>
+            <br/>
+            {t('about_section.heading_means', 'means')}
+            <span> {t('about_section.heading_good_business', 'Good Business')}</span>
+        </SectionTitle>
+    );
+
     if(loading) {
-        return <div role="status">{t('about_section.loading', 'Loading')}</div>
+        // The status text stays for screen readers; sighted users get the
+        // (aria-hidden) placeholders instead.
+        return (
+            <>
+                {heading}
+                <div role="status" className="sr-only">{t('about_section.loading', 'Loading')}</div>
+                <AboutCardPlaceholders />
+            </>
+        );
     }
 
     return (
         <>
-            {/* Two-line heading: passed as children (not lead/accent) so its
-                markup stays exactly as before. */}
-            <SectionTitle id={HEADING_ID}>
-                {t('about_section.heading_intro', 'I know that')}
-                <span> {t('about_section.heading_good_design', 'Good Design')}</span>
-                <br/>
-                {t('about_section.heading_means', 'means')}
-                <span> {t('about_section.heading_good_business', 'Good Business')}</span>
-            </SectionTitle>
+            {heading}
 
             {/* Round 7 (flip-card visual pass): the previous static row (a card
                 per about-item showing title + description simultaneously,
