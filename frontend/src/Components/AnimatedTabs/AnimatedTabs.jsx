@@ -110,6 +110,10 @@ import { useTranslation } from 'react-i18next';
 // (`text-base leading-body xxxl:text-lg`; its `text-left` has no effect on a
 // single-line label inside a centered flex chip). Hover uses
 // `secondary-dark` + white (~5.1:1) - black on `secondary-hover` was ~3.3:1.
+//
+// `transition-[color,background-color]`, not `transition-colors`: the latter
+// also transitions `outline-color`, so on focus the ring faded in from the
+// gray text color (`currentColor`) instead of showing the brand green at once.
 const AnimatedTabs =({ tabs, activeTab, onChange, className = '' }) => {
     const shouldReduceMotion = useReducedMotion();
     const { t } = useTranslation();
@@ -138,7 +142,7 @@ const AnimatedTabs =({ tabs, activeTab, onChange, className = '' }) => {
                                 onChange(tab);
                             }
                         }}
-                        className={`app__work-filter-item relative app__flex text-base leading-body py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-colors duration-base ease-standard xxxl:text-lg xxxl:py-4 xxxl:px-8 xxxl:rounded-lg ${
+                        className={`app__work-filter-item relative app__flex text-base leading-body py-2 px-4 rounded-md font-bold cursor-pointer m-2 transition-[color,background-color] duration-base ease-standard xxxl:text-lg xxxl:py-4 xxxl:px-8 xxxl:rounded-lg ${
                             isActive
                                 ? 'text-text-on-accent'
                                 : 'bg-white text-black hover:bg-secondary-dark hover:text-white active:bg-secondary-dark active:text-white'

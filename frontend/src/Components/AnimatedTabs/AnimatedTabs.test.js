@@ -89,4 +89,15 @@ describe('AnimatedTabs chip classes', () => {
         expect(chip).not.toHaveClass('hover:bg-secondary-hover');
         expect(chip).not.toHaveClass('hover:text-text-on-accent');
     });
+
+    test('chips transition only text and background color, so the focus ring is not faded in from the gray text color', () => {
+        renderTabs('React JS');
+
+        TABS.forEach((tab) => {
+            const chip = getChip(tab);
+            // Tailwind's transition-colors also transitions outline-color.
+            expect(chip).not.toHaveClass('transition-colors');
+            expect(chip).toHaveClass('transition-[color,background-color]');
+        });
+    });
 });
