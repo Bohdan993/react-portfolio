@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 import { IoIosMail } from "react-icons/io";
 import { useTranslation } from "react-i18next";
@@ -122,6 +122,7 @@ const classNames = [
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const ERROR_MESSAGE_ID = "footer-contact-error";
 
 const Footer = () => {
   const { t } = useTranslation();
@@ -133,7 +134,32 @@ const Footer = () => {
   const [isFormSubmitted, setIsFormSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // True after a submit attempt fails validation, false once one passes -
+  // so fields are only flagged aria-invalid after the user tried to submit.
+  const [hasFieldErrors, setHasFieldErrors] = useState(false);
+  const thankYouHeadingRef = useRef(null);
   const { email, name, message } = formData;
+
+  // The form (and the focused submit button) unmounts on success; move focus
+  // to the thank-you heading so it is announced instead of focus being lost.
+  useEffect(() => {
+    if (isFormSubmitted) {
+      thankYouHeadingRef.current.focus();
+    }
+  }, [isFormSubmitted]);
+
+  // Per-field view of validateForm's rules, live, so a field's aria-invalid
+  // clears as soon as the user fixes it.
+  const invalidFields = {
+    name: !name.trim(),
+    email: !EMAIL_REGEX.test(email.trim()),
+    message: !message.trim(),
+  };
+  const getFieldErrorProps = (fieldName) =>
+    hasFieldErrors && invalidFields[fieldName]
+      ? { "aria-invalid": "true", "aria-describedby": ERROR_MESSAGE_ID }
+      : {};
+
   const handleChangeInput = (e) => {
     const { name, value } = e.target;
 
@@ -142,11 +168,14 @@ const Footer = () => {
 
   const validateForm = () => {
     if (!name.trim() || !email.trim() || !message.trim()) {
-      return "Please fill in your name, email, and message.";
+      return t(
+        "contact.error_required",
+        "Please fill in your name, email, and message.",
+      );
     }
 
     if (!EMAIL_REGEX.test(email.trim())) {
-      return "Please provide a valid email address.";
+      return t("contact.error_email", "Please provide a valid email address.");
     }
 
     return "";
@@ -161,10 +190,12 @@ const Footer = () => {
 
     if (validationError) {
       setError(validationError);
+      setHasFieldErrors(true);
       return;
     }
 
     setError("");
+    setHasFieldErrors(false);
     setLoading(true);
 
     fetch("/api/contact", {
@@ -177,7 +208,11 @@ const Footer = () => {
 
         if (!response.ok || !data.success) {
           throw new Error(
-            data.error || "Something went wrong. Please try again later.",
+            data.error ||
+              t(
+                "contact.error_generic",
+                "Something went wrong. Please try again later.",
+              ),
           );
         }
 
@@ -188,7 +223,10 @@ const Footer = () => {
         setLoading(false);
         setError(
           submitError.message ||
-            "Something went wrong. Please try again later.",
+            t(
+              "contact.error_generic",
+              "Something went wrong. Please try again later.",
+            ),
         );
       });
   };
@@ -226,14 +264,17 @@ const Footer = () => {
         <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-xl:max-w-full">
           <div className="text-left">
             <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
-              Contact Me
+              {t("contact.eyebrow", "Contact Me")}
             </p>
             <h2 className="head-text !text-left">
-              I Want To Hear <span>From You</span>
+              {t("contact.heading", "I Want To Hear")}{" "}
+              <span>{t("contact.heading_highlight", "From You")}</span>
             </h2>
             <p className="text-base leading-body text-black mt-4">
-              Have a project in mind or just want to say hello? Send a message
-              below and I'll get back to you as soon as I can.
+              {t(
+                "contact.intro",
+                "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.",
+              )}
             </p>
           </div>
 
@@ -284,7 +325,9 @@ const Footer = () => {
               <IoIosMail className="w-8 h-8 text-secondary-dark" />
             </span>
             <span className="flex flex-col items-start gap-1">
-              <span className="text-2xl font-medium text-black">Email</span>
+              <span className="text-2xl font-medium text-black">
+                {t("contact.email_label", "Email")}
+              </span>
               <span className="text-base font-normal text-gray group-hover:text-secondary-dark">
                 bohdan1trush@gmail.com
               </span>
@@ -318,15 +361,16 @@ const Footer = () => {
                     {t("a11y.contact_name", "Your name")}
                   </label>
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
                     type="text"
-                    placeholder="Your Name"
+                    placeholder={t("contact.placeholder_name", "Your Name")}
                     name="name"
                     value={name}
                     onChange={handleChangeInput}
                     id="footer-contact-name"
                     required
                     aria-required="true"
+                    {...getFieldErrorProps("name")}
                     autoComplete="name"
                   />
                 </div>
@@ -335,15 +379,16 @@ const Footer = () => {
                     {t("a11y.contact_email", "Your email")}
                   </label>
                   <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
+                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
                     type="email"
-                    placeholder="Your Email"
+                    placeholder={t("contact.placeholder_email", "Your Email")}
                     name="email"
                     value={email}
                     onChange={handleChangeInput}
                     id="footer-contact-email"
                     required
                     aria-required="true"
+                    {...getFieldErrorProps("email")}
                     autoComplete="email"
                   />
                 </div>
@@ -353,14 +398,15 @@ const Footer = () => {
                   {t("a11y.contact_message", "Your message")}
                 </label>
                 <textarea
-                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-secondary-hover focus:ring-1 focus:ring-secondary-hover transition-shadow border-secondary bg-surface-glass backdrop-blur-xl"
-                  placeholder="Your Message"
+                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-surface-glass backdrop-blur-xl placeholder:text-gray"
+                  placeholder={t("contact.placeholder_message", "Your Message")}
                   value={message}
                   name="message"
                   onChange={handleChangeInput}
                   id="footer-contact-message"
                   required
                   aria-required="true"
+                  {...getFieldErrorProps("message")}
                 ></textarea>
               </div>
               {/* Not `p-text text-danger` (the original class
@@ -377,11 +423,24 @@ const Footer = () => {
                                 light chip so the red renders at its intended
                                 color with real contrast (~3.8:1 large-bold on
                                 white). */}
-              {error && (
-                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]">
-                  {error}
-                </p>
-              )}
+              {/* Persistent assertive live region (always mounted, empty
+                                until an error appears) so every error is
+                                announced reliably; `flex` keeps the <p>
+                                blockified exactly as it was as a direct flex
+                                item, so the visuals are unchanged. */}
+              <div className="flex" aria-live="assertive" aria-atomic="true">
+                {error && (
+                  <p
+                    id={ERROR_MESSAGE_ID}
+                    className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]"
+                  >
+                    {error}
+                  </p>
+                )}
+              </div>
+              <span className="sr-only" role="status">
+                {loading ? t("contact.sending", "Sending...") : ""}
+              </span>
               {/* Split two-tone button (theme unification, live user
                                 feedback): rebuilt to genuinely match Header.jsx's
                                 "Let's talk" CTA structure - not just its color
@@ -417,7 +476,9 @@ const Footer = () => {
                 className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
               >
                 <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-                  {loading ? "Sending..." : "Send Message"}
+                  {loading
+                    ? t("contact.sending", "Sending...")
+                    : t("contact.submit", "Send Message")}
                 </span>
                 <span
                   className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
@@ -430,7 +491,15 @@ const Footer = () => {
             </form>
           ) : (
             <div>
-              <h3 className="head-text">Thank you for getting in touch!</h3>
+              {/* Receives focus on success (see the effect above); it is not
+                                interactive, so no focus outline. */}
+              <h3
+                ref={thankYouHeadingRef}
+                tabIndex={-1}
+                className="head-text focus:outline-none"
+              >
+                {t("contact.success", "Thank you for getting in touch!")}
+              </h3>
             </div>
           )}
         </div>

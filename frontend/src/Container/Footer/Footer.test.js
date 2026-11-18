@@ -1,13 +1,21 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // Mirrors i18next's own missing-key behaviour: return the inline defaultValue
-// (second arg) when one is given, otherwise the key itself.
+// (second arg) when one is given, otherwise the key itself. Every call is also
+// recorded on `mockT` (hoisted so the mock factory can see it) so tests can
+// check which keys are used; it is only a recorder, so the config's
+// `mockReset: true` clearing it between tests doesn't affect the return value.
+const { mockT } = vi.hoisted(() => ({ mockT: vi.fn() }));
+
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key, defaultValue) => (typeof defaultValue === 'string' ? defaultValue : key),
+        t: (key, defaultValue) => {
+            mockT(key, defaultValue);
+            return typeof defaultValue === 'string' ? defaultValue : key;
+        },
     }),
 }));
 
@@ -249,5 +257,244 @@ describe('Footer contact form field accessibility', () => {
         expect(screen.getByLabelText('Your name')).toHaveAttribute('autocomplete', 'name');
         expect(screen.getByLabelText('Your email')).toHaveAttribute('autocomplete', 'email');
         expect(screen.getByLabelText('Your email')).toHaveAttribute('type', 'email');
+    });
+});
+
+describe('Footer contact form status announcements', () => {
+    const FIELD_LABELS = ['Your name', 'Your email', 'Your message'];
+
+    function getErrorLiveRegion(container) {
+        return container.querySelector('[aria-live="assertive"]');
+    }
+
+    beforeEach(() => {
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        vi.clearAllMocks();
+    });
+
+    test('an empty assertive live region is rendered before any error, so later errors are announced', () => {
+        const { container } = render(<Footer />);
+
+        const liveRegion = getErrorLiveRegion(container);
+
+        expect(liveRegion).toBeInTheDocument();
+        expect(liveRegion).toHaveAttribute('aria-atomic', 'true');
+        expect(liveRegion).toBeEmptyDOMElement();
+    });
+
+    test('submitting empty puts the validation error inside the live region', () => {
+        const { container } = render(<Footer />);
+
+        userEvent.click(getSubmitButton());
+
+        expect(
+            within(getErrorLiveRegion(container)).getByText('Please fill in your name, email, and message.')
+        ).toBeInTheDocument();
+    });
+
+    test('a failed send puts the server error inside the live region', async () => {
+        global.fetch.mockRejectedValue(new Error('Failed to fetch'));
+        const { container } = render(<Footer />);
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        expect(await within(getErrorLiveRegion(container)).findByText('Failed to fetch')).toBeInTheDocument();
+    });
+
+    test('submitting empty marks every empty field aria-invalid and points it at the error message', () => {
+        render(<Footer />);
+
+        userEvent.click(getSubmitButton());
+
+        const error = screen.getByText('Please fill in your name, email, and message.');
+        expect(error.id).toBeTruthy();
+        FIELD_LABELS.forEach((labelText) => {
+            const field = screen.getByLabelText(labelText);
+            expect(field).toHaveAttribute('aria-invalid', 'true');
+            expect(field).toHaveAttribute('aria-describedby', error.id);
+        });
+    });
+
+    test('fields are not marked invalid before the first submit attempt', () => {
+        render(<Footer />);
+
+        FIELD_LABELS.forEach((labelText) => {
+            const field = screen.getByLabelText(labelText);
+            expect(field).not.toHaveAttribute('aria-invalid');
+            expect(field).not.toHaveAttribute('aria-describedby');
+        });
+    });
+
+    test('a malformed email marks only the email field invalid', () => {
+        render(<Footer />);
+
+        userEvent.type(screen.getByLabelText('Your name'), 'Jane Doe');
+        userEvent.type(screen.getByLabelText('Your email'), 'not-an-email');
+        userEvent.type(screen.getByLabelText('Your message'), 'Hello there');
+        userEvent.click(getSubmitButton());
+
+        const error = screen.getByText('Please provide a valid email address.');
+        expect(screen.getByLabelText('Your email')).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByLabelText('Your email')).toHaveAttribute('aria-describedby', error.id);
+        expect(screen.getByLabelText('Your name')).not.toHaveAttribute('aria-invalid');
+        expect(screen.getByLabelText('Your message')).not.toHaveAttribute('aria-invalid');
+    });
+
+    test('fixing a field clears its aria-invalid while the still-empty fields stay invalid', () => {
+        render(<Footer />);
+
+        userEvent.click(getSubmitButton());
+        userEvent.type(screen.getByLabelText('Your name'), 'Jane Doe');
+
+        expect(screen.getByLabelText('Your name')).not.toHaveAttribute('aria-invalid');
+        expect(screen.getByLabelText('Your name')).not.toHaveAttribute('aria-describedby');
+        expect(screen.getByLabelText('Your email')).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByLabelText('Your message')).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    test('a submit that passes validation clears aria-invalid from every field', () => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+        render(<Footer />);
+
+        userEvent.click(getSubmitButton());
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        FIELD_LABELS.forEach((labelText) => {
+            expect(screen.getByLabelText(labelText)).not.toHaveAttribute('aria-invalid');
+            expect(screen.getByLabelText(labelText)).not.toHaveAttribute('aria-describedby');
+        });
+    });
+
+    test('the sending state is announced through a polite status region', () => {
+        global.fetch.mockReturnValue(new Promise(() => {})); // intentionally never resolves within this test
+        render(<Footer />);
+
+        const status = screen.getByRole('status');
+        expect(status).toBeEmptyDOMElement();
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        expect(screen.getByRole('status')).toHaveTextContent('Sending...');
+        expect(screen.getByRole('button', { name: /sending/i })).toHaveTextContent('Sending...');
+    });
+
+    test('after a successful send, focus moves to the thank-you heading', async () => {
+        global.fetch.mockResolvedValue({
+            ok: true,
+            json: vi.fn().mockResolvedValue({ success: true }),
+        });
+        render(<Footer />);
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        const heading = await screen.findByRole('heading', { name: 'Thank you for getting in touch!' });
+        expect(heading).toHaveAttribute('tabindex', '-1');
+        await waitFor(() => expect(heading).toHaveFocus());
+    });
+});
+
+describe('Footer contact form contrast classes', () => {
+    test.each(['Your name', 'Your email', 'Your message'])(
+        'the %s field uses AA-contrast placeholder, border and focus-ring tokens',
+        (labelText) => {
+            render(<Footer />);
+
+            const field = screen.getByLabelText(labelText);
+
+            expect(field).toHaveClass('placeholder:text-gray', 'border-secondary-dark', 'focus:ring-2', 'focus:ring-focus-ring');
+            expect(field).not.toHaveClass('border-secondary', 'focus:ring-1', 'focus:ring-secondary-hover');
+        }
+    );
+});
+
+describe('Footer contact form translations', () => {
+    beforeEach(() => {
+        global.fetch = vi.fn();
+    });
+
+    afterEach(() => {
+        delete global.fetch;
+        vi.clearAllMocks();
+    });
+
+    test('renders the exact English copy', () => {
+        render(<Footer />);
+
+        expect(screen.getByText('Contact Me')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('I Want To Hear From You');
+        expect(screen.getByText('From You').tagName).toBe('SPAN');
+        expect(
+            screen.getByText(
+                "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can."
+            )
+        ).toBeInTheDocument();
+        expect(screen.getByText('Email')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Your Name')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Your Email')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('Your Message')).toBeInTheDocument();
+        expect(getSubmitButton()).toHaveTextContent('Send Message');
+    });
+
+    test.each([
+        ['contact.eyebrow', 'Contact Me'],
+        ['contact.heading', 'I Want To Hear'],
+        ['contact.heading_highlight', 'From You'],
+        [
+            'contact.intro',
+            "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.",
+        ],
+        ['contact.email_label', 'Email'],
+        ['contact.placeholder_name', 'Your Name'],
+        ['contact.placeholder_email', 'Your Email'],
+        ['contact.placeholder_message', 'Your Message'],
+        ['contact.submit', 'Send Message'],
+    ])('looks up %s with its English default', (key, english) => {
+        render(<Footer />);
+
+        expect(mockT).toHaveBeenCalledWith(key, english);
+    });
+
+    test('validation messages go through translation keys', () => {
+        render(<Footer />);
+
+        userEvent.click(getSubmitButton());
+        expect(mockT).toHaveBeenCalledWith('contact.error_required', 'Please fill in your name, email, and message.');
+
+        userEvent.type(screen.getByLabelText('Your name'), 'Jane Doe');
+        userEvent.type(screen.getByLabelText('Your email'), 'not-an-email');
+        userEvent.type(screen.getByLabelText('Your message'), 'Hello there');
+        userEvent.click(getSubmitButton());
+        expect(mockT).toHaveBeenCalledWith('contact.error_email', 'Please provide a valid email address.');
+    });
+
+    test('a failed send without a server message shows the translated generic error', async () => {
+        global.fetch.mockResolvedValue({ ok: false, json: vi.fn().mockResolvedValue({}) });
+        render(<Footer />);
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        expect(await screen.findByText('Something went wrong. Please try again later.')).toBeInTheDocument();
+        expect(mockT).toHaveBeenCalledWith('contact.error_generic', 'Something went wrong. Please try again later.');
+    });
+
+    test('sending and thank-you texts go through translation keys', async () => {
+        global.fetch.mockResolvedValue({ ok: true, json: vi.fn().mockResolvedValue({ success: true }) });
+        render(<Footer />);
+
+        fillValidForm();
+        userEvent.click(getSubmitButton());
+
+        await screen.findByText('Thank you for getting in touch!');
+        expect(mockT).toHaveBeenCalledWith('contact.sending', 'Sending...');
+        expect(mockT).toHaveBeenCalledWith('contact.success', 'Thank you for getting in touch!');
     });
 });
