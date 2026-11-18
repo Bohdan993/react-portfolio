@@ -30,8 +30,47 @@ const VENDOR_CHUNKS = [
   },
 ];
 
+// The DM Sans latin variable font (from @fontsource-variable/dm-sans, imported
+// in src/index.js) is otherwise only discovered after the CSS is downloaded
+// and parsed. Matched by its emitted file name, since the hash changes.
+const PRELOADED_FONT_FILE = /dm-sans-latin-wght-normal-[\w-]+\.woff2$/;
+
+// Injects <link rel="preload"> for the hashed font file into the built
+// index.html. `crossorigin` is required even for a same-origin font:
+// @font-face fetches are CORS requests, and a preload without it doesn't
+// match them, so the font would be downloaded twice. Build only: the dev
+// server has no bundle to look the file up in.
+const preloadFont = () => {
+  let base = '/';
+  let logger;
+  return {
+    name: 'preload-font',
+    apply: 'build',
+    configResolved(config) {
+      base = config.base;
+      logger = config.logger;
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, { bundle }) {
+        const fontFile = Object.keys(bundle ?? {}).find((fileName) => PRELOADED_FONT_FILE.test(fileName));
+        if (!fontFile) {
+          logger.warn(`[preload-font] no bundled file matches ${PRELOADED_FONT_FILE}; font preload skipped`);
+          return html;
+        }
+        return [{
+          tag: 'link',
+          attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `${base}${fontFile}`, crossorigin: true },
+          injectTo: 'head',
+        }];
+      },
+    },
+  };
+};
+
 export default defineConfig({
   plugins: [
+    preloadFont(),
     react({
       // A handful of source files use the .js extension while still
       // containing JSX (src/index.js, src/HOC/withAppWrap.js,
