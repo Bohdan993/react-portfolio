@@ -18,5 +18,18 @@
   "hero_subtext": "Your trusted tech partner — 7+ years building high-performance, pixel-perfect, production-ready products without missed deadlines, technical debt, or budget overruns.",
   "hero_bullet_1": "Highly skilled at progressive enhancement, design systems & UI Engineering.",
   "hero_bullet_2": "7+ years delivering 20+ high-impact projects across E-commerce, SaaS, Fintech, and Corporate Web for clients across Europe and beyond.",
-  "footer_copyright": "Copyright © {{year}} {{name}}. All rights reserved."
+  "footer_copyright": "Copyright © {{year}} {{name}}. All rights reserved.",
+  "a11y": {
+    "menu": "Menu",
+    "change_language": "Change language",
+    "section_navigation": "Section navigation",
+    "go_to_section": "Go to {{section}} section",
+    "section_testimonials": "Testimonials",
+    "work_live_demo": "{{title}} – live demo (opens in a new tab)",
+    "work_source_code": "{{title}} – source code (opens in a new tab)",
+    "contact_name": "Your name",
+    "contact_email": "Your email",
+    "contact_message": "Your message",
+    "skip_to_content": "Skip to content"
+  }
 }
