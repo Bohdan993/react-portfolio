@@ -1,8 +1,5 @@
 {
   "select_language": "Select Language",
-  "hello_welcome_to_react": "Hello, Welcome to React",
-  "this_is_an_example": "This is an example",
-  "please_enter_name": "Please enter your name",
   "bohdan": "Bohdan Trush",
   "hello_i_am": "Hi, I'm",
   "home": "Home",
@@ -39,7 +36,12 @@
     "show_details": "Show details about {{title}}",
     "hide_details": "Hide details about {{title}}",
     "previous_testimonial": "Previous testimonial",
-    "next_testimonial": "Next testimonial"
+    "next_testimonial": "Next testimonial",
+    "testimonials_carousel": "Testimonials",
+    "carousel": "carousel",
+    "slide": "slide",
+    "slide_position": "{{index}} of {{total}}",
+    "testimonial_slide_status": "Testimonial {{index}} of {{total}}: {{name}}"
   },
   "header": {
     "cta": "Let's talk",

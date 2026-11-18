@@ -1,8 +1,5 @@
 {
     "select_language": "Оберіть мову",
-    "hello_welcome_to_react": "Hello, Welcome to React",
-    "this_is_an_example": "This is an example",
-    "please_enter_name": "Please enter your name",
     "bohdan": "Богдан Труш",
     "hello_i_am": "Привіт, мене звати",
     "home": "Головна",
@@ -39,7 +36,12 @@
         "show_details": "Показати деталі: {{title}}",
         "hide_details": "Сховати деталі: {{title}}",
         "previous_testimonial": "Попередній відгук",
-        "next_testimonial": "Наступний відгук"
+        "next_testimonial": "Наступний відгук",
+        "testimonials_carousel": "Відгуки",
+        "carousel": "карусель",
+        "slide": "слайд",
+        "slide_position": "{{index}} з {{total}}",
+        "testimonial_slide_status": "Відгук {{index}} з {{total}}: {{name}}"
     },
     "header": {
         "cta": "Поговорімо",
