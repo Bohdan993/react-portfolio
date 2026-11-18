@@ -45,21 +45,21 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
 
 ## 🟠 High: fails WCAG AA, costs a lot of performance, or is a visible bug
 
-- [ ] **[Perf] The hero `profile.png` is 351 KB.** `src/Container/Header/Header.jsx:186-190`:
+- [x] **[Perf] The hero `profile.png` is 351 KB.** `src/Container/Header/Header.jsx:186-190`:
   - It has no width/height, so the page shifts when it loads, and no `fetchpriority`.
   - It fades in from `opacity:0`.
   - Fix: convert to WebP/AVIF, add `width`/`height`, and preload it.
-- [ ] **[Perf] Sanity images download at full size.**
+- [x] **[Perf] Sanity images download at full size.**
   - `urlFor(x).url()` is called with no `.width()` or `.auto('format')` in `Work.jsx:166`, `Skills.jsx:193`, `Testimonial.jsx:58` and `About.jsx:143`.
   - Fix: set defaults in `src/Api/sanity.js:15`, size each call, and lazy-load the Work and Skills images.
-- [ ] **[Perf] 24 circles animate forever on the main thread.**
+- [x] **[Perf] 24 circles animate forever on the main thread.**
   - `src/Components/Circles/Circles.jsx:721,741` uses `repeat: Infinity`, and they keep running while off-screen. They also repaint under the Navbar's `backdrop-blur`.
   - Fix: switch to CSS keyframes, or pause each circle when it's off-screen.
-- [ ] **[A11y] Contact form errors and success aren't announced.** `Footer.jsx:350-354,401-404`:
+- [x] **[A11y] Contact form errors and success aren't announced.** `Footer.jsx:350-354,401-404`:
   - no `role="alert"`, `aria-invalid` or `aria-describedby`
   - on success the focused button disappears, so focus is lost
   - no `autoComplete="name"`/`"email"` (fails 1.3.5)
-- [ ] **[A11y][Visual] Colors that fail contrast** (calculated from the tokens):
+- [x] **[A11y][Visual] Colors that fail contrast** (calculated from the tokens):
 
   | What | Where | Ratio |
   |---|---|---|
@@ -72,13 +72,13 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
   | Hamburger button | `Navbar.jsx:105,109` | about 2.9:1 |
 
   - Fix: use `secondary-dark` for borders, icons and focus rings, and white text on hover.
-- [ ] **[Visual][A11y] Shared text classes override the colors set next to them.**
+- [x] **[Visual][A11y] Shared text classes override the colors set next to them.**
   - `.p-text`/`.bold-text` sit outside Tailwind's cascade layers on purpose (`src/index.css:427-447`), so they beat utility classes.
   - Result: the active Work filter chip shows gray text on green instead of `text-text-on-accent` (`AnimatedTabs.jsx:131`).
   - The Work title hover color `group-hover:text-secondary-dark` never applies (`Work.jsx:198`).
   - Fix: remove the class at these call sites. Don't move the classes into a layer: per the comment, that would change Footer and Skills colors.
-- [ ] **[A11y] The language switcher disappears below `lg`.** `Navbar.jsx:97` hides it, and it isn't in the mobile drawer (fails 1.4.10).
-- [ ] **[A11y][Read] A lot of text is hardcoded in English, so the Ukrainian version is half English** (fails 3.1.2 and mixes languages):
+- [x] **[A11y] The language switcher disappears below `lg`.** `Navbar.jsx:97` hides it, and it isn't in the mobile drawer (fails 1.4.10).
+- [x] **[A11y][Read] A lot of text is hardcoded in English, so the Ukrainian version is half English** (fails 3.1.2 and mixes languages):
   - `Header.jsx:88,92,120`
   - `About.jsx:82,88,96-100` ("Something gone wrong" also has a grammar error)
   - `Skills.jsx:135,145`
@@ -86,10 +86,10 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
   - `Footer.jsx:219-227,278,310,320,330,391,403`
   - `Work.jsx:96,123`
   - `ErrorIndicator.js:7-12`
-- [ ] **[A11y] The skill tooltip can't be dismissed and the icon may have no name.**
+- [x] **[A11y] The skill tooltip can't be dismissed and the icon may have no name.**
   - `CursorTooltip.jsx:148-158` has no Escape handler (fails 1.4.13).
   - It puts `aria-label` on a `<div>` with no role (`Skills.jsx:179`), which screen readers often ignore.
-- [ ] **[Visual] The site uses several greens and teals as its main color.**
+- [x] **[Visual] The site uses several greens and teals as its main color.**
   - token ≈ #22c55e (`index.css:176`)
   - `#14ae5c` (`index.html:7`)
   - `#000000` (`manifest.json:22`)
@@ -97,7 +97,7 @@ _Audited 2026-11-18 by reading the code only (no Lighthouse or axe run yet). Lin
   - raw hex gradients duplicated in `Circles.jsx:146-150` and `Navbar.jsx:167-175`
   - a purple-brown focus ring (`index.css:185,188`)
   - Fix: pick one accent and turn the gradient colors into `--accent-*` tokens.
-- [ ] **[Visual] Default Create React App branding still ships.**
+- [x] **[Visual] Default Create React App branding still ships.**
   - `public/manifest.json:2-3` says "React App".
   - `favicon.ico`, `logo192.png` and `logo512.png` are the CRA defaults; `logo192` is also the Apple touch icon (`index.html:11`).
   - Fix: generate the icons from `bt-logo.svg`.
