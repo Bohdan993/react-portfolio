@@ -5,7 +5,13 @@ import userEvent from '@testing-library/user-event';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key) => key,
+        // Returns the defaultValue (2nd arg) with {{placeholders}}
+        // interpolated, or the key when no default is given - the same
+        // fallback real i18next uses for a key missing from the locale files.
+        t: (key, defaultValue, options) => {
+            if (typeof defaultValue !== 'string') return key;
+            return defaultValue.replace(/{{\s*(\w+)\s*}}/g, (_, name) => (options && options[name]) ?? '');
+        },
         i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
@@ -187,5 +193,39 @@ describe('Work filter - AnimatePresence content transitions', () => {
         expect(keyWarnings).toHaveLength(0);
 
         consoleErrorSpy.mockRestore();
+    });
+});
+
+describe('Work cards - accessible names and image alt text', () => {
+    test('each card\'s live-demo and source-code links are named after the project', async () => {
+        await renderWorkAndWaitForData();
+
+        mockWorks.forEach(({ title }) => {
+            const liveLink = screen.getByRole('link', { name: new RegExp(`${title}.*live demo`, 'i') });
+            const codeLink = screen.getByRole('link', { name: new RegExp(`${title}.*source code`, 'i') });
+            expect(liveLink).toHaveAccessibleName(expect.stringMatching(/new tab/i));
+            expect(codeLink).toHaveAccessibleName(expect.stringMatching(/new tab/i));
+        });
+    });
+
+    test('the icons inside the card links are hidden from assistive tech', async () => {
+        await renderWorkAndWaitForData();
+
+        screen.getAllByRole('link').forEach((link) => {
+            link.querySelectorAll('svg').forEach((icon) => {
+                expect(icon).toHaveAttribute('aria-hidden', 'true');
+            });
+        });
+    });
+
+    test('every rendered project image has an alt attribute', async () => {
+        const { container } = render(<Work />);
+        await screen.findByText('Work One');
+
+        const images = container.querySelectorAll('img');
+        expect(images).toHaveLength(mockWorks.length);
+        images.forEach((image) => {
+            expect(image).toHaveAttribute('alt');
+        });
     });
 });

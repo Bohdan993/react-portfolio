@@ -163,13 +163,14 @@ const Work = () => {
                             <div className="relative overflow-hidden p-4">
                                 <div className="app__flex w-full h-[230px] relative xxxl:h-[350px]"
                                 >
-                                    {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).url()} alt={work.name}/>}
+                                    {/* alt="": decorative preview - the project title is the visible <h4> right below. */}
+                                    {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).url()} alt=""/>}
                                     <motion.div
                                         whileHover={{opacity: [0, 1]}}
                                         transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
                                         className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
                                     >
-                                        <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                        <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link" aria-label={t('a11y.work_live_demo', '{{title}} – live demo (opens in a new tab)', { title: work.title })}>
                                             <motion.div
                                                 whileInView={{scale: [0, 1]}}
                                                 viewport={{ once: true }}
@@ -177,10 +178,10 @@ const Work = () => {
                                                 transition={{duration: 0.25}}
                                                 className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
                                             >
-                                                <AiFillEye className="w-6 h-6 text-white"/>
+                                                <AiFillEye className="w-6 h-6 text-white" aria-hidden="true"/>
                                             </motion.div>
                                         </a>
-                                        <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link">
+                                        <a href={work.codeLink} target="_blank" rel="noreferrer" className="app__work-hover-link" aria-label={t('a11y.work_source_code', '{{title}} – source code (opens in a new tab)', { title: work.title })}>
                                             <motion.div
                                                 whileInView={{scale: [0, 1]}}
                                                 viewport={{ once: true }}
@@ -188,7 +189,7 @@ const Work = () => {
                                                 transition={{duration: 0.25}}
                                                 className="app__flex w-[50px] h-[50px] rounded-full bg-black-500 text-white m-4 font-base font-bold cursor-pointer transition-[background-color] duration-base ease-standard"
                                             >
-                                                <AiFillGithub className="w-6 h-6 text-white"/>
+                                                <AiFillGithub className="w-6 h-6 text-white" aria-hidden="true"/>
                                             </motion.div>
                                         </a>
                                     </motion.div>

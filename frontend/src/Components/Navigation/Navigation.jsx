@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import './Navigation.scss';
 
 // Must match App.jsx's actual render order (Header -> Work -> About -> Skills
@@ -7,6 +8,18 @@ import './Navigation.scss';
 // previously read 'home, about, work, ...', out of step with the real DOM
 // order, causing the active dot to jump backward mid-scroll).
 const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
+
+// Readable section names for the dots' accessible names (WCAG 2.4.4/4.1.2),
+// reusing the Navbar's own translated labels for the same section ids;
+// 'testimonial' has no Navbar entry, so it gets its own a11y key.
+const getSectionName = (t, id) => ({
+    home: t('home'),
+    work: t('portfolio'),
+    about: t('about'),
+    skills: t('skills'),
+    testimonial: t('a11y.section_testimonials', 'Testimonials'),
+    footer: t('contacts'),
+}[id]);
 
 // Tailwind migration (final step - App.scss) - was the shared
 // `.app__navigation`/`.app__navigation-dot`/`.app__navigation-dot--active`
@@ -27,8 +40,9 @@ const BASE_DOT_CLASSES = 'app__navigation-dot w-[10px] h-[10px] rounded-full bg-
 const ACTIVE_DOT_CLASSES = 'bg-secondary-dark shadow-[0_0_0_2px_var(--black-color)] scale-[1.3] hover:bg-secondary-dark';
 
 const Navigation = ({active}) => {
+    const { t } = useTranslation();
     return (
-        <div className="app__navigation flex flex-col justify-center items-center fixed right-0 top-1/2 -translate-y-1/2 z-10 p-4 max-lg:hidden">
+        <nav aria-label={t('a11y.section_navigation', 'Section navigation')} className="app__navigation flex flex-col justify-center items-center fixed right-0 top-1/2 -translate-y-1/2 z-10 p-4 max-lg:hidden">
                 {SECTION_IDS.map((item, i)=>{
                     const isActive = active === item;
                     return (
@@ -36,12 +50,13 @@ const Navigation = ({active}) => {
                             href={`#${item}`}
                             key={item + i}
                             className={`${BASE_DOT_CLASSES}${isActive ? ` ${ACTIVE_DOT_CLASSES}` : ''}`}
-                            aria-current={isActive ? 'page' : undefined}
+                            aria-label={t('a11y.go_to_section', 'Go to {{section}} section', { section: getSectionName(t, item) })}
+                            aria-current={isActive ? 'location' : undefined}
                         >
                         </a>
                     );
                 })}
-        </div>
+        </nav>
     );
 };
 
