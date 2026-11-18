@@ -9,7 +9,7 @@
    truth + Figma-alignment provenance comments on each token.
 
    Self-referencing entries below (e.g. `--radius-sm: var(--radius-sm);`,
-   `--shadow-hover: var(--shadow-hover);`, `--duration-fast: var(--duration-fast);`,
+   `--shadow-hover: var(--shadow-hover);`,
    `--ease-standard: var(--ease-standard);`, `--tracking-hero: var(--tracking-hero);`,
    `--font-base: var(--font-base);`, `--color-danger: var(--color-danger);`) are not
    a mistake or a cycle: the :root block below is plain, UNLAYERED CSS (never
@@ -131,11 +131,14 @@
   --tracking-none: var(--tracking-none);
 
   /* Transition duration - custom named keys (v4, like v3, otherwise only
-     ships a numeric duration-* scale, e.g. duration-300). */
-  --duration-fast: var(--duration-fast);
-  --duration-base: var(--duration-base);
-  --duration-slow: var(--duration-slow);
-  --duration-cursor-lag: var(--duration-cursor-lag);
+     ships a numeric duration-* scale, e.g. duration-300). v4's duration-*
+     utility reads the `--transition-duration-*` theme namespace; keys named
+     `--duration-*` here produced no utility CSS, so transitions fell back to
+     the 150ms default. */
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-base: var(--duration-base);
+  --transition-duration-slow: var(--duration-slow);
+  --transition-duration-cursor-lag: var(--duration-cursor-lag);
 
   /* Transition timing function (ease-*) - new custom keys, no v4 defaults
      (ease-in/ease-out/ease-in-out) collide. */
