@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 // Vite + Vitest config -- CRA (react-scripts) -> Vite/Vitest build-tooling
 // migration, Stage 1. This file ONLY replaces the build/test runner: no
 // Tailwind version change, no breakpoint changes, no component logic
-// changes. Tailwind v3 keeps working unchanged via postcss.config.js, which
+// changes. Tailwind v4 (@tailwindcss/postcss) is applied via postcss.config.js, which
 // Vite auto-detects and applies to any .css it processes.
 
 // Vendor chunk groups for build.rollupOptions.output.manualChunks below: each
