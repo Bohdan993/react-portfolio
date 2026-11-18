@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import './Circles.css';
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
 // Testimonial) is OUT OF SCOPE for this pass and keeps passing the same
@@ -538,6 +539,10 @@ const getDocumentTop = (node) => {
     return top;
 };
 
+// How far outside the viewport a circle's float keeps running, so it is
+// already moving by the time it scrolls into view.
+const FLOAT_VISIBILITY_MARGIN = '200px';
+
 // Adapted (technique only, not literal code) from a Next.js/TSX
 // "FloatingBubblesBackground" reference's `<motion.circle>` sub-component:
 // each bubble there fades/scales in from nothing, then drifts forever
@@ -561,6 +566,9 @@ const getDocumentTop = (node) => {
 // again once the float loop starts (framer-motion doesn't call it for
 // `repeat: Infinity`, since that animation never naturally completes), so
 // there's no risk of re-entering the appear branch.
+// (Update: the float phase now runs as a CSS animation - `hasAppeared` adds
+// the `.circle-float` class instead of swapping the `whileInView` target; see
+// `floatStyle` in Circle below.)
 //
 // Reduced motion: mirrors withMotionWrap.js's own established convention
 // (collapse the initial state to the final value and zero the transition
@@ -691,11 +699,39 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
     );
 
     const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
-    const floatAnimate = {
-        opacity: [restOpacity, restOpacity * 0.7, restOpacity],
-        scale: [1, 1.06, 1],
-        x: [0, driftX, 0],
-        y: [0, driftY, 0],
+    // The float phase is a CSS animation (`.circle-float` in Circles.css),
+    // not a framer-motion `repeat: Infinity` loop: framer-motion v6 ran that
+    // loop in JS on the main thread every frame for all ~24 circles, even
+    // off-screen. framer-motion now only plays the one-off appear-in; once it
+    // completes, the class below starts the same rest -> drift -> rest cycle
+    // on the compositor, with this circle's own values passed as CSS custom
+    // properties.
+    const isFloating = hasAppeared && !shouldReduceMotion;
+    const [isOnScreen, setIsOnScreen] = useState(true);
+
+    useEffect(() => {
+        const node = wrapperRef.current;
+        if (!isFloating || !node || typeof IntersectionObserver === 'undefined') {
+            return undefined;
+        }
+        const observer = new IntersectionObserver(
+            ([entry]) => setIsOnScreen(entry.isIntersecting),
+            { rootMargin: FLOAT_VISIBILITY_MARGIN }
+        );
+        observer.observe(node);
+        return () => observer.disconnect();
+    }, [isFloating]);
+
+    const floatStyle = {
+        '--circle-float-duration': `${duration}s`,
+        '--circle-float-x': `${driftX}px`,
+        '--circle-float-y': `${driftY}px`,
+        '--circle-rest-opacity': restOpacity,
+        '--circle-float-opacity': restOpacity * 0.7,
+        // Chromium still does main-thread style work for running CSS
+        // animations on off-screen elements, so the float is paused while
+        // this circle is out of view.
+        animationPlayState: isOnScreen ? 'running' : 'paused',
     };
 
     return (
@@ -713,12 +749,13 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
             style={{ y: shouldReduceMotion ? 0 : springParallaxY }}
         >
             <motion.div
-                className={`circle absolute inset-0 rounded-full ${gradientClassName}`}
+                className={`circle absolute inset-0 rounded-full ${gradientClassName}${isFloating ? ' circle-float' : ''}`}
+                style={floatStyle}
                 initial={{
                     opacity: shouldReduceMotion ? restOpacity : 0,
                     scale: shouldReduceMotion ? 1 : 0.8,
                 }}
-                whileInView={hasAppeared && !shouldReduceMotion ? floatAnimate : restingAnimate}
+                whileInView={restingAnimate}
                 // `amount: 0` (not the `0.2` used elsewhere in this codebase, e.g.
                 // withMotionWrap.js/AnimatedTabs.jsx's real content reveals) -
                 // deliberate, not copy-paste drift. These circles are oversized
@@ -736,11 +773,7 @@ const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
                 // anywhere near view.
                 viewport={{ once: true, amount: 0 }}
                 onAnimationComplete={() => setHasAppeared(true)}
-                transition={
-                    hasAppeared && !shouldReduceMotion
-                        ? { duration, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }
-                        : { duration: shouldReduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }
-                }
+                transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] }}
             />
         </motion.div>
     );

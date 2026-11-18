@@ -1,0 +1,32 @@
+/* Perpetual "float" of the decorative circles (see the Circle component in
+   Circles.jsx). Was a framer-motion `repeat: Infinity` loop, which v6 drives
+   from JS on the main thread every frame for every circle, on- or off-screen.
+   As a CSS animation of transform/opacity only, the browser can run it on the
+   compositor instead. Same motion as before: rest -> drift -> rest over one
+   per-circle duration, easeInOut on each half (framer's easeInOut is exactly
+   CSS ease-in-out), translate before scale (framer's transform order). The
+   per-circle values come from custom properties set inline by Circle. */
+@keyframes circle-float {
+  0%,
+  100% {
+    opacity: var(--circle-rest-opacity);
+    transform: translate(0, 0) scale(1);
+  }
+
+  50% {
+    opacity: var(--circle-float-opacity);
+    transform: translate(var(--circle-float-x), var(--circle-float-y)) scale(1.06);
+  }
+}
+
+.circle-float {
+  animation: circle-float var(--circle-float-duration) ease-in-out infinite;
+}
+
+/* Circle never adds the class under reduced motion; this also stops the
+   float if the preference changes while the page is open. */
+@media (prefers-reduced-motion: reduce) {
+  .circle-float {
+    animation: none;
+  }
+}
