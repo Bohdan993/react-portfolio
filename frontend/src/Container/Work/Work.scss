@@ -14,6 +14,11 @@
 // (and only) way to reach that shared element from this component's own
 // stylesheet - same pattern as Header.scss's `#home`/`.home-container`
 // overrides.
+// Why 8rem instead of the shared py-16 (4rem): Work directly follows the hero,
+// whose wrapper has no bottom padding (Header.scss) and whose photo ends flush
+// with the section edge. Every other seam gets the previous section's 4rem
+// bottom padding plus the next one's 4rem top padding; 8rem gives this seam
+// the same gap. With 4rem the heading sits ~65px under the photo.
 .work-container .app__wrapper {
   padding-top: 8rem;
 }

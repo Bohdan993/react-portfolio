@@ -328,11 +328,80 @@ describe('Work cards - title hover color', () => {
     test('the project title uses utilities instead of .bold-text so the hover color can apply', async () => {
         await renderWorkAndWaitForData();
 
-        const title = screen.getByRole('heading', { level: 4, name: 'Work One' });
+        const title = screen.getByRole('heading', { level: 3, name: 'Work One' });
         expect(title).not.toHaveClass('bold-text');
         expect(title).toHaveClass(
             'text-lg', 'font-bold', 'text-black', 'text-left', 'xxxl:text-xl', 'max-sm:text-base',
             'group-hover:text-secondary-dark',
         );
+    });
+});
+
+describe('Work cards - heading outline', () => {
+    test('project titles are <h3>s directly under the section <h2>, with no skipped level', async () => {
+        await renderWorkAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toBeInTheDocument();
+        mockWorks.forEach(({ title }) => {
+            expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
+        });
+        expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+    });
+});
+
+// jsdom can't evaluate media queries or :hover, so these check the utilities
+// that drive the responsive behaviour.
+describe('Work cards - Live/Code links on touch-size screens', () => {
+    test('below lg the link overlay is always shown, as a transparent bottom-right row that leaves the image visible', async () => {
+        await renderWorkAndWaitForData();
+
+        const liveLink = screen.getByRole('link', { name: /Work One.*live demo/i });
+        const overlay = liveLink.parentElement;
+        expect(overlay).toHaveClass('max-lg:opacity-100', 'max-lg:bg-transparent', 'max-lg:items-end', 'max-lg:justify-end');
+        expect(overlay).toContainElement(screen.getByRole('link', { name: /Work One.*source code/i }));
+    });
+
+    test('from lg up the overlay stays hidden until hover or keyboard focus', async () => {
+        await renderWorkAndWaitForData();
+
+        const overlay = screen.getByRole('link', { name: /Work One.*live demo/i }).parentElement;
+        expect(overlay).toHaveClass('opacity-0', 'bg-black-500', 'hover:opacity-100', 'group-focus-within:opacity-100');
+    });
+
+    // Regression: framer-motion's whileHover used to leave an inline
+    // `opacity: 0` behind after the pointer left, which beat both
+    // max-lg:opacity-100 (links vanished on narrow screens after a mouse
+    // hover) and group-focus-within:opacity-100 (keyboard focus no longer
+    // revealed them after a hover).
+    test('hovering and leaving the image leaves no inline opacity behind', async () => {
+        // jsdom has no pointer events but does expose `ontouchstart`, which
+        // makes framer-motion skip hover listeners entirely; hide it so the
+        // page behaves like a mouse-only browser (mouseenter/mouseleave).
+        const ontouchstart = Object.getOwnPropertyDescriptor(window, 'ontouchstart');
+        Object.defineProperty(window, 'ontouchstart', { value: undefined, configurable: true, writable: true });
+        try {
+            await renderWorkAndWaitForData();
+
+            const overlay = screen.getByRole('link', { name: /Work One.*live demo/i }).parentElement;
+            userEvent.hover(overlay);
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            userEvent.unhover(overlay);
+            await new Promise((resolve) => setTimeout(resolve, 400));
+
+            expect(overlay.style.opacity).toBe('');
+        } finally {
+            if (ontouchstart) Object.defineProperty(window, 'ontouchstart', ontouchstart);
+            else delete window.ontouchstart;
+        }
+    });
+});
+
+describe('Work cards - hover lift transition', () => {
+    test('the card transitions only the translate it changes on hover, not every property', async () => {
+        await renderWorkAndWaitForData();
+
+        const card = screen.getByRole('heading', { level: 3, name: 'Work One' }).closest('.group');
+        expect(card).toHaveClass('hover:translate-y-lift-md', 'transition-[translate]');
+        expect(card).not.toHaveClass('transition-all');
     });
 });

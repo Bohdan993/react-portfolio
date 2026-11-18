@@ -170,7 +170,7 @@ const Work = () => {
                         // than its column (100% + horizontal margins), reintroducing the
                         // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
                         // just closed one layer up.
-                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-all duration-base ease-standard hover:translate-y-lift-md w-full xxxl:rounded-2xl'
+                        <motion.div className='group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-[translate] duration-base ease-standard hover:translate-y-lift-md w-full xxxl:rounded-2xl'
                             key={work._id}
                             initial={{ opacity: shouldReduceMotion ? 1 : 0, y: shouldReduceMotion ? 0 : 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -188,12 +188,17 @@ const Work = () => {
                             <div className="relative overflow-hidden p-4">
                                 <div className="app__flex w-full h-[230px] relative xxxl:h-[350px]"
                                 >
-                                    {/* alt="": decorative preview - the project title is the visible <h4> right below. */}
+                                    {/* alt="": decorative preview - the project title is the visible <h3> right below. */}
                                     {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).width(800).url()} srcSet={getPreviewSrcSet(work.image)} sizes={PREVIEW_SIZES} loading="lazy" decoding="async" alt=""/>}
-                                    <motion.div
-                                        whileHover={{opacity: [0, 1]}}
-                                        transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}
-                                        className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard group-focus-within:opacity-100"
+                                    {/* Below lg (phones/tablets) there's no reliable hover, so the
+                                        links are always shown - as a transparent bottom-right row
+                                        rather than the full dark overlay, so the preview stays visible.
+                                        The hover fade is CSS (`hover:`) rather than framer-motion's
+                                        whileHover: framer left an inline `opacity: 0` behind on
+                                        pointer-leave, which beat both max-lg:opacity-100 and
+                                        group-focus-within:opacity-100. */}
+                                    <div
+                                        className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 transition-opacity duration-base ease-standard hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent max-lg:items-end max-lg:justify-end"
                                     >
                                         <a href={work.projectLink} target="_blank" rel="noreferrer" className="app__work-hover-link" aria-label={t('a11y.work_live_demo', '{{title}} – live demo (opens in a new tab)', { title: work.title })}>
                                             <motion.div
@@ -217,13 +222,13 @@ const Work = () => {
                                                 <AiFillGithub className="w-6 h-6 text-white" aria-hidden="true"/>
                                             </motion.div>
                                         </a>
-                                    </motion.div>
+                                    </div>
                                 </div>
                             </div>
                             <div className="p-5 xxxl:p-6">
-                                <h4 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
+                                <h3 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
                                     {work.title}
-                                </h4>
+                                </h3>
                                 <p className="p-text">{work.description}</p>
                                 <div className="mt-3 flex items-center text-sm">
                                     <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
