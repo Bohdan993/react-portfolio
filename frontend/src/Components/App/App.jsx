@@ -114,8 +114,12 @@ function App() {
           </a>
           <ScrollProgress/>
           <Cursor/>
-          <Navigation active={activeSection}/>
           <Navbar active={activeSection}></Navbar>
+          {/* The section dot rail is a secondary navigation, so it follows
+              the Navbar in Tab order; before main, so the skip link bypasses
+              it too. Both are position: fixed with their own z-index, so
+              DOM order doesn't change the layout. */}
+          <Navigation active={activeSection}/>
           {/* tabIndex -1 lets the skip link move focus here in every
               browser; main is not a control, so no focus ring around the
               whole page. */}

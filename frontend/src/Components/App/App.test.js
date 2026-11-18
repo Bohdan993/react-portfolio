@@ -160,6 +160,29 @@ describe('App landmarks and skip link', () => {
             screen.getByRole('link', { name: 'Skip to content' })
         );
     });
+
+    test('Tab order: skip link, then the navbar, then the section dot rail, then main content', async () => {
+        await renderApp();
+        const navbar = screen.getByRole('navigation', { name: 'Main navigation' });
+        const dotRail = screen.getByRole('navigation', { name: 'Section navigation' });
+        const main = screen.getByRole('main');
+
+        userEvent.tab();
+        expect(screen.getByRole('link', { name: 'Skip to content' })).toHaveFocus();
+
+        userEvent.tab();
+        expect(navbar.querySelector('a[href="#home"]')).toHaveFocus();
+
+        // Walk through the rest of the navbar's Tab stops.
+        const MAX_TAB_STOPS = 20;
+        for (let i = 0; i < MAX_TAB_STOPS && navbar.contains(document.activeElement); i += 1) {
+            userEvent.tab();
+        }
+        expect(dotRail).toContainElement(document.activeElement);
+
+        userEvent.tab();
+        expect(main).toContainElement(document.activeElement);
+    });
 });
 
 describe('App lazy-loaded sections', () => {
