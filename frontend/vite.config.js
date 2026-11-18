@@ -6,6 +6,30 @@ import react from '@vitejs/plugin-react';
 // Tailwind version change, no breakpoint changes, no component logic
 // changes. Tailwind v3 keeps working unchanged via postcss.config.js, which
 // Vite auto-detects and applies to any .css it processes.
+
+// Vendor chunk groups for build.rollupOptions.output.manualChunks below: each
+// library plus its own runtime dependencies (a trailing "/" matches a whole
+// npm scope). Any other node_modules package is left to Rollup's default
+// placement.
+const VENDOR_CHUNKS = [
+  { name: 'react', packages: ['react', 'react-dom', 'scheduler', 'object-assign'] },
+  {
+    name: 'framer-motion',
+    packages: ['framer-motion', 'popmotion', 'framesync', 'style-value-types', 'hey-listen', '@motionone/', 'tslib'],
+  },
+  {
+    name: 'sanity',
+    packages: [
+      '@sanity/', 'get-it', 'rxjs', 'make-error', 'event-source-polyfill', 'url-parse', 'querystringify',
+      'requires-port', 'parse-headers', 'same-origin', 'nano-pubsub', 'is-plain-object', 'isobject',
+    ],
+  },
+  {
+    name: 'i18n',
+    packages: ['i18next', 'react-i18next', 'i18next-browser-languagedetector', 'html-parse-stringify', 'void-elements', '@babel/'],
+  },
+];
+
 export default defineConfig({
   plugins: [
     react({
@@ -22,6 +46,25 @@ export default defineConfig({
   ],
   server: {
     port: 3000,
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split stable third-party code into separately-cacheable chunks, so
+        // an app-code change doesn't invalidate the (much larger) library
+        // code in the browser cache. Keyed on the node_modules package path
+        // (either slash style) rather than a fixed module list.
+        manualChunks(id) {
+          const packageName = id.match(/[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)/)?.[1].replace('\\', '/');
+          if (!packageName) {
+            return undefined;
+          }
+          return VENDOR_CHUNKS.find(({ packages }) => packages.some((pkg) => (
+            pkg.endsWith('/') ? packageName.startsWith(pkg) : packageName === pkg
+          )))?.name;
+        },
+      },
+    },
   },
   // Belt-and-suspenders for the same .js-files-with-JSX situation: esbuild
   // (used for the dependency pre-bundling scan phase) only auto-picks the
