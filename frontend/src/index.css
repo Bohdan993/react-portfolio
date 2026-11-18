@@ -61,6 +61,11 @@
   --color-secondary-light: var(--secondary-color-light);
   --color-secondary-dark: var(--secondary-color-dark);
   --color-secondary-hover: var(--secondary-color-hover);
+  --color-accent-100: var(--accent-100);
+  --color-accent-200: var(--accent-200);
+  --color-accent-300: var(--accent-300);
+  --color-accent-600: var(--accent-600);
+  --color-accent-700: var(--accent-700);
   --color-black: var(--black-color);
   --color-black-500: var(--black-500-color);
   --color-lightGray: var(--lightGray-color);
@@ -185,7 +190,13 @@
   --brown-color: #46364a;
   --white-color: oklch(1 0 0);
 
-  --focus-ring-color: var(--brown-color);
+  /* Brand dark green (was --brown-color #46364a). Rendered rgb(0,129,25)
+     measures 5.06:1 vs white (the --focus-ring-halo), 4.71:1 vs
+     --primary-color, 4.41:1 vs --surface-secondary and 4.46:1 vs
+     --secondary-color-light - all clear the 3:1 non-text floor. On a
+     --secondary-color-dark surface (SiteFooter bar) the outline itself
+     blends in; the white halo (5.06:1) carries the indicator there. */
+  --focus-ring-color: var(--secondary-color-dark);
   --focus-ring-halo: #ffffff;
   --focus-ring-width: 2px;
   --focus-ring-offset: 2px;
@@ -223,6 +234,17 @@
      is a same-family interpolation between --secondary-color and
      --secondary-color-dark). */
   --secondary-color-hover: oklch(0.64 0.19 149.579);
+  /* Accent gradient palette - the exact hex stops hardcoded today in
+     Circles.jsx's CIRCLE_TYPE_MAP and Navbar.jsx's mobile-menu blur shapes
+     (#009951 -> #14ae5c -> #85e0a3 -> #aff4c6 -> #cff7d3), named on a
+     50-900 style scale by OKLCH lightness. Steps with no existing color
+     (400/500/800...) are deliberately left undefined; 500 is the brand
+     --secondary-color itself. */
+  --accent-100: #cff7d3;
+  --accent-200: #aff4c6;
+  --accent-300: #85e0a3;
+  --accent-600: #14ae5c;
+  --accent-700: #009951;
 
   /* Ocean Breeze theme re-skin. */
   --color-danger: oklch(0.637 0.208 25.331);
