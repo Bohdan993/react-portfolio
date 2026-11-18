@@ -490,6 +490,13 @@ describe('Footer contact form translations', () => {
         expect(getSubmitButton()).toHaveTextContent('Send Message');
     });
 
+    test('the section heading has id "contact-heading" and names the contact section landmark', () => {
+        render(<Footer />);
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'contact-heading');
+        expect(screen.getByRole('region', { name: 'I Want To Hear From You' })).toHaveAttribute('id', 'footer');
+    });
+
     test.each([
         ['contact.eyebrow', 'Contact Me'],
         ['contact.heading', 'I Want To Hear'],

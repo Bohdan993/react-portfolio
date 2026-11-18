@@ -157,4 +157,12 @@ describe('About section copy translation', () => {
             ['about_section.heading_good_business', 'Good Business'],
         ]));
     });
+
+    test('the section heading has id "about-heading" and names the about section', async () => {
+        render(<About />);
+        await screen.findByText('Frontend');
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'about-heading');
+        expect(document.getElementById('about')).toHaveAttribute('aria-labelledby', 'about-heading');
+    });
 });

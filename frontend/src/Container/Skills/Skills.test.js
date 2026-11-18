@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 // Skills.jsx (Round 5) renders each experience's works as a real accordion
@@ -247,7 +247,9 @@ describe('Skills - experience accordion', () => {
 
         const panelId = normlHeader.getAttribute('aria-controls');
         expect(panelId).toBeTruthy();
-        const panel = screen.getByRole('region');
+        // The skills <section> is itself a named region (labelled by its
+        // heading), so look for the panel region inside it.
+        const panel = within(screen.getByRole('region', { name: 'Skills & Experience' })).getByRole('region');
         expect(panel).toHaveAttribute('id', panelId);
         expect(panel).toContainElement(screen.getByText('Built forms.'));
 
@@ -319,6 +321,13 @@ describe('Skills - translated UI strings', () => {
         const heading = screen.getByRole('heading', { level: 2 });
         expect(heading).toHaveTextContent(/^Навички та досвід$/);
         expect(heading.querySelector('span')).toHaveTextContent(/^досвід$/);
+    });
+
+    test('the section heading has id "skills-heading" and names the skills section landmark', async () => {
+        await renderSkillsAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'skills-heading');
+        expect(screen.getByRole('region', { name: 'Skills & Experience' })).toHaveAttribute('id', 'skills');
     });
 
     test('the English load-error message is unchanged and announced as an alert', async () => {

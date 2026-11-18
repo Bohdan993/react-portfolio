@@ -457,6 +457,13 @@ describe('Testimonial - translated UI strings', () => {
         expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Відгуки$/);
     });
 
+    test('the section heading has id "testimonial-heading" and names the testimonial section landmark', async () => {
+        await renderTestimonialAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'testimonial-heading');
+        expect(screen.getByRole('region', { name: 'Testimonial' })).toHaveAttribute('id', 'testimonial');
+    });
+
     test('the English load-error message is unchanged and announced as an alert', async () => {
         client.fetch.mockRejectedValue(new Error('network'));
         render(<Testimonial />);

@@ -4,6 +4,11 @@ import { IoIosMail } from "react-icons/io";
 import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
+import { SectionTitle } from "../../Components/SectionTitle";
+
+// Put on the section <h2> and used by withAppWrap (bottom of this file) as the
+// section's aria-labelledby target.
+const HEADING_ID = "contact-heading";
 
 import "./Footer.scss";
 
@@ -263,13 +268,13 @@ const Footer = () => {
         {/* LEFT: heading + description + email, left-aligned. */}
         <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-xl:max-w-full">
           <div className="text-left">
-            <p className="text-sm font-bold uppercase tracking-title text-black mb-3">
-              {t("contact.eyebrow", "Contact Me")}
-            </p>
-            <h2 className="head-text !text-left">
-              {t("contact.heading", "I Want To Hear")}{" "}
-              <span>{t("contact.heading_highlight", "From You")}</span>
-            </h2>
+            <SectionTitle
+              id={HEADING_ID}
+              eyebrow={t("contact.eyebrow", "Contact Me")}
+              lead={t("contact.heading", "I Want To Hear")}
+              accent={t("contact.heading_highlight", "From You")}
+              align="left"
+            />
             {/* Kept text-black (not the body gray): a decorative circle sits
                 behind this paragraph on mobile, where gray drops to ~2.5:1. */}
             <p className="text-base leading-body text-black mt-4">
@@ -522,4 +527,5 @@ export default withAppWrap(
   "footer",
   "footer-container",
   classNames,
+  HEADING_ID,
 );

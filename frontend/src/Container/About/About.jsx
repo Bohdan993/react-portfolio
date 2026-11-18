@@ -5,6 +5,11 @@ import { useTranslation } from 'react-i18next';
 
 import { urlFor, client } from '../../Api/sanity';
 import { FlipCards } from '../../Components/FlipCards';
+import { SectionTitle } from '../../Components/SectionTitle';
+
+// Put on the section <h2> and used by withAppWrap (bottom of this file) as the
+// section's aria-labelledby target.
+const HEADING_ID = 'about-heading';
 
 
 // Mobile redistribution (see Components/Circles/Circles.jsx's own
@@ -92,15 +97,15 @@ const About = () => {
 
     return (
         <>
-            <h2
-                className="head-text"
-            >
+            {/* Two-line heading: passed as children (not lead/accent) so its
+                markup stays exactly as before. */}
+            <SectionTitle id={HEADING_ID}>
                 {t('about_section.heading_intro', 'I know that')}
                 <span> {t('about_section.heading_good_design', 'Good Design')}</span>
                 <br/>
                 {t('about_section.heading_means', 'means')}
                 <span> {t('about_section.heading_good_business', 'Good Business')}</span>
-            </h2>
+            </SectionTitle>
 
             {/* Round 7 (flip-card visual pass): the previous static row (a card
                 per about-item showing title + description simultaneously,
@@ -159,4 +164,4 @@ const About = () => {
 // hardcoded 'app__flex' (display:flex/justify-center/items-center, still
 // defined in the shared App.scss, untouched) onto the same motion.div, so
 // the two class-sets combine exactly as `.app__about.app__flex` did before.
-export default withAppWrap(withMotionWrap(About, 'flex-1 w-full flex-col'), 'about', 'about-container', classNames);
+export default withAppWrap(withMotionWrap(About, 'flex-1 w-full flex-col'), 'about', 'about-container', classNames, HEADING_ID);

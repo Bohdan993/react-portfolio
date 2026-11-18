@@ -4,6 +4,11 @@ import { useTranslation } from "react-i18next";
 import withAppWrap from "../../HOC/withAppWrap";
 import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
+import { SectionTitle } from "../../Components/SectionTitle";
+
+// Put on the section <h2> and used by withAppWrap (bottom of this file) as the
+// section's aria-labelledby target.
+const HEADING_ID = "skills-heading";
 
 import { urlFor, client } from "../../Api/sanity";
 
@@ -133,9 +138,11 @@ const Skills = () => {
   };
   return (
     <>
-      <h2 className="head-text">
-        {t("skills_section.heading_lead", "Skills &")} <span>{t("skills_section.heading_accent", "Experience")}</span>
-      </h2>
+      <SectionTitle
+        id={HEADING_ID}
+        lead={t("skills_section.heading_lead", "Skills &")}
+        accent={t("skills_section.heading_accent", "Experience")}
+      />
       {error ? (
         // Reuses Footer.jsx's established error-message convention
         // (bg-white + text-danger + font-bold text-lg chip, verified there
@@ -283,4 +290,4 @@ const Skills = () => {
   );
 };
 
-export default withAppWrap(Skills, "skills", "skills-container", classNames);
+export default withAppWrap(Skills, "skills", "skills-container", classNames, HEADING_ID);

@@ -25,12 +25,13 @@ import {Circles} from '../Components/Circles';
 //   background color simply show no visible change from the outer element,
 //   but now uniformly get the same responsive content padding/gutter.
 // The outer element is a <section> (not a <div>) so each page section is a
-// real document-structure element inside App.jsx's <main>. It has no
-// accessible name yet (so it is not a "region" landmark): the section
-// headings carry no ids to point aria-labelledby at.
-const withAppWrap = (Component, idName, classNames, circlesClassNames) => function HOC(props) {
+// real document-structure element inside App.jsx's <main>. When a section
+// passes `headingId` (the id its SectionTitle puts on the <h2>), the
+// <section> gets aria-labelledby pointing at it, which names it and makes it
+// a "region" landmark. Without one (Header/hero) it stays unnamed.
+const withAppWrap = (Component, idName, classNames, circlesClassNames, headingId) => function HOC(props) {
     return (
-        <section id={idName} className={`app__section w-full ${classNames ? classNames: ''}`}>
+        <section id={idName} aria-labelledby={headingId} className={`app__section w-full ${classNames ? classNames: ''}`}>
             <div className="app__container">
                 <Circles classNames={circlesClassNames}/>
                 <div className="app__wrapper app__flex">

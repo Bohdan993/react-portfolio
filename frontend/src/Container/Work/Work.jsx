@@ -7,6 +7,11 @@ import { useTranslation } from "react-i18next";
 import { urlFor, client } from '../../Api/sanity';
 import { Masonry } from '../../Components/Masonry';
 import { AnimatedTabs } from '../../Components/AnimatedTabs';
+import { SectionTitle } from '../../Components/SectionTitle';
+
+// Put on the section <h2> and used by withAppWrap (bottom of this file) as the
+// section's aria-labelledby target.
+const HEADING_ID = 'work-heading';
 
 
 import './Work.scss';
@@ -112,11 +117,7 @@ const Work = () => {
 
     return (
         <>
-            <h2
-                className="head-text"
-            >
-                {t('my')} <span>{t('works')}</span>
-            </h2>
+            <SectionTitle id={HEADING_ID} lead={t('my')} accent={t('works')} />
             <AnimatedTabs
                 tabs={FILTERS.map(getFilterLabel)}
                 activeTab={getFilterLabel(activeFilter)}
@@ -250,4 +251,4 @@ const Work = () => {
 // concatenates this string with its own hardcoded 'app__flex' onto the same
 // motion.div, so the two class-sets combine exactly as `.app__works.app__flex`
 // did before.
-export default withAppWrap(withMotionWrap(Work, 'flex-1 w-full flex-col'), 'work', 'work-container', classNames);
+export default withAppWrap(withMotionWrap(Work, 'flex-1 w-full flex-col'), 'work', 'work-container', classNames, HEADING_ID);

@@ -347,6 +347,13 @@ describe('Work cards - heading outline', () => {
         });
         expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
     });
+
+    test('the section heading has id "work-heading" and names the work section landmark', async () => {
+        await renderWorkAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'work-heading');
+        expect(screen.getByRole('region', { name: 'my works' })).toHaveAttribute('id', 'work');
+    });
 });
 
 // jsdom can't evaluate media queries or :hover, so these check the utilities

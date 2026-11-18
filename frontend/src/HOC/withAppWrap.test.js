@@ -40,4 +40,22 @@ describe('withAppWrap', () => {
             screen.getByRole('heading', { name: 'Section heading' })
         );
     });
+
+    test('names the section by its heading when given a heading id', () => {
+        const LabelledContent = () => <h2 id="work-heading">My works</h2>;
+        const Wrapped = withAppWrap(LabelledContent, 'work', 'work-container', undefined, 'work-heading');
+        render(<Wrapped />);
+
+        const section = screen.getByRole('region', { name: 'My works' });
+        expect(section).toHaveAttribute('id', 'work');
+        expect(section).toHaveAttribute('aria-labelledby', 'work-heading');
+    });
+
+    test('leaves the section unnamed (no aria-labelledby) without a heading id', () => {
+        const Wrapped = withAppWrap(Content, 'home', 'home-container');
+        const { container } = render(<Wrapped />);
+
+        expect(container.querySelector('#home')).not.toHaveAttribute('aria-labelledby');
+        expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    });
 });

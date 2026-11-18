@@ -4,6 +4,11 @@ import { useTranslation } from 'react-i18next';
 import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
 import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
+import { SectionTitle } from '../../Components/SectionTitle';
+
+// Put on the section <h2> and used by withAppWrap (bottom of this file) as the
+// section's aria-labelledby target.
+const HEADING_ID = 'testimonial-heading';
 
 import './Testimonial.scss';
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
@@ -100,7 +105,7 @@ const Testimonial = () => {
                 by the same `total > 1` condition TestimonialCarousel's nav
                 buttons used to check internally. */}
             <div className="w-full flex flex-row items-center justify-between">
-                <h2 className="head-text">{t('testimonial.heading', 'Testimonial')}</h2>
+                <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
                 {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} />}
             </div>
             {error ? (
@@ -139,4 +144,4 @@ const Testimonial = () => {
     );
 };
 
-export default withAppWrap(withMotionWrap(Testimonial, 'flex-1 w-full flex-col'), 'testimonial', 'testimonial-container', classNames);
+export default withAppWrap(withMotionWrap(Testimonial, 'flex-1 w-full flex-col'), 'testimonial', 'testimonial-container', classNames, HEADING_ID);
