@@ -2,9 +2,17 @@ import React from 'react';
 import '@testing-library/jest-dom';
 import { render } from '@testing-library/react';
 
+// Records every t() call as [key, defaultValue] and echoes the key, so a
+// rendered key proves the text went through t() (plain array, not vi.fn,
+// because the Vitest config's `mockReset: true` wipes vi.fn history).
+const { tCalls } = vi.hoisted(() => ({ tCalls: [] }));
+
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key) => key,
+        t: (key, defaultValue) => {
+            tCalls.push([key, defaultValue]);
+            return key;
+        },
         i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
@@ -48,6 +56,7 @@ const requiredVisibleShare = ({ amount = 'some' }) => {
 
 beforeEach(() => {
     motionDivProps.length = 0;
+    tCalls.length = 0;
     useReducedMotion.mockReturnValue(false);
 });
 
@@ -77,13 +86,13 @@ describe('Header hero portrait (LCP image)', () => {
     test('serves the WebP from a stable, preloadable URL', () => {
         const { getByAltText } = render(<Header />);
 
-        expect(getByAltText('Profile')).toHaveAttribute('src', '/images/profile.webp');
+        expect(getByAltText('header.portrait_alt')).toHaveAttribute('src', '/images/profile.webp');
     });
 
     test('reserves its intrinsic size so it causes no layout shift', () => {
         const { getByAltText } = render(<Header />);
 
-        const portrait = getByAltText('Profile');
+        const portrait = getByAltText('header.portrait_alt');
         expect(portrait).toHaveAttribute('width', '528');
         expect(portrait).toHaveAttribute('height', '658');
     });
@@ -92,11 +101,38 @@ describe('Header hero portrait (LCP image)', () => {
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
         const { getByAltText } = render(<Header />);
 
-        const portrait = getByAltText('Profile');
+        const portrait = getByAltText('header.portrait_alt');
         expect(portrait).toHaveAttribute('fetchpriority', 'high');
         expect(portrait).toHaveAttribute('decoding', 'async');
         expect(portrait).not.toHaveAttribute('loading');
         expect(consoleError).not.toHaveBeenCalled();
         consoleError.mockRestore();
+    });
+});
+
+describe('Header hero copy translation', () => {
+    test('routes the English role line connectors through t() with the current text as default', () => {
+        const { container } = render(<Header />);
+
+        const roleLine = container.querySelector('p.text-2xl');
+        expect(roleLine).toHaveTextContent(
+            'header.role_prefix hero_headline_line1 hero_headline_line2 header.role_from hero_location'
+        );
+        expect(tCalls).toContainEqual(['header.role_prefix', 'A']);
+        expect(tCalls).toContainEqual(['header.role_from', 'from']);
+    });
+
+    test('routes the CTA label through t() with the current text as default', () => {
+        const { getByRole } = render(<Header />);
+
+        expect(getByRole('link', { name: 'header.cta' })).toHaveAttribute('href', '#footer');
+        expect(tCalls).toContainEqual(['header.cta', "Let's talk"]);
+    });
+
+    test('gives the portrait a translated, descriptive alt text', () => {
+        const { getByAltText } = render(<Header />);
+
+        expect(getByAltText('header.portrait_alt')).toBeInTheDocument();
+        expect(tCalls).toContainEqual(['header.portrait_alt', 'Portrait of Bohdan Trush']);
     });
 });

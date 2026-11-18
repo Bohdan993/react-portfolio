@@ -1,6 +1,7 @@
 import React, {useState, useEffect} from 'react';
 import {withAppWrap, withMotionWrap} from '../../HOC';
 import {motion, useReducedMotion} from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 import { urlFor, client } from '../../Api/sanity';
 import { FlipCards } from '../../Components/FlipCards';
@@ -49,6 +50,7 @@ const About = () => {
 
     const [data, setData] = useState(initialState);
     const shouldReduceMotion = useReducedMotion();
+    const { t } = useTranslation();
 
 
     const fetchData = async (client, query) => {
@@ -79,13 +81,13 @@ const About = () => {
     const {error, loading, data: abouts} = data;
 
     if(error) {
-        return <div>Something gone wrong</div>
+        return <div role="alert">{t('about.error', 'Something went wrong')}</div>
     }
 
     // console.log(abouts)
 
     if(loading) {
-        return <div>Loading</div>
+        return <div role="status">{t('about.loading', 'Loading')}</div>
     }
 
     return (
@@ -93,11 +95,11 @@ const About = () => {
             <h2
                 className="head-text"
             >
-                I know that
-                <span> Good Design</span>
+                {t('about.heading_intro', 'I know that')}
+                <span> {t('about.heading_good_design', 'Good Design')}</span>
                 <br/>
-                means
-                <span> Good Business</span>
+                {t('about.heading_means', 'means')}
+                <span> {t('about.heading_good_business', 'Good Business')}</span>
             </h2>
 
             {/* Round 7 (flip-card visual pass): the previous static row (a card

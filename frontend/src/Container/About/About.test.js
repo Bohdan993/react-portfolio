@@ -2,6 +2,21 @@ import React from 'react';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
+// Records every t() call as [key, defaultValue] and echoes the key, so a
+// rendered key proves the text went through t() (plain array, not vi.fn,
+// because the Vitest config's `mockReset: true` wipes vi.fn history).
+const { tCalls } = vi.hoisted(() => ({ tCalls: [] }));
+
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        t: (key, defaultValue) => {
+            tCalls.push([key, defaultValue]);
+            return key;
+        },
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
+    }),
+}));
+
 vi.mock('../../Api/sanity', () => ({
     client: { fetch: vi.fn() },
     urlFor: vi.fn(),
@@ -61,6 +76,7 @@ const renderAboutCardGrid = async () => {
 
 beforeEach(() => {
     motionDivProps.length = 0;
+    tCalls.length = 0;
     useReducedMotion.mockReturnValue(false);
     client.fetch.mockResolvedValue([{ _id: 'a1', title: 'Frontend', description: 'Builds UIs' }]);
 });
@@ -102,5 +118,43 @@ describe('About card background images', () => {
 
         expect(width).toHaveBeenCalledWith(1120);
         expect(card).toHaveAttribute('data-image-url', 'mock-url?w=1120');
+    });
+});
+
+describe('About section copy translation', () => {
+    test('announces a translated loading status while the data is fetched', async () => {
+        render(<About />);
+
+        expect(screen.getByRole('status')).toHaveTextContent('about.loading');
+        expect(tCalls).toContainEqual(['about.loading', 'Loading']);
+        await screen.findByText('Frontend');
+    });
+
+    test('announces a translated error when the data fails to load', async () => {
+        client.fetch.mockRejectedValue(new Error('network down'));
+
+        render(<About />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent('about.error');
+        expect(tCalls).toContainEqual(['about.error', 'Something went wrong']);
+    });
+
+    test('routes every fragment of the section heading through t() and keeps its accent spans', async () => {
+        render(<About />);
+        await screen.findByText('Frontend');
+
+        const heading = screen.getByRole('heading', { level: 2 });
+        const [goodDesign, goodBusiness] = heading.querySelectorAll('span');
+        expect(heading).toHaveTextContent('about.heading_intro');
+        expect(heading).toHaveTextContent('about.heading_means');
+        expect(goodDesign.textContent).toBe(' about.heading_good_design');
+        expect(goodBusiness.textContent).toBe(' about.heading_good_business');
+        expect(heading.querySelector('br')).toBeInTheDocument();
+        expect(tCalls).toEqual(expect.arrayContaining([
+            ['about.heading_intro', 'I know that'],
+            ['about.heading_good_design', 'Good Design'],
+            ['about.heading_means', 'means'],
+            ['about.heading_good_business', 'Good Business'],
+        ]));
     });
 });

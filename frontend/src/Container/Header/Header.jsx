@@ -87,11 +87,11 @@ const Header = () => {
                 </>
               ) : (
                 <>
-                  A{" "}
+                  {t("header.role_prefix", "A")}{" "}
                   <span className="text-secondary-dark font-bold">
                     {t("hero_headline_line1")} {t("hero_headline_line2")}
                   </span>{" "}
-                  from {t("hero_location")}
+                  {t("header.role_from", "from")} {t("hero_location")}
                 </>
               )}
             </p>
@@ -119,7 +119,7 @@ const Header = () => {
             href="#footer"
           >
             <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-              Let's talk
+              {t("header.cta", "Let's talk")}
             </span>
             <span
               className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
@@ -188,7 +188,7 @@ const Header = () => {
         <img
           className="w-full object-contain z-[1] max-w-full"
           src={images.profile}
-          alt="Profile"
+          alt={t("header.portrait_alt", "Portrait of Bohdan Trush")}
           width={528}
           height={658}
           decoding="async"
