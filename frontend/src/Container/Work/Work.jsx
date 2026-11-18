@@ -8,13 +8,13 @@ import { urlFor, client } from '../../Api/sanity';
 import { Masonry } from '../../Components/Masonry';
 import { AnimatedTabs } from '../../Components/AnimatedTabs';
 import { SectionTitle } from '../../Components/SectionTitle';
+import './Work.scss';
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = 'work-heading';
 
 
-import './Work.scss';
 // Tailwind migration (step 5) - see Work.scss's own header comment for what's
 // left in that file and why (the two focus-ring marker classes - filter
 // chips + hover-overlay links - and the `.work-container .app__wrapper`

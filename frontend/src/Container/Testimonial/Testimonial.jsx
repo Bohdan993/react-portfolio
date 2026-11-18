@@ -5,6 +5,7 @@ import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
 import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
 import { SectionTitle } from '../../Components/SectionTitle';
+import './Testimonial.scss';
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
@@ -23,7 +24,6 @@ const CAROUSEL_ID = 'testimonial-carousel';
 const PLACEHOLDER_CLASSES = 'w-full h-[411.5px] sm:h-[299px] md:h-[449px]';
 const LOADING_HEADING_ROW_CLASSES = 'min-h-[82px] xxxl:min-h-[132px]';
 
-import './Testimonial.scss';
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
 // what's left in that file and why (only the prev/next nav buttons'
 // focus-ring, reusing the shared _focus.scss mixin exactly like

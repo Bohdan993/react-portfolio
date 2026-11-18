@@ -5,14 +5,14 @@ import withAppWrap from "../../HOC/withAppWrap";
 import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
 import { SectionTitle } from "../../Components/SectionTitle";
+import { urlFor, client } from "../../Api/sanity";
+import "./Skills.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = "skills-heading";
 
-import { urlFor, client } from "../../Api/sanity";
 
-import "./Skills.scss";
 // Tailwind migration (Round 5b) - see Skills.scss's own header comment for
 // what's left in that file and why (only the accordion toggle button's
 // focus-ring, reusing the shared _focus.scss mixin exactly like

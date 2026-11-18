@@ -5,12 +5,12 @@ import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
 import { SectionTitle } from "../../Components/SectionTitle";
+import "./Footer.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = "contact-heading";
 
-import "./Footer.scss";
 
 // Decorative background circles (withAppWrap's 4th arg - see Header.jsx/
 // Work.jsx for the same convention). This section previously passed none at
