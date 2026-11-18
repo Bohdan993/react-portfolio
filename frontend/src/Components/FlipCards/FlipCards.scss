@@ -8,7 +8,9 @@
 // --focus-ring-color/--focus-ring-halo tokens) can be attached to the
 // tabIndex'd card frame, instead of introducing a second, visually
 // inconsistent focus treatment via raw Tailwind `ring-*` utilities.
-.app__flip-card {
+// (Audit fix: the focusable element is now the card-sized transparent
+// <button> laid over the desktop flip card, so the ring targets it.)
+.app__flip-card-trigger {
     &:focus {
         @include focus-ring;
     }

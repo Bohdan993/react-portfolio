@@ -116,6 +116,21 @@ import "./FlipCards.scss";
 // concerns - this is a CRA client-only render anyway) and desktop's hover
 // flip markup/classes below are untouched byte-for-byte from before this
 // pass.
+
+// Scrim under the white photo titles (audit fix, was `from-black-500`, i.e.
+// 50% black). Pure black at 80%: `from-black/80` would mix this theme's
+// slate `--color-black`, not black. Measured with the title made transparent
+// on the real Sanity photos, worst glyph-box pixel vs white text: 50% gave
+// 3.11:1 (1280) / 2.59:1 (390); 80% gives 7.81:1 / 5.42:1.
+const TITLE_SCRIM_CLASSES = "bg-gradient-to-t from-[rgb(0_0_0/0.8)] to-transparent";
+
+// Description surface (back face + mobile panel). Owner decision: backdrop
+// blur is reserved for the navbar, so the 25%-white glass + blur-xl becomes
+// a near-opaque white that reads the same over this section's light page
+// background and keeps text-gray at >=4.5:1 even over the decorative green
+// circles (measured 4.68:1 worst; was 3.82:1 with the blurred glass).
+const DESCRIPTION_SURFACE_CLASSES = "bg-white/90";
+
 const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   const shouldReduceMotion = useReducedMotion();
   const { t } = useTranslation();
@@ -134,18 +149,29 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
         const isOpen = Boolean(openIds[item.id]);
         const buttonId = `flip-card-${item.id}-trigger`;
         const panelId = `flip-card-${item.id}-panel`;
+        const flipButtonId = `flip-card-${item.id}-flip-trigger`;
+        const backFaceId = `flip-card-${item.id}-back`;
+        const toggleLabel = isOpen
+          ? t("a11y.hide_details", "Hide details about {{title}}", { title: item.title })
+          : t("a11y.show_details", "Show details about {{title}}", { title: item.title });
 
         return (
           <div key={item.id} role="listitem" className="relative">
             {/* Desktop/hover-capable viewports (>=lg, matching
                                 Navbar.jsx's own breakpoint): unchanged 3D flip, hidden
                                 below the breakpoint. */}
+            {/* Keyboard/a11y (audit fix): the frame is no longer a
+                tabIndex'd, aria-labelled generic div (a role-less name is
+                ignored or read inconsistently, and duplicated the title +
+                description already in the DOM). The tab stop is now the
+                transparent <button> below - the mobile branch's disclosure
+                contract (aria-expanded/aria-controls, same a11y.* labels) -
+                and the card flips on mouse hover OR while that button is
+                expanded (Enter/Space/click), instead of on :focus-within. */}
             <div
-              aria-label={`${item.title}, ${item.description}`}
-              tabIndex={0}
-              className={`app__flip-card group/card relative hidden h-80 [perspective:1200px] cursor-pointer rounded-xl outline-none transition-[opacity,filter,transform,scale] duration-(--duration-slow) ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 lg:block xxxl:h-[420px] ${cardClassName}`}
+              className={`group/card relative hidden h-80 [perspective:1200px] rounded-xl transition-[opacity,filter,transform,scale] duration-(--duration-slow) ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 lg:block xxxl:h-[420px] ${cardClassName}`}
             >
-              <div className="relative h-full w-full [transform-style:preserve-3d] transition-transform duration-(--duration-slow) ease-standard group-hover/card:[transform:rotateY(180deg)] group-focus-within/card:[transform:rotateY(180deg)]">
+              <div className={`relative h-full w-full [transform-style:preserve-3d] transition-transform duration-(--duration-slow) ease-standard group-hover/card:[transform:rotateY(180deg)] ${isOpen ? "[transform:rotateY(180deg)]" : ""}`}>
                 {/* Front face: title over the item's image (if the underlying
                               Sanity document has one - the schema's `image` field is
                               optional) or, when there's no image, a solid accent
@@ -163,11 +189,11 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                   }
                 >
                   {item.imageUrl && (
-                    <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
+                    <div className={`absolute inset-0 ${TITLE_SCRIM_CLASSES}`} />
                   )}
-                  <h4 className="relative p-6 text-lg font-bold text-left leading-tight text-white xxxl:text-xl max-sm:text-base">
+                  <h3 className="relative p-6 text-lg font-bold text-left leading-tight text-white xxxl:text-xl max-sm:text-base">
                     {item.title}
-                  </h4>
+                  </h3>
                 </div>
 
                 {/* Back face: the description this site's real About data
@@ -175,12 +201,27 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                               times) - now revealed only by the flip, same "moves real
                               content behind the hover interaction" principle as the
                               earlier Work.jsx card restyle in this project. */}
-                <div className="absolute inset-0 flex items-center overflow-hidden rounded-xl bg-surface-glass backdrop-blur-xl p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                <div
+                  id={backFaceId}
+                  role="region"
+                  aria-labelledby={flipButtonId}
+                  aria-hidden={isOpen ? undefined : true}
+                  className={`absolute inset-0 flex items-center overflow-hidden rounded-xl ${DESCRIPTION_SURFACE_CLASSES} p-6 shadow-overlay [backface-visibility:hidden] [transform:rotateY(180deg)]`}
+                >
                   <p className="text-base text-left leading-body text-gray xxxl:text-lg">
                     {item.description}
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                id={flipButtonId}
+                aria-expanded={isOpen}
+                aria-controls={backFaceId}
+                aria-label={toggleLabel}
+                onClick={() => toggleOpen(item.id)}
+                className="app__flip-card-trigger absolute inset-0 cursor-pointer rounded-xl"
+              />
             </div>
 
             {/* Touch viewports (<lg): stacked, tap-to-expand, no 3D
@@ -197,24 +238,20 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                 }
               >
                 {item.imageUrl && (
-                  <div className="absolute inset-0 bg-gradient-to-t from-black-500 to-transparent" />
+                  <div className={`absolute inset-0 ${TITLE_SCRIM_CLASSES}`} />
                 )}
                 <div className="relative flex items-center justify-between gap-3 p-6">
-                  <h4 className="text-lg font-bold text-left leading-tight text-white max-sm:text-base">
+                  <h3 className="text-lg font-bold text-left leading-tight text-white max-sm:text-base">
                     {item.title}
-                  </h4>
+                  </h3>
                   <button
                     type="button"
                     id={buttonId}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    aria-label={
-                      isOpen
-                        ? t("a11y.hide_details", "Hide details about {{title}}", { title: item.title })
-                        : t("a11y.show_details", "Show details about {{title}}", { title: item.title })
-                    }
+                    aria-label={toggleLabel}
                     onClick={() => toggleOpen(item.id)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/10 backdrop-blur-sm transition-transform duration-(--duration-base) ease-standard active:scale-90"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/20 transition-transform duration-(--duration-base) ease-standard active:scale-90"
                   >
                     <HiPlus
                       aria-hidden="true"
@@ -229,7 +266,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="overflow-hidden bg-surface-glass backdrop-blur-xl"
+                    className={`overflow-hidden ${DESCRIPTION_SURFACE_CLASSES}`}
                     initial={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}
                     animate={{ height: "auto", opacity: 1 }}
                     exit={{ height: 0, opacity: shouldReduceMotion ? 1 : 0 }}

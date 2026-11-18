@@ -38,13 +38,21 @@ beforeEach(() => {
     mockTranslations = {};
 });
 
+// jsdom applies no CSS, so both the desktop flip card and the mobile tap-card
+// (CSS-gated to opposite sides of the lg breakpoint) are present here: every
+// card has two toggle buttons sharing one open state.
+const getDesktopToggle = (name) =>
+    screen.getAllByRole('button', { name }).find((button) => document.getElementById(button.getAttribute('aria-controls')));
+
 describe('FlipCards mobile toggle label', () => {
     test('reads "Show details about {title}" closed and "Hide details about {title}" open', () => {
         render(<FlipCards items={ITEMS} />);
 
-        userEvent.click(screen.getByRole('button', { name: 'Show details about Web Design' }));
+        userEvent.click(screen.getAllByRole('button', { name: 'Show details about Web Design' })[0]);
 
-        expect(screen.getByRole('button', { name: 'Hide details about Web Design' })).toHaveAttribute('aria-expanded', 'true');
+        const hideButtons = screen.getAllByRole('button', { name: 'Hide details about Web Design' });
+        expect(hideButtons).toHaveLength(2);
+        hideButtons.forEach((button) => expect(button).toHaveAttribute('aria-expanded', 'true'));
     });
 
     test('is translated via a11y.show_details / a11y.hide_details with the title interpolated', () => {
@@ -54,8 +62,74 @@ describe('FlipCards mobile toggle label', () => {
         };
         render(<FlipCards items={ITEMS} />);
 
-        userEvent.click(screen.getByRole('button', { name: 'Показати деталі: Web Design' }));
+        userEvent.click(screen.getAllByRole('button', { name: 'Показати деталі: Web Design' })[0]);
 
-        expect(screen.getByRole('button', { name: 'Сховати деталі: Web Design' })).toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Сховати деталі: Web Design' })).toHaveLength(2);
+    });
+});
+
+describe('FlipCards headings', () => {
+    test('renders card titles as level-3 headings (the section heading is an h2)', () => {
+        render(<FlipCards items={ITEMS} />);
+
+        expect(screen.getAllByRole('heading', { level: 3, name: 'Web Design' })).toHaveLength(2);
+        expect(screen.queryByRole('heading', { level: 4 })).not.toBeInTheDocument();
+    });
+});
+
+describe('FlipCards desktop flip card keyboard access', () => {
+    test('has no tabIndex-ed or aria-labelled generic element - the only stops are native buttons', () => {
+        const { container } = render(<FlipCards items={ITEMS} />);
+
+        expect(container.querySelectorAll('[tabindex]')).toHaveLength(0);
+        expect(container.querySelectorAll('div[aria-label]')).toHaveLength(0);
+    });
+
+    test('exposes a disclosure button whose back face is hidden from assistive tech until expanded', () => {
+        render(<FlipCards items={ITEMS} />);
+        const toggle = getDesktopToggle('Show details about Web Design');
+        const backFace = document.getElementById(toggle.getAttribute('aria-controls'));
+
+        expect(toggle).toHaveAttribute('aria-expanded', 'false');
+        expect(backFace).toHaveTextContent('Pixel-perfect layouts');
+        expect(backFace).toHaveAttribute('aria-hidden', 'true');
+
+        userEvent.click(toggle);
+
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        expect(toggle).toHaveAccessibleName('Hide details about Web Design');
+        expect(backFace).not.toHaveAttribute('aria-hidden');
+        expect(screen.getAllByRole('region', { name: 'Hide details about Web Design' })[0]).toHaveTextContent('Pixel-perfect layouts');
+    });
+
+    test('flips with the keyboard: Tab reaches the desktop toggle first, Enter expands it', () => {
+        render(<FlipCards items={ITEMS} />);
+        const toggle = getDesktopToggle('Show details about Web Design');
+
+        userEvent.tab();
+        expect(toggle).toHaveFocus();
+        userEvent.keyboard('{Enter}');
+
+        expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    });
+
+    test('keeps every id unique while both layouts are rendered and open', () => {
+        const { container } = render(<FlipCards items={ITEMS} />);
+
+        userEvent.click(getDesktopToggle('Show details about Web Design'));
+
+        const ids = Array.from(container.querySelectorAll('[id]'), (element) => element.id);
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+});
+
+describe('FlipCards surfaces', () => {
+    // Owner decision: backdrop blur is reserved for the navbar.
+    test('uses no backdrop blur on any face, panel or toggle', () => {
+        const { container } = render(<FlipCards items={ITEMS} />);
+
+        userEvent.click(getDesktopToggle('Show details about Web Design'));
+
+        expect(container.querySelector('[class*="backdrop-blur"]')).toBeNull();
     });
 });
