@@ -55,7 +55,9 @@ const Testimonial = () => {
                 id: t._id,
                 name: t.name,
                 role: t.company,
-                imageUrl: t.image ? urlFor(t.image).url() : undefined,
+                // 2x the carousel's 48px avatar. Width only, no server-side
+                // crop: the <img>'s object-cover object-top does the framing.
+                imageUrl: t.image ? urlFor(t.image).width(96).url() : undefined,
                 quote: t.feedback,
             })),
         [testimonials]

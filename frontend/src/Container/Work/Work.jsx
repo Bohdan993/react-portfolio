@@ -51,6 +51,18 @@ const classNames = [
     ['circle-5', 'circle-position-6-work', 'circle-type-5'],
 ]
 
+// Project previews are object-cover'd into a fixed-height box (230px, 350px
+// from xxxl), so their rendered width is the larger of the box width and
+// box height x image aspect (the Sanity previews are 4:3 -> 307px / 467px).
+// Box width follows Masonry's columns-1/2/3/4/5 grid inside the 1440px-capped
+// `.app__container`: one column below sm (100vw minus the 16px page gutters
+// and the card's 16px padding, both sides), at most 327px from sm up.
+const PREVIEW_WIDTHS = [400, 800, 1200];
+const PREVIEW_SIZES = '(min-width: 125rem) 467px, (min-width: 36rem) 327px, calc(100vw - 64px)';
+
+const getPreviewSrcSet = (image) =>
+    PREVIEW_WIDTHS.map((width) => `${urlFor(image).width(width).url()} ${width}w`).join(', ');
+
 
 const Work = () => {
 
@@ -164,7 +176,7 @@ const Work = () => {
                                 <div className="app__flex w-full h-[230px] relative xxxl:h-[350px]"
                                 >
                                     {/* alt="": decorative preview - the project title is the visible <h4> right below. */}
-                                    {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).url()} alt=""/>}
+                                    {work.image && <img className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105" src={urlFor(work.image).width(800).url()} srcSet={getPreviewSrcSet(work.image)} sizes={PREVIEW_SIZES} loading="lazy" decoding="async" alt=""/>}
                                     <motion.div
                                         whileHover={{opacity: [0, 1]}}
                                         transition={{duration: 0.25, ease: 'easeInOut', staggerChildren: 0.5}}

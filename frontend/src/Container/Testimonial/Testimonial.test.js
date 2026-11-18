@@ -14,6 +14,13 @@ vi.mock('../../Api/sanity', () => ({
     urlFor: vi.fn(() => ({ url: () => 'mock-url' })),
 }));
 
+// Chainable stand-in for the @sanity/image-url builder urlFor() returns: the
+// requested width (if any) ends up as a `w` query param on the final URL.
+const fakeImageBuilder = (width) => ({
+    width: (w) => fakeImageBuilder(w),
+    url: () => (width ? `mock-url?w=${width}` : 'mock-url'),
+});
+
 // eslint-disable-next-line import/first
 import { client, urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
@@ -81,7 +88,7 @@ beforeEach(() => {
     // no-op before every test - the vi.mock() factory literal above only
     // runs once at mock-eval time, so it must be re-armed here every time,
     // exactly like client.fetch above.
-    urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
+    urlFor.mockImplementation((source) => (source ? fakeImageBuilder() : null));
 });
 
 afterEach(() => {
@@ -411,5 +418,17 @@ describe('Testimonial carousel - AnimatePresence crossfade regression guard', ()
         expect(keyWarnings).toHaveLength(0);
 
         consoleErrorSpy.mockRestore();
+    });
+});
+
+describe('Testimonial avatars', () => {
+    test('requests each avatar at 96px wide (2x its 48px display size)', async () => {
+        await renderTestimonialAndWaitForData();
+
+        const avatars = screen.getAllByRole('img', { name: 'Name One' });
+        expect(avatars.length).toBeGreaterThan(0);
+        avatars.forEach((avatar) => {
+            expect(avatar).toHaveAttribute('src', 'mock-url?w=96');
+        });
     });
 });

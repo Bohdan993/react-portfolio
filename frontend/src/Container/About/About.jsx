@@ -142,7 +142,9 @@ const About = () => {
                         id: t._id ?? t.title,
                         title: t.title,
                         description: t.description,
-                        imageUrl: t.image ? urlFor(t.image).url() : undefined,
+                        // CSS background (bg-cover): the widest render is the
+                        // xxxl card, 420px tall x 4:3 image = 560px -> 2x.
+                        imageUrl: t.image ? urlFor(t.image).width(1120).url() : undefined,
                     }))}
                 />
             </motion.div>

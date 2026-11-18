@@ -11,4 +11,7 @@ export const client = sanityClient({
 
 const builder = imageUrlBuilder(client);
 
-export const urlFor = (source) => (source ? builder.image(source) : null);
+// Defaults for every image: auto=format serves WebP/AVIF to browsers that
+// accept them; fit=max never upscales past the original or crops. Call sites
+// still chain `.width()` etc. to size the image for where it's displayed.
+export const urlFor = (source) => (source ? builder.image(source).auto('format').fit('max') : null);

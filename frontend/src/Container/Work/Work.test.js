@@ -26,6 +26,13 @@ vi.mock('../../Api/sanity', () => ({
     urlFor: vi.fn(() => ({ url: () => 'mock-url' })),
 }));
 
+// Chainable stand-in for the @sanity/image-url builder urlFor() returns: the
+// requested width (if any) ends up as a `w` query param on the final URL.
+const fakeImageBuilder = (width) => ({
+    width: (w) => fakeImageBuilder(w),
+    url: () => (width ? `mock-url?w=${width}` : 'mock-url'),
+});
+
 // eslint-disable-next-line import/first
 import { client, urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
@@ -47,7 +54,7 @@ beforeEach(() => {
     // no-op before every test - the vi.mock() factory literal above only
     // runs once at mock-eval time, so it must be re-armed here every time,
     // exactly like client.fetch above.
-    urlFor.mockImplementation((source) => (source ? { url: () => 'mock-url' } : null));
+    urlFor.mockImplementation((source) => (source ? fakeImageBuilder() : null));
 });
 
 afterEach(() => {
@@ -226,6 +233,23 @@ describe('Work cards - accessible names and image alt text', () => {
         expect(images).toHaveLength(mockWorks.length);
         images.forEach((image) => {
             expect(image).toHaveAttribute('alt');
+        });
+    });
+});
+
+describe('Work cards - preview image loading', () => {
+    test('each preview is lazy-loaded, decoded async and offered at 400/800/1200px wide', async () => {
+        const { container } = render(<Work />);
+        await screen.findByText('Work One');
+
+        const images = container.querySelectorAll('img');
+        expect(images).toHaveLength(mockWorks.length);
+        images.forEach((image) => {
+            expect(image).toHaveAttribute('loading', 'lazy');
+            expect(image).toHaveAttribute('decoding', 'async');
+            expect(image).toHaveAttribute('src', 'mock-url?w=800');
+            expect(image).toHaveAttribute('srcset', 'mock-url?w=400 400w, mock-url?w=800 800w, mock-url?w=1200 1200w');
+            expect(image.getAttribute('sizes')).toMatch(/\(min-width: [\d.]+rem\) \d+px/);
         });
     });
 });

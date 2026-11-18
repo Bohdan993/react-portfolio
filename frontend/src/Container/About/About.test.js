@@ -13,9 +13,10 @@ vi.mock('../../Components/Circles', () => ({
     Circles: () => null,
 }));
 
-// FlipCards' own flip mechanics are out of scope here; render just the titles.
+// FlipCards' own flip mechanics are out of scope here; render just the titles
+// (plus each card's background image URL, for the image-sizing test).
 vi.mock('../../Components/FlipCards', () => ({
-    FlipCards: ({ items }) => items.map((item) => <p key={item.id}>{item.title}</p>),
+    FlipCards: ({ items }) => items.map((item) => <p key={item.id} data-image-url={item.imageUrl}>{item.title}</p>),
 }));
 
 // Records the props each motion.div receives, so the tests can check the
@@ -39,7 +40,7 @@ vi.mock('framer-motion', () => {
 // eslint-disable-next-line import/first
 import { useReducedMotion } from 'framer-motion';
 // eslint-disable-next-line import/first
-import { client } from '../../Api/sanity';
+import { client, urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
 import About from './About';
 
@@ -87,5 +88,19 @@ describe('About card grid reveal', () => {
         const grid = await renderAboutCardGrid();
 
         expect(grid.variants.hidden).toEqual({ opacity: 1, y: 0 });
+    });
+});
+
+describe('About card background images', () => {
+    test('requests each card background at a bounded width, not the full-size original', async () => {
+        client.fetch.mockResolvedValue([{ _id: 'a1', title: 'Frontend', description: 'Builds UIs', image: 'img1' }]);
+        const width = vi.fn(() => ({ url: () => 'mock-url?w=1120' }));
+        urlFor.mockReturnValue({ width, url: () => 'mock-url' });
+
+        render(<About />);
+        const card = await screen.findByText('Frontend');
+
+        expect(width).toHaveBeenCalledWith(1120);
+        expect(card).toHaveAttribute('data-image-url', 'mock-url?w=1120');
     });
 });
