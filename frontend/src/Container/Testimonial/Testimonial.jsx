@@ -1,5 +1,6 @@
 import React, {useState, useEffect, useMemo} from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
 import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
@@ -41,6 +42,7 @@ const classNames = [
 ]
 
 const Testimonial = () => {
+    const { t } = useTranslation();
     // const [brands, setBrands] = useState([]);
     const [testimonials, setTestimonials] = useState([]);
     const [error, setError] = useState(false);
@@ -98,7 +100,7 @@ const Testimonial = () => {
                 by the same `total > 1` condition TestimonialCarousel's nav
                 buttons used to check internally. */}
             <div className="w-full flex flex-row items-center justify-between">
-                <h2 className="head-text">Testimonial</h2>
+                <h2 className="head-text">{t('testimonial.heading', 'Testimonial')}</h2>
                 {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} />}
             </div>
             {error ? (
@@ -108,8 +110,8 @@ const Testimonial = () => {
                 // than inventing a new error style - see the fetch
                 // .catch() above. The heading row above stays visible;
                 // only the data-dependent carousel is swapped out.
-                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-                    Something went wrong loading testimonials. Please try again later.
+                <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+                    {t('testimonial.load_error', 'Something went wrong loading testimonials. Please try again later.')}
                 </p>
             ) : (
                 testimonials.length > 0 && (

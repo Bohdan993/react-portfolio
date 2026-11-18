@@ -43,6 +43,22 @@ const mockExperiences = [
     },
 ];
 
+// Per-test stand-in for a loaded locale: keys listed here return their
+// "translated" value instead of the English default (reset after each test).
+let mockTranslations = {};
+
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        // Returns the defaultValue (2nd arg), or the key when no default is
+        // given - the same fallback real i18next uses for a missing key.
+        t: (key, defaultValue) => {
+            if (key in mockTranslations) return mockTranslations[key];
+            return typeof defaultValue === 'string' ? defaultValue : key;
+        },
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
+    }),
+}));
+
 vi.mock('../../Api/sanity', () => ({
     client: { fetch: vi.fn() },
     // Mirrors the real (fixed) urlFor contract: a falsy source resolves to
@@ -82,6 +98,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.clearAllMocks();
+    mockTranslations = {};
 });
 
 // Round 6 (cursor-tooltip): each skill icon's name is no longer rendered as
@@ -280,5 +297,46 @@ describe('Skills - experience accordion', () => {
             expect(header).toHaveFocus();
             expect(header).toHaveAttribute('aria-controls', expect.any(String));
         });
+    });
+});
+
+describe('Skills - translated UI strings', () => {
+    test('the English heading keeps its "Skills & <span>Experience</span>" text and structure', async () => {
+        await renderSkillsAndWaitForData();
+
+        const heading = screen.getByRole('heading', { level: 2 });
+        expect(heading).toHaveTextContent(/^Skills & Experience$/);
+        expect(heading.querySelector('span')).toHaveTextContent(/^Experience$/);
+    });
+
+    test('the heading fragments come from translation keys, keeping the accent span', async () => {
+        mockTranslations = {
+            'skills_section.heading_lead': 'Навички та',
+            'skills_section.heading_accent': 'досвід',
+        };
+        await renderSkillsAndWaitForData();
+
+        const heading = screen.getByRole('heading', { level: 2 });
+        expect(heading).toHaveTextContent(/^Навички та досвід$/);
+        expect(heading.querySelector('span')).toHaveTextContent(/^досвід$/);
+    });
+
+    test('the English load-error message is unchanged and announced as an alert', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Skills />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Something went wrong loading skills and experience. Please try again later.'
+        );
+    });
+
+    test('the load-error message is translated', async () => {
+        mockTranslations = { 'skills_section.load_error': 'Не вдалося завантажити навички та досвід. Спробуйте пізніше.' };
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Skills />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Не вдалося завантажити навички та досвід. Спробуйте пізніше.'
+        );
     });
 });

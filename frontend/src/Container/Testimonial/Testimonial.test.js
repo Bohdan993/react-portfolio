@@ -9,6 +9,22 @@ const mockTestimonials = [
     { _id: 't3', image: 'img3', feedback: 'Feedback three', name: 'Name Three', company: 'Company Three' },
 ];
 
+// Per-test stand-in for a loaded locale: keys listed here return their
+// "translated" value instead of the English default (reset after each test).
+let mockTranslations = {};
+
+vi.mock('react-i18next', () => ({
+    useTranslation: () => ({
+        // Returns the defaultValue (2nd arg), or the key when no default is
+        // given - the same fallback real i18next uses for a missing key.
+        t: (key, defaultValue) => {
+            if (key in mockTranslations) return mockTranslations[key];
+            return typeof defaultValue === 'string' ? defaultValue : key;
+        },
+        i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
+    }),
+}));
+
 vi.mock('../../Api/sanity', () => ({
     client: { fetch: vi.fn() },
     urlFor: vi.fn(() => ({ url: () => 'mock-url' })),
@@ -93,6 +109,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.clearAllMocks();
+    mockTranslations = {};
 });
 
 describe('Testimonial carousel controls - semantics', () => {
@@ -430,5 +447,39 @@ describe('Testimonial avatars', () => {
         avatars.forEach((avatar) => {
             expect(avatar).toHaveAttribute('src', 'mock-url?w=96');
         });
+    });
+});
+
+describe('Testimonial - translated UI strings', () => {
+    test('the English heading text is unchanged', async () => {
+        await renderTestimonialAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Testimonial$/);
+    });
+
+    test('the heading comes from a translation key', async () => {
+        mockTranslations = { 'testimonial.heading': 'Відгуки' };
+        await renderTestimonialAndWaitForData();
+
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Відгуки$/);
+    });
+
+    test('the English load-error message is unchanged and announced as an alert', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Testimonial />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Something went wrong loading testimonials. Please try again later.'
+        );
+    });
+
+    test('the load-error message is translated', async () => {
+        mockTranslations = { 'testimonial.load_error': 'Не вдалося завантажити відгуки. Спробуйте пізніше.' };
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Testimonial />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Не вдалося завантажити відгуки. Спробуйте пізніше.'
+        );
     });
 });

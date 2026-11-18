@@ -63,6 +63,10 @@ const PREVIEW_SIZES = '(min-width: 125rem) 467px, (min-width: 36rem) 327px, calc
 const getPreviewSrcSet = (image) =>
     PREVIEW_WIDTHS.map((width) => `${urlFor(image).width(width).url()} ${width}w`).join(', ');
 
+// Filter values: Sanity `tags` strings (plus 'All') that onClickHandler
+// matches on, so they stay untranslated - only the chip labels are.
+const FILTERS = ['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All'];
+
 
 const Work = () => {
 
@@ -73,6 +77,15 @@ const Work = () => {
     const [filterWork, setFilterWork] = useState([]);
     const [error, setError] = useState(false);
 
+
+    // AnimatedTabs shows each tab string as-is, so it gets the translated
+    // labels and a clicked label is mapped back to its filter value.
+    const filterLabels = {
+        All: t('work.filter_all', 'All'),
+        Emails: t('work.filter_emails', 'Emails'),
+    };
+    const getFilterLabel = (filter) => filterLabels[filter] ?? filter;
+    const getFilterByLabel = (label) => FILTERS.find((filter) => getFilterLabel(filter) === label);
 
     const onClickHandler = (category) => {
         setActiveFilter(category);
@@ -105,9 +118,9 @@ const Work = () => {
                 {t('my')} <span>{t('works')}</span>
             </h2>
             <AnimatedTabs
-                tabs={['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All']}
-                activeTab={activeFilter}
-                onChange={onClickHandler}
+                tabs={FILTERS.map(getFilterLabel)}
+                activeTab={getFilterLabel(activeFilter)}
+                onChange={(label) => onClickHandler(getFilterByLabel(label))}
                 className="mt-16 mb-8"
             />
             {/* Masonry (Round 5): CSS-columns layout (Components/Masonry) replaces
@@ -131,8 +144,8 @@ const Work = () => {
                 // fetch .catch() above. Filter chips above stay rendered
                 // (static UI, not dependent on the failed fetch); only the
                 // data-dependent Masonry grid is swapped out.
-                <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-                    Something went wrong loading these projects. Please try again later.
+                <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+                    {t('work.load_error', 'Something went wrong loading these projects. Please try again later.')}
                 </p>
             ) : (
             <Masonry>

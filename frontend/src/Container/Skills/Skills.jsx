@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Fragment } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import withAppWrap from "../../HOC/withAppWrap";
 import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
@@ -81,6 +82,7 @@ const parseDescriptionBullets = (description) => {
 };
 
 const Skills = () => {
+  const { t } = useTranslation();
   const [skills, setSkills] = useState([]);
   const [experiences, setExperiences] = useState([]);
   // Round 5 accordion: only one role's bullet panel is open at a time
@@ -132,7 +134,7 @@ const Skills = () => {
   return (
     <>
       <h2 className="head-text">
-        Skills & <span>Experience</span>
+        {t("skills_section.heading_lead", "Skills &")} <span>{t("skills_section.heading_accent", "Experience")}</span>
       </h2>
       {error ? (
         // Reuses Footer.jsx's established error-message convention
@@ -141,8 +143,8 @@ const Skills = () => {
         // new error style - see the fetch .catch() blocks above. Heading
         // above stays visible; only the two-column skills/experience body
         // is swapped out for this message.
-        <p className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-          Something went wrong loading skills and experience. Please try again later.
+        <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
+          {t("skills_section.load_error", "Something went wrong loading skills and experience. Please try again later.")}
         </p>
       ) : (
       <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">

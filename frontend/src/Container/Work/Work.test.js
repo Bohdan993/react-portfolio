@@ -3,12 +3,17 @@ import '@testing-library/jest-dom';
 import { render, screen, fireEvent, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+// Per-test stand-in for a loaded locale: keys listed here return their
+// "translated" value instead of the English default (reset after each test).
+let mockTranslations = {};
+
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         // Returns the defaultValue (2nd arg) with {{placeholders}}
         // interpolated, or the key when no default is given - the same
         // fallback real i18next uses for a key missing from the locale files.
         t: (key, defaultValue, options) => {
+            if (key in mockTranslations) return mockTranslations[key];
             if (typeof defaultValue !== 'string') return key;
             return defaultValue.replace(/{{\s*(\w+)\s*}}/g, (_, name) => (options && options[name]) ?? '');
         },
@@ -59,6 +64,7 @@ beforeEach(() => {
 
 afterEach(() => {
     vi.clearAllMocks();
+    mockTranslations = {};
 });
 
 describe('Work filter chips - group wrapper', () => {
@@ -251,5 +257,82 @@ describe('Work cards - preview image loading', () => {
             expect(image).toHaveAttribute('srcset', 'mock-url?w=400 400w, mock-url?w=800 800w, mock-url?w=1200 1200w');
             expect(image.getAttribute('sizes')).toMatch(/\(min-width: [\d.]+rem\) \d+px/);
         });
+    });
+});
+
+describe('Work - translated UI strings', () => {
+    const UK_FILTER_LABELS = {
+        'work.filter_all': 'Усі',
+        'work.filter_emails': 'Email-розсилки',
+    };
+
+    test('"All" and "Emails" chips show their translated labels while the tech-name chips stay as-is', async () => {
+        mockTranslations = UK_FILTER_LABELS;
+        await renderWorkAndWaitForData();
+
+        expect(screen.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Email-розсилки' })).toHaveAttribute('aria-pressed', 'false');
+        ['HTML/CSS', 'React JS', 'Opencart'].forEach((label) => {
+            expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
+        });
+        expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Emails' })).not.toBeInTheDocument();
+    });
+
+    test('translated chips still filter by the untranslated Sanity tag values', async () => {
+        mockTranslations = UK_FILTER_LABELS;
+        client.fetch.mockResolvedValue([
+            ...mockWorks,
+            { _id: '3', title: 'Work Three', description: 'Desc three', tags: ['Emails'], image: 'img3', projectLink: '#', codeLink: '#' },
+        ]);
+        await renderWorkAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'Email-розсилки' }));
+
+        expect(screen.getByRole('button', { name: 'Email-розсилки' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'false');
+        expect(await screen.findByText('Work Three')).toBeInTheDocument();
+        await waitForElementToBeRemoved(() => screen.queryByText('Work One'));
+        expect(screen.queryByText('Work Two')).not.toBeInTheDocument();
+
+        userEvent.click(screen.getByRole('button', { name: 'Усі' }));
+
+        expect(await screen.findByText('Work One')).toBeInTheDocument();
+        expect(screen.getByText('Work Two')).toBeInTheDocument();
+        expect(screen.getByText('Work Three')).toBeInTheDocument();
+    });
+
+    test('the load-error message is translated and announced as an alert', async () => {
+        mockTranslations = { 'work.load_error': 'Не вдалося завантажити проєкти. Спробуйте пізніше.' };
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Work />);
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('Не вдалося завантажити проєкти. Спробуйте пізніше.');
+    });
+
+    test('the English load-error message is unchanged', async () => {
+        client.fetch.mockRejectedValue(new Error('network'));
+        render(<Work />);
+
+        expect(await screen.findByRole('alert')).toHaveTextContent(
+            'Something went wrong loading these projects. Please try again later.'
+        );
+    });
+});
+
+// `.bold-text` is a deliberately unlayered rule in index.css, so its
+// `color: black` beat the `group-hover:text-secondary-dark` utility on the
+// same element and the title's hover color never showed.
+describe('Work cards - title hover color', () => {
+    test('the project title uses utilities instead of .bold-text so the hover color can apply', async () => {
+        await renderWorkAndWaitForData();
+
+        const title = screen.getByRole('heading', { level: 4, name: 'Work One' });
+        expect(title).not.toHaveClass('bold-text');
+        expect(title).toHaveClass(
+            'text-lg', 'font-bold', 'text-black', 'text-left', 'xxxl:text-xl', 'max-sm:text-base',
+            'group-hover:text-secondary-dark',
+        );
     });
 });
