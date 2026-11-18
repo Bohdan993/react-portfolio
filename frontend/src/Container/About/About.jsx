@@ -81,13 +81,13 @@ const About = () => {
     const {error, loading, data: abouts} = data;
 
     if(error) {
-        return <div role="alert">{t('about.error', 'Something went wrong')}</div>
+        return <div role="alert">{t('about_section.error', 'Something went wrong')}</div>
     }
 
     // console.log(abouts)
 
     if(loading) {
-        return <div role="status">{t('about.loading', 'Loading')}</div>
+        return <div role="status">{t('about_section.loading', 'Loading')}</div>
     }
 
     return (
@@ -95,11 +95,11 @@ const About = () => {
             <h2
                 className="head-text"
             >
-                {t('about.heading_intro', 'I know that')}
-                <span> {t('about.heading_good_design', 'Good Design')}</span>
+                {t('about_section.heading_intro', 'I know that')}
+                <span> {t('about_section.heading_good_design', 'Good Design')}</span>
                 <br/>
-                {t('about.heading_means', 'means')}
-                <span> {t('about.heading_good_business', 'Good Business')}</span>
+                {t('about_section.heading_means', 'means')}
+                <span> {t('about_section.heading_good_business', 'Good Business')}</span>
             </h2>
 
             {/* Round 7 (flip-card visual pass): the previous static row (a card

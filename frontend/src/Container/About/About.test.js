@@ -125,8 +125,8 @@ describe('About section copy translation', () => {
     test('announces a translated loading status while the data is fetched', async () => {
         render(<About />);
 
-        expect(screen.getByRole('status')).toHaveTextContent('about.loading');
-        expect(tCalls).toContainEqual(['about.loading', 'Loading']);
+        expect(screen.getByRole('status')).toHaveTextContent('about_section.loading');
+        expect(tCalls).toContainEqual(['about_section.loading', 'Loading']);
         await screen.findByText('Frontend');
     });
 
@@ -135,8 +135,8 @@ describe('About section copy translation', () => {
 
         render(<About />);
 
-        expect(await screen.findByRole('alert')).toHaveTextContent('about.error');
-        expect(tCalls).toContainEqual(['about.error', 'Something went wrong']);
+        expect(await screen.findByRole('alert')).toHaveTextContent('about_section.error');
+        expect(tCalls).toContainEqual(['about_section.error', 'Something went wrong']);
     });
 
     test('routes every fragment of the section heading through t() and keeps its accent spans', async () => {
@@ -145,16 +145,16 @@ describe('About section copy translation', () => {
 
         const heading = screen.getByRole('heading', { level: 2 });
         const [goodDesign, goodBusiness] = heading.querySelectorAll('span');
-        expect(heading).toHaveTextContent('about.heading_intro');
-        expect(heading).toHaveTextContent('about.heading_means');
-        expect(goodDesign.textContent).toBe(' about.heading_good_design');
-        expect(goodBusiness.textContent).toBe(' about.heading_good_business');
+        expect(heading).toHaveTextContent('about_section.heading_intro');
+        expect(heading).toHaveTextContent('about_section.heading_means');
+        expect(goodDesign.textContent).toBe(' about_section.heading_good_design');
+        expect(goodBusiness.textContent).toBe(' about_section.heading_good_business');
         expect(heading.querySelector('br')).toBeInTheDocument();
         expect(tCalls).toEqual(expect.arrayContaining([
-            ['about.heading_intro', 'I know that'],
-            ['about.heading_good_design', 'Good Design'],
-            ['about.heading_means', 'means'],
-            ['about.heading_good_business', 'Good Business'],
+            ['about_section.heading_intro', 'I know that'],
+            ['about_section.heading_good_design', 'Good Design'],
+            ['about_section.heading_means', 'means'],
+            ['about_section.heading_good_business', 'Good Business'],
         ]));
     });
 });
