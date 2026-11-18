@@ -5,7 +5,8 @@ import userEvent from '@testing-library/user-event';
 
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key) => key,
+        // Echo the key, or the i18next defaultValue (2nd arg) when one is given.
+        t: (key, defaultValue) => (typeof defaultValue === 'string' ? defaultValue : key),
         i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
 }));
@@ -41,6 +42,12 @@ vi.mock('framer-motion', () => {
         AnimatePresence: ({ children }) => <>{children}</>,
     };
 });
+
+// LanguageSelect is unrelated to the menu behavior under test (and has its
+// own test file); stub it so these tests don't depend on its implementation.
+vi.mock('../LanguageSelect', () => ({
+    LanguageSelect: () => null,
+}));
 
 // eslint-disable-next-line import/first
 import Navbar from './Navbar';
@@ -81,6 +88,103 @@ describe('Navbar mobile menu controls', () => {
         await waitFor(() => {
             expect(screen.queryByRole('button', { name: 'Close menu' })).not.toBeInTheDocument();
         });
+    });
+});
+
+describe('Navbar mobile menu focus management', () => {
+    const openMenu = async () => {
+        const openButton = screen.getByRole('button', { name: 'Open menu' });
+        userEvent.click(openButton);
+        const dialog = await screen.findByRole('dialog', { name: 'Menu' });
+        return { openButton, dialog };
+    };
+
+    test('the open-menu button reports aria-expanded false -> true and controls the drawer', async () => {
+        render(<Navbar />);
+        const openButton = screen.getByRole('button', { name: 'Open menu' });
+        expect(openButton).toHaveAttribute('aria-expanded', 'false');
+
+        const { dialog } = await openMenu();
+
+        expect(openButton).toHaveAttribute('aria-expanded', 'true');
+        expect(openButton.getAttribute('aria-controls')).toBe(dialog.id);
+        expect(dialog.id).not.toBe('');
+    });
+
+    test('the open drawer is a modal dialog', async () => {
+        render(<Navbar />);
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+        const { dialog } = await openMenu();
+
+        expect(dialog).toHaveAttribute('aria-modal', 'true');
+    });
+
+    test('focus moves to the close button when the menu opens', async () => {
+        render(<Navbar />);
+
+        await openMenu();
+
+        await waitFor(() => {
+            expect(screen.getByRole('button', { name: 'Close menu' })).toHaveFocus();
+        });
+    });
+
+    test('Tab from the last item wraps to the first, Shift+Tab from the first wraps to the last', async () => {
+        render(<Navbar />);
+        const { dialog } = await openMenu();
+        const closeButton = screen.getByRole('button', { name: 'Close menu' });
+        const drawerLinks = dialog.querySelectorAll('a');
+        const lastLink = drawerLinks[drawerLinks.length - 1];
+
+        lastLink.focus();
+        userEvent.tab();
+        expect(closeButton).toHaveFocus();
+
+        userEvent.tab({ shift: true });
+        expect(lastLink).toHaveFocus();
+    });
+
+    test('Escape closes the menu and returns focus to the open-menu button', async () => {
+        render(<Navbar />);
+        const { openButton } = await openMenu();
+
+        userEvent.keyboard('{Escape}');
+
+        await waitFor(() => {
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+        expect(openButton).toHaveAttribute('aria-expanded', 'false');
+        expect(openButton).toHaveFocus();
+    });
+
+    test('the close button returns focus to the open-menu button', async () => {
+        render(<Navbar />);
+        const { openButton } = await openMenu();
+
+        userEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+
+        await waitFor(() => {
+            expect(openButton).toHaveFocus();
+        });
+    });
+
+    test('#root is inert and aria-hidden while the menu is open, and restored after close', async () => {
+        const appRoot = document.createElement('div');
+        appRoot.id = 'root';
+        document.body.appendChild(appRoot);
+        render(<Navbar />, { container: appRoot });
+
+        await openMenu();
+        expect(appRoot).toHaveAttribute('inert');
+        expect(appRoot).toHaveAttribute('aria-hidden', 'true');
+
+        userEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+
+        await waitFor(() => {
+            expect(appRoot).not.toHaveAttribute('inert');
+        });
+        expect(appRoot).not.toHaveAttribute('aria-hidden');
     });
 });
 

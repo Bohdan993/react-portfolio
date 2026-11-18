@@ -1,4 +1,4 @@
-import React, {useState, useMemo} from 'react';
+import React, {useState, useMemo, useRef, useEffect} from 'react';
 import { createPortal } from 'react-dom';
 import {HiMenuAlt4, HiX} from 'react-icons/hi';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -23,7 +23,8 @@ const variants = {
     })
   }
 
-
+const MOBILE_MENU_ID = 'mobile-menu-drawer';
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 
 
@@ -45,6 +46,62 @@ const Navbar = ({ active }) => {
         {name: t('skills'), id: 'skills'},
         {name: t('contacts'), id: 'footer'}
     ], [t]);
+    const toggleRef = useRef(null);
+    const drawerRef = useRef(null);
+    const closeRef = useRef(null);
+
+    // Modal-dialog behavior for the mobile drawer (WCAG 2.1.2 / 2.4.3). The
+    // drawer is portaled to <body>, outside the app's #root, so making #root
+    // inert (aria-hidden as a fallback for browsers without `inert`) hides
+    // the rest of the page from Tab and screen readers. React 17 has no
+    // `inert` prop, hence the direct DOM attribute. On every close path
+    // (close button, Escape, backdrop, nav link) focus returns to the toggle:
+    // it sits in the fixed navbar, so it's always in view and focusing it
+    // doesn't fight a nav link's hash scroll to its section.
+    useEffect(() => {
+        if (!toggle) return undefined;
+
+        const toggleButton = toggleRef.current;
+        const appRoot = document.getElementById('root');
+        if (appRoot) {
+            appRoot.setAttribute('inert', '');
+            appRoot.setAttribute('aria-hidden', 'true');
+        }
+        if (closeRef.current) closeRef.current.focus({ preventScroll: true });
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                setToggle(false);
+                return;
+            }
+            if (event.key !== 'Tab' || !drawerRef.current) return;
+
+            const focusables = drawerRef.current.querySelectorAll(FOCUSABLE_SELECTOR);
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            const isInside = drawerRef.current.contains(document.activeElement);
+
+            if (event.shiftKey && (document.activeElement === first || !isInside)) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && (document.activeElement === last || !isInside)) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyDown);
+            if (appRoot) {
+                appRoot.removeAttribute('inert');
+                appRoot.removeAttribute('aria-hidden');
+            }
+            if (toggleButton) toggleButton.focus({ preventScroll: true });
+        };
+    }, [toggle]);
+
     return (
         <nav
             className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
@@ -104,6 +161,9 @@ const Navbar = ({ active }) => {
                     type="button"
                     className="app__navbar-menu-btn_open bg-secondary border-none p-0 [font:inherit] w-10 h-10 rounded-full flex justify-center items-center cursor-pointer"
                     aria-label="Open menu"
+                    aria-expanded={toggle}
+                    aria-controls={MOBILE_MENU_ID}
+                    ref={toggleRef}
                     onClick={()=>setToggle(true)}
                 >
                     <HiMenuAlt4 className="w-[60%] h-[60%] text-white"></HiMenuAlt4>
@@ -145,6 +205,11 @@ const Navbar = ({ active }) => {
                                 />
                                 <motion.div
                                     key="mobile-menu-drawer"
+                                    id={MOBILE_MENU_ID}
+                                    ref={drawerRef}
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-label={t('a11y.menu', 'Menu')}
                                     initial={{ x: '100%'}}
                                     animate={{ x: 0}}
                                     exit={{ x: '100%' }}
@@ -178,6 +243,7 @@ const Navbar = ({ active }) => {
                                         type="button"
                                         className="app__navbar-menu-btn_close bg-transparent border-none p-0 [font:inherit] cursor-pointer"
                                         aria-label="Close menu"
+                                        ref={closeRef}
                                         onClick={()=>setToggle(false)}
                                     >
                                         <HiX className="w-8 h-8 text-secondary my-2 mx-4"></HiX>
