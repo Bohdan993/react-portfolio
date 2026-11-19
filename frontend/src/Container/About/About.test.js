@@ -134,7 +134,9 @@ describe('About loading placeholders (layout-shift guard)', () => {
         const placeholders = screen.getByTestId('about-placeholders');
         expect(placeholders).toHaveAttribute('aria-hidden', 'true');
         // Same grid as FlipCards, so each box lands where a card will.
-        expect(placeholders).toHaveClass('grid', 'w-full', 'max-w-6xl', 'gap-4', 'p-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        expect(placeholders).toHaveClass('grid', 'w-full', 'gap-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        // No extra side inset / narrower cap: the grid fills the shared section container like every other section.
+        expect(placeholders).not.toHaveClass('max-w-6xl', 'p-4', 'mx-auto');
         expect(placeholders.children).toHaveLength(4);
         Array.from(placeholders.children).forEach((card) => {
             // FlipCards' card heights: 200px stacked card below lg, h-80 / 420px flip card from lg / xxxl.

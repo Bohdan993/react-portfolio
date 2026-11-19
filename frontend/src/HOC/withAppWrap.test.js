@@ -32,6 +32,20 @@ describe('withAppWrap', () => {
         expect(outer.querySelector('.app__wrapper.app__flex')).not.toBeNull();
     });
 
+    test('gives every section the same capped, centered content container with the shared responsive gutter', () => {
+        const Wrapped = withAppWrap(Content, 'about', 'about-container');
+        const { container } = render(<Wrapped />);
+
+        // One standard for every section's side margins: the shared container
+        // (in index.css) owns width cap + gutter; sections add no horizontal
+        // padding of their own around it.
+        const inner = container.querySelector('#about').firstChild;
+        expect(inner).toHaveClass('app__container');
+        expect(inner.className).toBe('app__container');
+        expect(container.querySelector('#about')).toHaveClass('w-full');
+        expect(container.querySelector('.app__wrapper').className).not.toMatch(/(px|pl|pr|mx)-/);
+    });
+
     test('renders the wrapped component inside the section', () => {
         const Wrapped = withAppWrap(Content, 'skills');
         const { container } = render(<Wrapped />);

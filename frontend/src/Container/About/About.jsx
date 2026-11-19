@@ -58,7 +58,7 @@ const AboutCardPlaceholders = () => (
         <div
             data-testid="about-placeholders"
             aria-hidden="true"
-            className="grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4"
+            className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
         >
             {Array.from({ length: PLACEHOLDER_CARD_COUNT }, (_, index) => (
                 <div key={index} className="h-[200px] rounded-xl bg-white/60 motion-safe:animate-pulse lg:h-80 xxxl:h-[420px]" />

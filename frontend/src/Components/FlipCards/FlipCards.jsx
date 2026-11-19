@@ -143,7 +143,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   return (
     <div
       role="list"
-      className={`group/grid grid w-full max-w-6xl mx-auto grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4 ${className}`}
+      className={`group/grid grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 ${className}`}
     >
       {items.map((item) => {
         const isOpen = Boolean(openIds[item.id]);

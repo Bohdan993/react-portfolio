@@ -133,3 +133,15 @@ describe('FlipCards surfaces', () => {
         expect(container.querySelector('[class*="backdrop-blur"]')).toBeNull();
     });
 });
+
+describe('FlipCards layout', () => {
+    // Side margins must match every other section: the grid fills the shared
+    // section container, with no extra inset (p-4) or narrower cap (max-w-6xl).
+    test('fills the section container without its own side inset or width cap', () => {
+        render(<FlipCards items={ITEMS} />);
+
+        const grid = screen.getByRole('list');
+        expect(grid).toHaveClass('grid', 'w-full', 'gap-4');
+        expect(grid).not.toHaveClass('max-w-6xl', 'p-4', 'mx-auto');
+    });
+});
