@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 
 // Records every t() call as [key, defaultValue] and echoes the key, so a
 // rendered key proves the text went through t() (plain array, not vi.fn,
@@ -11,7 +11,7 @@ vi.mock('react-i18next', () => ({
     useTranslation: () => ({
         t: (key, defaultValue) => {
             tCalls.push([key, defaultValue]);
-            return key;
+            return key === 'bohdan' ? 'Bohdan Trush' : key;
         },
         i18n: { language: 'en', resolvedLanguage: 'en', changeLanguage: vi.fn() },
     }),
@@ -61,10 +61,11 @@ beforeEach(() => {
 });
 
 describe('Header hero reveal', () => {
-    test('reveals both hero columns as soon as any part of them is on screen (e.g. at 400% zoom)', () => {
+    test('reveals every hero block as soon as any part of it is on screen (e.g. at 400% zoom)', () => {
         render(<Header />);
 
-        expect(motionDivProps).toHaveLength(2);
+        // name block, role/CTA/paragraph block, portrait column
+        expect(motionDivProps).toHaveLength(3);
         motionDivProps.forEach(({ viewport }) => {
             expect(requiredVisibleShare(viewport)).toBe(0);
             expect(viewport.once).toBe(true);
@@ -74,9 +75,11 @@ describe('Header hero reveal', () => {
     test('keeps the same slide-in text and fade-in portrait animations', () => {
         render(<Header />);
 
-        const [textColumn, portraitColumn] = motionDivProps;
-        expect(textColumn.initial).toEqual({ x: -24, opacity: 0 });
-        expect(textColumn.whileInView).toEqual({ x: 0, opacity: 1 });
+        const [nameBlock, bodyBlock, portraitColumn] = motionDivProps;
+        [nameBlock, bodyBlock].forEach((textBlock) => {
+            expect(textBlock.initial).toEqual({ x: -24, opacity: 0 });
+            expect(textBlock.whileInView).toEqual({ x: 0, opacity: 1 });
+        });
         expect(portraitColumn.initial).toEqual({ opacity: 0 });
         expect(portraitColumn.whileInView).toEqual({ opacity: 1 });
     });
@@ -139,16 +142,28 @@ describe('Header hero copy translation', () => {
 
 describe('Header hero mobile layout', () => {
     const tokens = (className) => className.split(/\s+/);
+    const LANDSCAPE = '[@media(orientation:landscape)_and_(max-height:500px)]:max-xl:';
 
-    test('puts the portrait column first below xl so the photo is on the first screen', () => {
+    test('stacks name, round photo, then role/CTA/paragraph below xl via order classes', () => {
         render(<Header />);
 
-        const [textColumn, portraitColumn] = motionDivProps;
-        expect(tokens(portraitColumn.className)).toContain('max-xl:order-first');
-        expect(tokens(textColumn.className).some((token) => token.includes('order-'))).toBe(false);
+        const [nameBlock, bodyBlock, portraitColumn] = motionDivProps;
+        expect(tokens(nameBlock.className)).toContain('max-xl:order-1');
+        expect(tokens(portraitColumn.className)).toContain('max-xl:order-2');
+        expect(tokens(bodyBlock.className)).toContain('max-xl:order-3');
     });
 
-    test('keeps the text column before the portrait in the DOM, so desktop order is unchanged', () => {
+    test('puts the call to action before the descriptive paragraph on phones', () => {
+        const { container } = render(<Header />);
+
+        const cta = container.querySelector('a[href="#footer"]').parentElement;
+        const paragraph = container.querySelector('p.text-lg');
+        expect(tokens(cta.className)).toContain('max-xl:order-2');
+        expect(tokens(paragraph.className)).toContain('max-xl:order-3');
+        expect(tokens(container.querySelector('p.text-2xl').className)).toContain('max-xl:order-1');
+    });
+
+    test('keeps the text before the portrait in the DOM, so desktop order is unchanged', () => {
         const { container, getByAltText } = render(<Header />);
 
         const heading = container.querySelector('h1');
@@ -156,21 +171,67 @@ describe('Header hero mobile layout', () => {
         expect(heading.compareDocumentPosition(portrait) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    test('caps the portrait height on phones and only below xl, leaving the desktop size alone', () => {
-        const { getByAltText } = render(<Header />);
+    test('keeps the name as one h1 whose accessible name is the full name', () => {
+        render(<Header />);
 
-        const classes = tokens(getByAltText('header.portrait_alt').className);
-        expect(classes).toContain('w-full');
-        expect(classes).toContain('max-xl:w-auto');
-        expect(classes.some((token) => token.startsWith('max-xl:max-h-'))).toBe(true);
-        expect(classes.filter((token) => token.includes('max-h-') && !token.includes('max-xl:'))).toEqual([]);
+        expect(screen.getByRole('heading', { level: 1, name: 'Bohdan Trush' })).toBeInTheDocument();
     });
 
-    test('goes side by side again on short landscape phones', () => {
+    test('puts first and last name on stacked lines below xl, with a real space between them', () => {
         const { container } = render(<Header />);
+
+        const spans = container.querySelectorAll('h1 > span');
+        expect(Array.from(spans).map((span) => span.textContent)).toEqual(['Bohdan', 'Trush']);
+        spans.forEach((span) => expect(tokens(span.className)).toContain('max-xl:block'));
+        expect(container.querySelector('h1').textContent).toBe('Bohdan Trush');
+    });
+
+    test('sizes the name as big fluid display type below xl only', () => {
+        const { container } = render(<Header />);
+
+        const classes = tokens(container.querySelector('h1').className);
+        expect(classes).toContain('max-xl:text-[clamp(2.5rem,13vw,4rem)]');
+        expect(classes).toContain('text-5xl');
+        expect(classes).not.toContain('max-sm:text-4xl');
+    });
+
+    test('crops the portrait to a round photo below xl and leaves the desktop image alone', () => {
+        const { getByAltText } = render(<Header />);
+
+        const portrait = getByAltText('header.portrait_alt');
+        const wrapperClasses = tokens(portrait.parentElement.className);
+        ['max-xl:rounded-full', 'max-xl:aspect-square', 'max-xl:overflow-hidden'].forEach((c) =>
+            expect(wrapperClasses).toContain(c)
+        );
+        // From xl up the wrapper generates no box, so the image is laid out as before.
+        expect(wrapperClasses).toContain('xl:contents');
+        const imgClasses = tokens(portrait.className);
+        expect(imgClasses).toContain('max-xl:object-cover');
+        expect(imgClasses).toContain('max-xl:object-top');
+        expect(imgClasses).toContain('w-full');
+        expect(imgClasses).toContain('object-contain');
+        expect(imgClasses.filter((c) => c.includes('max-h-'))).toEqual([]);
+    });
+
+    test('shrinks the round photo on short phones so the call to action stays on screen', () => {
+        const { getByAltText } = render(<Header />);
+
+        const wrapperClasses = tokens(getByAltText('header.portrait_alt').parentElement.className);
+        expect(wrapperClasses.some((c) => c.includes('max-height:700px') && c.includes('max-xl:w-['))).toBe(true);
+        expect(wrapperClasses.some((c) => c.includes('max-height:600px') && c.includes('max-xl:w-['))).toBe(true);
+    });
+
+    test('goes side by side again on short landscape phones, with the photo on the right', () => {
+        const { container, getByAltText } = render(<Header />);
 
         const root = container.querySelector('h1').closest('div.flex-row');
         expect(root.className).toContain('max-xl:flex-col');
         expect(root.className).toContain('max-xl:flex-row');
+        // The display:contents text column becomes a real column again in landscape.
+        const textColumn = container.querySelector('h1').closest('article');
+        expect(tokens(textColumn.className)).toContain('max-xl:contents');
+        expect(tokens(textColumn.className)).toContain(LANDSCAPE + 'flex');
+        const portraitWrapper = getByAltText('header.portrait_alt').parentElement;
+        expect(tokens(portraitWrapper.className)).toContain(LANDSCAPE + 'w-[min(60vh,300px)]');
     });
 });
