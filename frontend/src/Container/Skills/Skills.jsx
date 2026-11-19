@@ -13,7 +13,6 @@ import "./Skills.scss";
 // section's aria-labelledby target.
 const HEADING_ID = "skills-heading";
 
-
 // Tailwind migration (Round 5b) - see Skills.scss's own header comment for
 // what's left in that file and why (only the accordion toggle button's
 // focus-ring, reusing the shared _focus.scss mixin exactly like
@@ -96,17 +95,37 @@ const SKILL_PLACEHOLDER_COUNT = 8;
 const EXPERIENCE_PLACEHOLDER_COUNT = 3;
 const PLACEHOLDER_SURFACE_CLASSES = "bg-white/60 motion-safe:animate-pulse";
 
-const skillPlaceholders = Array.from({ length: SKILL_PLACEHOLDER_COUNT }, (_, index) => (
-  <div key={index} data-testid="skill-placeholder" aria-hidden="true" className="m-4 xxxl:mx-8">
-    <div className={`w-[90px] h-[90px] rounded-full ${PLACEHOLDER_SURFACE_CLASSES} xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]`} />
-  </div>
-));
+const skillPlaceholders = Array.from(
+  { length: SKILL_PLACEHOLDER_COUNT },
+  (_, index) => (
+    <div
+      key={index}
+      data-testid="skill-placeholder"
+      aria-hidden="true"
+      className="m-4 xxxl:mx-8"
+    >
+      <div
+        className={`w-[90px] h-[90px] rounded-full ${PLACEHOLDER_SURFACE_CLASSES} xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]`}
+      />
+    </div>
+  ),
+);
 
-const experiencePlaceholders = Array.from({ length: EXPERIENCE_PLACEHOLDER_COUNT }, (_, index) => (
-  <div key={index} data-testid="experience-placeholder" aria-hidden="true" className="w-full my-4">
-    <div className={`h-[100px] rounded-xl mb-4 ${PLACEHOLDER_SURFACE_CLASSES}`} />
-  </div>
-));
+const experiencePlaceholders = Array.from(
+  { length: EXPERIENCE_PLACEHOLDER_COUNT },
+  (_, index) => (
+    <div
+      key={index}
+      data-testid="experience-placeholder"
+      aria-hidden="true"
+      className="w-full my-4"
+    >
+      <div
+        className={`h-[100px] rounded-xl mb-4 ${PLACEHOLDER_SURFACE_CLASSES}`}
+      />
+    </div>
+  ),
+);
 
 const Skills = () => {
   const { t } = useTranslation();
@@ -144,21 +163,29 @@ const Skills = () => {
     // leading year at all) this would need revisiting.
     const experienceQuery = '*[_type == "experiences"] | order(year desc)';
 
-    client.fetch(query).then((data) => {
-      setSkills(data);
-    }).catch(() => {
-      setError(true);
-    }).finally(() => {
-      setIsSkillsLoading(false);
-    });
+    client
+      .fetch(query)
+      .then((data) => {
+        setSkills(data);
+      })
+      .catch(() => {
+        setError(true);
+      })
+      .finally(() => {
+        setIsSkillsLoading(false);
+      });
 
-    client.fetch(experienceQuery).then((data) => {
-      setExperiences(data);
-    }).catch(() => {
-      setError(true);
-    }).finally(() => {
-      setIsExperiencesLoading(false);
-    });
+    client
+      .fetch(experienceQuery)
+      .then((data) => {
+        setExperiences(data);
+      })
+      .catch(() => {
+        setError(true);
+      })
+      .finally(() => {
+        setIsExperiencesLoading(false);
+      });
   }, []);
 
   const toggleWorkPanel = (panelId) => {
@@ -172,7 +199,9 @@ const Skills = () => {
         accent={t("skills_section.heading_accent", "Experience")}
       />
       {!error && (isSkillsLoading || isExperiencesLoading) && (
-        <div role="status" className="sr-only">{t("a11y.loading_skills", "Loading skills and experience")}</div>
+        <div role="status" className="sr-only">
+          {t("a11y.loading_skills", "Loading skills and experience")}
+        </div>
       )}
       {error ? (
         // Reuses Footer.jsx's established error-message convention
@@ -181,30 +210,38 @@ const Skills = () => {
         // new error style - see the fetch .catch() blocks above. Heading
         // above stays visible; only the two-column skills/experience body
         // is swapped out for this message.
-        <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-          {t("skills_section.load_error", "Something went wrong loading skills and experience. Please try again later.")}
+        <p
+          role="alert"
+          className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8"
+        >
+          {t(
+            "skills_section.load_error",
+            "Something went wrong loading skills and experience. Please try again later.",
+          )}
         </p>
       ) : (
-      <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">
-        <motion.div
-          key={skills.length}
-          className="flex-1 flex flex-wrap justify-start items-start self-start content-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={getStaggerContainerVariants(
-            skills?.length ?? 0,
-            shouldReduceMotion,
-          )}
-        >
-          {isSkillsLoading ? skillPlaceholders : skills?.map((skill) => {
-            return (
-              <motion.div
-                variants={getRevealItemVariants(shouldReduceMotion)}
-                className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard xxxl:mx-8"
-                key={skill._id}
-              >
-                {/* Round 6: the name used to render as an always-visible
+        <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">
+          <motion.div
+            key={skills.length}
+            className="flex-1 flex flex-wrap justify-start items-start self-start content-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.2 }}
+            variants={getStaggerContainerVariants(
+              skills?.length ?? 0,
+              shouldReduceMotion,
+            )}
+          >
+            {isSkillsLoading
+              ? skillPlaceholders
+              : skills?.map((skill) => {
+                  return (
+                    <motion.div
+                      variants={getRevealItemVariants(shouldReduceMotion)}
+                      className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard xxxl:mx-8"
+                      key={skill._id}
+                    >
+                      {/* Round 6: the name used to render as an always-visible
                             <p> label below the circle - now surfaced only via a
                             cursor-following tooltip on hover (mouse) or on focus
                             (keyboard), see Components/CursorTooltip. CursorTooltip
@@ -215,109 +252,121 @@ const Skills = () => {
                             header comment for the full accessibility rationale
                             (why the floating box itself is aria-hidden instead of
                             wired as a WAI-ARIA "tooltip" pattern). */}
-                <CursorTooltip label={skill.name}>
-                  {/* role="img": screen readers often ignore an aria-label
+                      <CursorTooltip label={skill.name}>
+                        {/* role="img": screen readers often ignore an aria-label
                                   on a role-less div, so give the focusable circle
                                   a role that its injected aria-label can name. */}
-                  <div
-                    role="img"
-                    className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full border border-gray bg-white shadow-md hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
-                  >
-                    {/* aria-hidden + alt="": the accessible name lives on this
+                        <div
+                          role="img"
+                          className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full border border-lightGray bg-white shadow-md hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
+                        >
+                          {/* aria-hidden + alt="": the accessible name lives on this
                                     div's own aria-label (injected by CursorTooltip),
                                     not here - a purely decorative image rather than
                                     exposing the same name to assistive tech twice
                                     from two different elements. width/height match
                                     the default 45px render (w-1/2 of the 90px circle);
                                     128px source covers the 75px xxxl size at 1.7x. */}
-                    {skill.icon && (
-                      <img
-                        aria-hidden="true"
-                        className="w-1/2 h-1/2"
-                        src={urlFor(skill.icon).width(128).url()}
-                        alt=""
-                        width={45}
-                        height={45}
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    )}
-                  </div>
-                </CursorTooltip>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-        <motion.div className="flex-1 flex justify-start items-start flex-col max-lg:mt-8">
-          {isExperiencesLoading ? experiencePlaceholders : experiences?.map((experience) => {
-            return (
-              <motion.div
-                className="w-full flex flex-row justify-start items-start my-4"
-                key={experience._id}
-              >
-                <motion.div
-                  key={experience?.works?.length ?? 0}
-                  // Round 5 fix: this className was a pre-existing typo
-                  // ("slills" instead of "skills"), meaning every rule in
-                  // Skills.scss scoped under the correctly-spelled
-                  // `.app__skills-exp-works` (the nested .app__skills-exp-work
-                  // flex/typography rules, and now this accordion's
-                  // focus-visible ring) was silently never matching. Confirmed
-                  // via a live focus-ring check that no custom style applied to
-                  // the accordion header until this was corrected.
-                  //
-                  // Tailwind migration (Round 5b): this wrapper class carried
-                  // zero of its own styling once the typo was fixed - only the
-                  // *nested* .app__skills-exp-work-toggle focus-ring depended on
-                  // it being spelled correctly. Now that the toggle button's
-                  // focus-ring is scoped directly on its own
-                  // `.app__skills-exp-work-toggle` class (Skills.scss), this
-                  // wrapper no longer needs a className at all for CSS purposes
-                  // - kept only as inline Tailwind utilities (flex-1/w-full).
-                  className="flex-1 w-full"
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, amount: 0.2 }}
-                  variants={getStaggerContainerVariants(
-                    experience?.works?.length ?? 0,
-                    shouldReduceMotion,
-                  )}
-                >
-                  {experience?.works?.map((work) => {
-                    // Composite id - see openPanelId comment above for why
-                    // work._key alone isn't safe to use across documents.
-                    const panelId = `skills-exp-panel-${experience._id}-${work._key}`;
-                    const isOpen = openPanelId === panelId;
-                    const bullets = parseDescriptionBullets(work.description);
+                          {skill.icon && (
+                            <img
+                              aria-hidden="true"
+                              className="w-1/2 h-1/2"
+                              src={urlFor(skill.icon).width(128).url()}
+                              alt=""
+                              width={45}
+                              height={45}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          )}
+                        </div>
+                      </CursorTooltip>
+                    </motion.div>
+                  );
+                })}
+          </motion.div>
+          <motion.div className="flex-1 flex justify-start items-start flex-col max-lg:mt-8">
+            {isExperiencesLoading
+              ? experiencePlaceholders
+              : experiences?.map((experience) => {
+                  return (
+                    <motion.div
+                      className="w-full flex flex-row justify-start items-start my-4"
+                      key={experience._id}
+                    >
+                      <motion.div
+                        key={experience?.works?.length ?? 0}
+                        // Round 5 fix: this className was a pre-existing typo
+                        // ("slills" instead of "skills"), meaning every rule in
+                        // Skills.scss scoped under the correctly-spelled
+                        // `.app__skills-exp-works` (the nested .app__skills-exp-work
+                        // flex/typography rules, and now this accordion's
+                        // focus-visible ring) was silently never matching. Confirmed
+                        // via a live focus-ring check that no custom style applied to
+                        // the accordion header until this was corrected.
+                        //
+                        // Tailwind migration (Round 5b): this wrapper class carried
+                        // zero of its own styling once the typo was fixed - only the
+                        // *nested* .app__skills-exp-work-toggle focus-ring depended on
+                        // it being spelled correctly. Now that the toggle button's
+                        // focus-ring is scoped directly on its own
+                        // `.app__skills-exp-work-toggle` class (Skills.scss), this
+                        // wrapper no longer needs a className at all for CSS purposes
+                        // - kept only as inline Tailwind utilities (flex-1/w-full).
+                        className="flex-1 w-full"
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true, amount: 0.2 }}
+                        variants={getStaggerContainerVariants(
+                          experience?.works?.length ?? 0,
+                          shouldReduceMotion,
+                        )}
+                      >
+                        {experience?.works?.map((work) => {
+                          // Composite id - see openPanelId comment above for why
+                          // work._key alone isn't safe to use across documents.
+                          const panelId = `skills-exp-panel-${experience._id}-${work._key}`;
+                          const isOpen = openPanelId === panelId;
+                          const bullets = parseDescriptionBullets(
+                            work.description,
+                          );
 
-                    return (
-                      <Fragment key={work._key}>
-                        <motion.div
-                          variants={getRevealItemVariants(shouldReduceMotion)}
-                          className="flex flex-col justify-start items-stretch mb-4 w-full"
-                        >
-                          <ExperienceAccordion
-                            experience={experience}
-                            work={work}
-                            panelId={panelId}
-                            isOpen={isOpen}
-                            onToggle={() => toggleWorkPanel(panelId)}
-                            bullets={bullets}
-                            shouldReduceMotion={shouldReduceMotion}
-                          />
-                        </motion.div>
-                      </Fragment>
-                    );
-                  })}
-                </motion.div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-      </div>
+                          return (
+                            <Fragment key={work._key}>
+                              <motion.div
+                                variants={getRevealItemVariants(
+                                  shouldReduceMotion,
+                                )}
+                                className="flex flex-col justify-start items-stretch mb-4 w-full"
+                              >
+                                <ExperienceAccordion
+                                  experience={experience}
+                                  work={work}
+                                  panelId={panelId}
+                                  isOpen={isOpen}
+                                  onToggle={() => toggleWorkPanel(panelId)}
+                                  bullets={bullets}
+                                  shouldReduceMotion={shouldReduceMotion}
+                                />
+                              </motion.div>
+                            </Fragment>
+                          );
+                        })}
+                      </motion.div>
+                    </motion.div>
+                  );
+                })}
+          </motion.div>
+        </div>
       )}
     </>
   );
 };
 
-export default withAppWrap(Skills, "skills", "skills-container", classNames, HEADING_ID);
+export default withAppWrap(
+  Skills,
+  "skills",
+  "skills-container",
+  classNames,
+  HEADING_ID,
+);

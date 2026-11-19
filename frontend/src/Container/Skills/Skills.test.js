@@ -429,7 +429,7 @@ describe('Skills - icon disc styling and layout stability (class-level)', () => 
 
         mockSkills.forEach((skill) => {
             const disc = screen.getByRole('img', { name: skill.name });
-            expect(disc).toHaveClass('bg-white', 'border', 'border-gray', 'shadow-md', 'rounded-full');
+            expect(disc).toHaveClass('bg-white', 'border', 'border-lightGray', 'shadow-md', 'rounded-full');
             expect(disc.style.backgroundColor).toBe('');
         });
     });
