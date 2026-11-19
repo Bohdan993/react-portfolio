@@ -205,3 +205,49 @@ English original:
 |---|---|---|
 | company | Freelancehunt Client | Клієнт Freelancehunt |
 | feedback | A pleasure to work with a true professional! Always available and responsive. | Одне задоволення працювати зі справжнім професіоналом! Завжди на зв'язку та швидко відповідає. |
+
+---
+
+## Import with the script
+
+Instead of pasting by hand you can write all the Ukrainian fields with `scripts/sanity-import-uk.mjs`. It reads `docs/sanity-ukrainian-content.json`, which is generated from this file.
+
+### 1. Review and edit
+
+- Edit the Ukrainian drafts in the tables and code blocks above (this file is the source of truth). A Ukrainian cell ending in `(leave empty ...)` is not written.
+- Regenerate the JSON after every edit: `node scripts/build-sanity-uk-json.mjs`. (You may also edit the JSON directly, but the next regeneration overwrites it.)
+
+### 2. Set the environment variables
+
+The script never reads tokens from files. Export them in your shell for the run only. The token needs **Editor** permission (create it in sanity.io/manage, project, API, Tokens) and is only needed for `--apply`.
+
+PowerShell:
+
+```powershell
+$env:SANITY_PROJECT_ID = "<your project id>"
+$env:SANITY_DATASET = "production"          # optional, this is the default
+$env:SANITY_WRITE_TOKEN = "<editor token>"  # only for --apply
+```
+
+Git Bash:
+
+```bash
+export SANITY_PROJECT_ID="<your project id>"
+export SANITY_DATASET="production"          # optional, this is the default
+export SANITY_WRITE_TOKEN="<editor token>"  # only for --apply
+```
+
+### 3. Dry run, then apply
+
+```bash
+node scripts/sanity-import-uk.mjs                 # dry run: prints a diff table, writes nothing
+node scripts/sanity-import-uk.mjs --apply         # writes the new Uk fields
+```
+
+Options: `--only <documentId>` (one document), `--overwrite` (also replace Uk fields that already have a value; by default they are skipped and reported), `--help`. The script only sets the listed Uk fields on existing published documents. It never creates documents and never touches the English fields. If a write fails, the exit code is non-zero.
+
+### 4. After the import
+
+- If the script warns that a `drafts.<id>` version exists, publish or discard that draft in the Studio. Only the published document is patched, so publishing a stale draft later would overwrite the imported text.
+- Open the Ukrainian version of the site and check the content.
+- The Studio must be restarted (`npm start` in `backend/`) or redeployed (`npx sanity deploy`) before the **(UA)** fields show up in its UI. This is not needed for the script, since API writes do not depend on the Studio.
