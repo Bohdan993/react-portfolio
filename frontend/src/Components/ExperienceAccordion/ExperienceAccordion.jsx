@@ -181,10 +181,11 @@ const ExperienceAccordion = ({
               ease: "easeInOut",
             }}
           >
-            {/* `pl-[5.75rem]` (badge's own 48px width + the
-                            button's 20px gap + the button's 24px left
-                            padding = 92px) indents the bullet list under the
-                            title text rather than under the icon badge -
+            {/* `pl-18` (72px) + the list's own `pl-5` (20px) = 92px
+                            (badge's own 48px width + the button's 20px gap +
+                            the button's 24px left padding), so the bullet text
+                            sits under the title text and the outside markers
+                            hang in the list's own padding, inside the card -
                             the reference gets this for free (its panel sits
                             inside the same text column as the title); here
                             the panel is a sibling of the button (matching
@@ -192,8 +193,8 @@ const ExperienceAccordion = ({
                             conditionally-mounted sibling `motion.div`, not
                             nested inside the interactive button), so the
                             indent is reproduced manually instead. */}
-            <div className="px-6 pb-6 pl-[5.75rem] max-[450px]:px-4 max-[450px]:pl-4">
-              <ul className="list-disc m-0 p-0 text-base xxxl:text-lg">
+            <div className="px-6 pb-6 pl-18 max-[450px]:px-4 max-[450px]:pl-4">
+              <ul className="list-disc list-outside m-0 pl-5 text-base xxxl:text-lg">
                 {bullets.map((bullet, bulletIndex) => (
                   // eslint-disable-next-line react/no-array-index-key
                   <li

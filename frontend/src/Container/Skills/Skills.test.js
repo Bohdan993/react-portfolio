@@ -420,3 +420,33 @@ describe('Skills - translated UI strings', () => {
         );
     });
 });
+
+// Visual regressions: pale Sanity bgColors blended into the page background,
+// and the left column's second icon row moved when an accordion item opened.
+describe('Skills - icon disc styling and layout stability (class-level)', () => {
+    test('every skill disc is a white disc with a visible ring and resting shadow, ignoring the pale Sanity bgColor', async () => {
+        await renderSkillsAndWaitForData();
+
+        mockSkills.forEach((skill) => {
+            const disc = screen.getByRole('img', { name: skill.name });
+            expect(disc).toHaveClass('bg-white', 'border', 'border-gray', 'shadow-md', 'rounded-full');
+            expect(disc.style.backgroundColor).toBe('');
+        });
+    });
+
+    test('keeps the 90px / xxxl 150px / max-sm 70px disc sizes', async () => {
+        await renderSkillsAndWaitForData();
+
+        const disc = screen.getByRole('img', { name: 'With Icon' });
+        expect(disc).toHaveClass('w-[90px]', 'h-[90px]', 'xxxl:w-[150px]', 'max-sm:w-[70px]', 'max-sm:h-[70px]');
+    });
+
+    test('the skills column is top-aligned and its icon rows are packed, so opening an accordion cannot move them', async () => {
+        await renderSkillsAndWaitForData();
+
+        const grid = screen.getByRole('img', { name: 'With Icon' }).closest('.flex-wrap');
+        expect(grid).toHaveClass('self-start', 'content-start');
+        expect(grid.className).not.toMatch(/justify-between|justify-around|justify-evenly|content-between|content-around|content-evenly|content-stretch/);
+        expect(grid.parentElement).toHaveClass('flex-row');
+    });
+});

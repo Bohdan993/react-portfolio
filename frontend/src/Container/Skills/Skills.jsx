@@ -188,7 +188,7 @@ const Skills = () => {
       <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">
         <motion.div
           key={skills.length}
-          className="flex-1 flex flex-wrap justify-start items-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
+          className="flex-1 flex flex-wrap justify-start items-start self-start content-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
@@ -221,8 +221,7 @@ const Skills = () => {
                                   a role that its injected aria-label can name. */}
                   <div
                     role="img"
-                    className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full bg-surface-secondary hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
-                    style={{ backgroundColor: skill.bgColor }}
+                    className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full border border-gray bg-white shadow-md hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
                   >
                     {/* aria-hidden + alt="": the accessible name lives on this
                                     div's own aria-label (injected by CursorTooltip),

@@ -275,3 +275,20 @@ describe('ExperienceAccordion - mouse-follow glow custom properties', () => {
         expect(row.style.getPropertyValue('--glow-y')).toBe('');
     });
 });
+
+describe('ExperienceAccordion - bullet list indent', () => {
+    test('the list keeps its own left padding so outside markers stay inside the card', () => {
+        renderAccordion({ isOpen: true });
+
+        const list = screen.getByRole('list');
+        expect(list).toHaveClass('list-outside', 'pl-5');
+        expect(list.className).not.toMatch(/(^|\s)p-0(\s|$)/);
+    });
+
+    test('the panel left padding leaves at least 1rem of clear space on narrow screens', () => {
+        renderAccordion({ isOpen: true });
+
+        const panelPadding = screen.getByRole('list').parentElement;
+        expect(panelPadding.className).toContain('max-[450px]:pl-4');
+    });
+});
