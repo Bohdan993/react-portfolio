@@ -16,13 +16,15 @@ const CAROUSEL_ID = 'testimonial-carousel';
 
 // Space reserved while the testimonials load, so the section doesn't grow
 // (and push the footer down) when the data arrives. Heights measured on the
-// production build with the live Sanity data at its first slide: the region
-// is 411.5px at 390px wide (< sm, it varies with the first quote's wrapping),
-// 299px at 576px (sm) and a constant 449px from md up (fixed 300px-wide
-// cards). The heading row also grows from the h2's height to the nav
-// buttons' (50px + 2 x 16px margin; 100px + 2 x 16px at xxxl) once they appear.
-const PLACEHOLDER_CLASSES = 'w-full h-[411.5px] sm:h-[299px] md:h-[449px]';
-const LOADING_HEADING_ROW_CLASSES = 'min-h-[82px] xxxl:min-h-[132px]';
+// dev server with the live Sanity data at its first slide: from md up the
+// region is a constant 449px (fixed 300px-wide cards); below md it steps with
+// the first quote's wrapping as the viewport narrows (516.5 / 486.5 / 449 /
+// 411.5 / 374 / 336.5 / 299px, boundaries found by sweeping 340-562px one
+// pixel at a time). The heading row is the h2 stacked above the nav buttons
+// below sm (58.5px + 56px buttons + 2 x 16px margin) and side by side from sm
+// up (88px; 100px buttons + 2 x 16px margin at xxxl).
+const PLACEHOLDER_CLASSES = 'w-full h-[516.5px] min-[341px]:h-[486.5px] min-[351px]:h-[449px] min-[386px]:h-[411.5px] min-[439px]:h-[374px] min-[494px]:h-[336.5px] min-[558px]:h-[299px] md:h-[449px]';
+const LOADING_HEADING_ROW_CLASSES = 'min-h-[146.5px] sm:min-h-[88px] xxxl:min-h-[132px]';
 
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
 // what's left in that file and why (only the prev/next nav buttons'
@@ -129,7 +131,7 @@ const Testimonial = () => {
                     the center card below - the whole point of this move. Guarded
                     by the same `total > 1` condition TestimonialCarousel's nav
                     buttons used to check internally. */}
-                <div className={`w-full flex flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
+                <div className={`w-full flex flex-col sm:flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
                     <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
                     {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} controls={CAROUSEL_ID} />}
                 </div>

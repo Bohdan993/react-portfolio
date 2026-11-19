@@ -80,6 +80,17 @@ describe('Navbar logo', () => {
 
         expect(screen.getByRole('img', { name: 'Богдан Труш' })).toBeInTheDocument();
     });
+
+    // The logo is sized by height so it always clears the bar: bar h-20 (80px)
+    // from lg up, h-16 (64px) below; 72px / 56px leave 4px above and below
+    // (a fixed width used to overflow the bar - measured in a real browser).
+    test('the logo is height-constrained so it fits inside the navbar with clear space', () => {
+        render(<Navbar />);
+
+        const logo = screen.getByRole('img', { name: 'Bohdan Trush' });
+        expect(logo).toHaveClass('h-[72px]', 'max-lg:h-14', 'w-auto');
+        expect(logo.className).not.toMatch(/(^|\s)(xxxl:)?w-\[/);
+    });
 });
 
 describe('Navbar landmark and contrast', () => {

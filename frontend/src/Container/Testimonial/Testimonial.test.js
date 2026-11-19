@@ -260,6 +260,24 @@ describe('Testimonial carousel - controls wiring and keyboard scope', () => {
     });
 });
 
+describe('Testimonial - heading row layout', () => {
+    test('stacks the heading above the nav buttons below sm and puts them side by side from sm up', async () => {
+        await renderTestimonialAndWaitForData();
+
+        const row = screen.getByRole('heading', { name: 'Testimonial' }).parentElement;
+        expect(row).toHaveClass('flex-col', 'sm:flex-row');
+        expect(row).toContainElement(screen.getByRole('button', { name: 'Next testimonial' }));
+    });
+
+    test('the loading heading row reserves the stacked height below sm and the side-by-side height from sm up', () => {
+        client.fetch.mockImplementation(() => new Promise(() => {}));
+        render(<Testimonial />);
+
+        const row = screen.getByRole('heading', { name: 'Testimonial' }).parentElement;
+        expect(row).toHaveClass('min-h-[146.5px]', 'sm:min-h-[88px]', 'xxxl:min-h-[132px]');
+    });
+});
+
 describe('Testimonial - loading placeholder', () => {
     const getPlaceholder = () => screen.queryByTestId('testimonial-placeholder');
 
