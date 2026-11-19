@@ -147,19 +147,19 @@ const CIRCLE_CLASS_MAP = {
     "left-[12%] top-[75%] max-lg:left-[70%] max-lg:top-[66%]",
   "circle-position-8-testimonial":
     "left-[33%] top-[41%] max-lg:left-[5%] max-lg:top-[26%]",
-  // Hero-only mobile tokens. Below xl the hero keeps just 3 small circles
+  // Hero-only mobile tokens. Below md the hero keeps just 3 small circles
   // (the rest carry `circle-mobile-hidden`), parked in the left/right margins
-  // clear of the name, round photo, role line and CTA. From xl up every value
+  // clear of the name, round photo, role line and CTA. From md up every value
   // is identical to the plain circle-2 / circle-3 / position-1/2/5 tokens.
-  "circle-mobile-hidden": "max-xl:hidden",
-  "circle-2-hero": "w-[175px] h-[175px] max-xl:w-[56px] max-xl:h-[56px]",
-  "circle-3-hero": "w-[80px] h-[80px] max-xl:w-[56px] max-xl:h-[56px]",
+  "circle-mobile-hidden": "max-md:hidden",
+  "circle-2-hero": "w-[175px] h-[175px] max-md:w-[56px] max-md:h-[56px]",
+  "circle-3-hero": "w-[80px] h-[80px] max-md:w-[56px] max-md:h-[56px]",
   "circle-position-1-hero":
-    "left-[10%] top-[15%] max-xl:left-[1%] max-xl:top-[24%]",
+    "left-[10%] top-[15%] max-md:left-[1%] max-md:top-[24%]",
   "circle-position-2-hero":
-    "left-[22%] top-[68%] max-xl:left-[82%] max-xl:top-[46%]",
+    "left-[22%] top-[68%] max-md:left-[82%] max-md:top-[46%]",
   "circle-position-5-hero":
-    "left-[57%] top-[19%] max-xl:left-[86%] max-xl:top-[9%]",
+    "left-[57%] top-[19%] max-md:left-[86%] max-md:top-[9%]",
   "circle-position-8-footer":
     "left-[33%] top-[41%] max-lg:left-[24%] max-lg:top-[80%]",
 };

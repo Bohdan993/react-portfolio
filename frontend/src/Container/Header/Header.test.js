@@ -147,15 +147,15 @@ describe('Header hero copy translation', () => {
 
 describe('Header hero mobile layout', () => {
     const tokens = (className) => className.split(/\s+/);
-    const LANDSCAPE = '[@media(orientation:landscape)_and_(max-height:500px)]:max-xl:';
+    const LANDSCAPE = '[@media(orientation:landscape)_and_(max-height:500px)]:max-md:';
 
-    test('stacks name, round photo, then role/CTA/paragraph below xl via order classes', () => {
+    test('stacks name, round photo, then role/CTA/paragraph below md via order classes', () => {
         render(<Header />);
 
         const [nameBlock, bodyBlock, portraitColumn] = motionDivProps;
-        expect(tokens(nameBlock.className)).toContain('max-xl:order-1');
-        expect(tokens(portraitColumn.className)).toContain('max-xl:order-2');
-        expect(tokens(bodyBlock.className)).toContain('max-xl:order-3');
+        expect(tokens(nameBlock.className)).toContain('max-md:order-1');
+        expect(tokens(portraitColumn.className)).toContain('max-md:order-2');
+        expect(tokens(bodyBlock.className)).toContain('max-md:order-3');
     });
 
     test('puts the call to action before the descriptive paragraph on phones', () => {
@@ -163,9 +163,9 @@ describe('Header hero mobile layout', () => {
 
         const cta = container.querySelector('a[href="#footer"]').parentElement;
         const paragraph = container.querySelector('p.text-lg');
-        expect(tokens(cta.className)).toContain('max-xl:order-2');
-        expect(tokens(paragraph.className)).toContain('max-xl:order-3');
-        expect(tokens(container.querySelector('p.text-2xl').className)).toContain('max-xl:order-1');
+        expect(tokens(cta.className)).toContain('max-md:order-2');
+        expect(tokens(paragraph.className)).toContain('max-md:order-3');
+        expect(tokens(container.querySelector('p.text-2xl').className)).toContain('max-md:order-1');
     });
 
     test('keeps the text before the portrait in the DOM, so desktop order is unchanged', () => {
@@ -182,73 +182,93 @@ describe('Header hero mobile layout', () => {
         expect(screen.getByRole('heading', { level: 1, name: 'Bohdan Trush' })).toBeInTheDocument();
     });
 
-    test('puts first and last name on stacked lines below xl, with a real space between them', () => {
+    test('puts first and last name on stacked lines below md, with a real space between them', () => {
         const { container } = render(<Header />);
 
         const spans = container.querySelectorAll('h1 > span');
         expect(Array.from(spans).map((span) => span.textContent)).toEqual(['Bohdan', 'Trush']);
-        spans.forEach((span) => expect(tokens(span.className)).toContain('max-xl:block'));
+        spans.forEach((span) => expect(tokens(span.className)).toContain('max-md:block'));
         expect(container.querySelector('h1').textContent).toBe('Bohdan Trush');
     });
 
-    test('sizes the name as big fluid display type below xl only', () => {
+    test('sizes the name as big fluid display type below md only', () => {
         const { container } = render(<Header />);
 
         const classes = tokens(container.querySelector('h1').className);
-        expect(classes).toContain('max-xl:text-[clamp(2.5rem,13vw,4rem)]');
+        expect(classes).toContain('max-md:text-[clamp(2.5rem,13vw,4rem)]');
         expect(classes).toContain('text-5xl');
         expect(classes).not.toContain('max-sm:text-4xl');
     });
 
-    test('crops the portrait to a round photo below xl and leaves the desktop image alone', () => {
+    test('crops the portrait to a round photo below md and leaves the desktop image alone', () => {
         const { getByAltText } = render(<Header />);
 
         const portrait = getByAltText('header.portrait_alt');
         const wrapperClasses = tokens(portrait.parentElement.className);
-        ['max-xl:rounded-full', 'max-xl:aspect-square', 'max-xl:overflow-hidden'].forEach((c) =>
+        ['max-md:rounded-full', 'max-md:aspect-square', 'max-md:overflow-hidden'].forEach((c) =>
             expect(wrapperClasses).toContain(c)
         );
         // From xl up the wrapper generates no box, so the image is laid out as before.
-        expect(wrapperClasses).toContain('xl:contents');
+        expect(wrapperClasses).toContain('md:contents');
         const imgClasses = tokens(portrait.className);
-        expect(imgClasses).toContain('max-xl:object-cover');
-        expect(imgClasses).toContain('max-xl:object-top');
+        expect(imgClasses).toContain('max-md:object-cover');
+        expect(imgClasses).toContain('max-md:object-top');
         expect(imgClasses).toContain('w-full');
         expect(imgClasses).toContain('object-contain');
-        expect(imgClasses.filter((c) => c.includes('max-h-'))).toEqual([]);
+        // No height cap except the md..xl one (keeps the portrait inside short tablet/laptop viewports; xl+ stays uncapped).
+        expect(imgClasses.filter((c) => c.includes('max-h-'))).toEqual(['md:max-xl:max-h-full']);
     });
 
     test('shrinks the round photo on short phones so the call to action stays on screen', () => {
         const { getByAltText } = render(<Header />);
 
         const wrapperClasses = tokens(getByAltText('header.portrait_alt').parentElement.className);
-        expect(wrapperClasses.some((c) => c.includes('max-height:700px') && c.includes('max-xl:w-['))).toBe(true);
-        expect(wrapperClasses.some((c) => c.includes('max-height:600px') && c.includes('max-xl:w-['))).toBe(true);
+        expect(wrapperClasses.some((c) => c.includes('max-height:700px') && c.includes('max-md:w-['))).toBe(true);
+        expect(wrapperClasses.some((c) => c.includes('max-height:600px') && c.includes('max-md:w-['))).toBe(true);
     });
 
     test('goes side by side again on short landscape phones, with the photo on the right', () => {
         const { container, getByAltText } = render(<Header />);
 
         const root = container.querySelector('h1').closest('div.flex-row');
-        expect(root.className).toContain('max-xl:flex-col');
-        expect(root.className).toContain('max-xl:flex-row');
+        expect(root.className).toContain('max-md:flex-col');
+        expect(root.className).toContain('max-md:flex-row');
         // The display:contents text column becomes a real column again in landscape.
         const textColumn = container.querySelector('h1').closest('article');
-        expect(tokens(textColumn.className)).toContain('max-xl:contents');
+        expect(tokens(textColumn.className)).toContain('max-md:contents');
         expect(tokens(textColumn.className)).toContain(LANDSCAPE + 'flex');
         const portraitWrapper = getByAltText('header.portrait_alt').parentElement;
         expect(tokens(portraitWrapper.className)).toContain(LANDSCAPE + 'w-[min(60vh,300px)]');
     });
 
-    test('keeps only 2-3 decorative circles below xl, and all 5 from xl up', () => {
+    test('switches the hero layout at md (768px), not xl: no class switches the hero layout at xl', () => {
+        const { container, getByAltText } = render(<Header />);
+
+        // Only a switch AT xl (leading xl:/max-xl:) is banned; md:max-xl: is the md..xl tablet tuning.
+        const layoutClasses = tokens(container.innerHTML.replace(/class="([^"]*)"/g, ' $1 ')).filter(Boolean);
+        expect(layoutClasses.filter((c) => /^([.*]:)?(max-)?xl:/.test(c))).toEqual([]);
+        // The photo wrapper only drops its box (desktop two-column) from md up.
+        const wrapperClasses = tokens(getByAltText('header.portrait_alt').parentElement.className);
+        expect(wrapperClasses).toContain('md:contents');
+        expect(wrapperClasses).not.toContain('xl:contents');
+    });
+
+    test('scales the hero down between md and xl so the two-column layout fits tablets', () => {
+        const { container, getByAltText } = render(<Header />);
+
+        expect(tokens(container.querySelector('h1').className)).toContain('md:max-lg:text-[2.75rem]');
+        expect(tokens(getByAltText('header.portrait_alt').className)).toContain('md:max-xl:max-h-full');
+    });
+
+    test('keeps only 2-3 decorative circles below md, and all 5 from md up', () => {
         circlesProps.length = 0;
         render(<Header />);
 
         const { classNames } = circlesProps[circlesProps.length - 1];
-        const hiddenBelowXl = classNames.filter((circle) => circle.includes('circle-mobile-hidden'));
-        const visibleBelowXl = classNames.length - hiddenBelowXl.length;
+        const hiddenBelowMd = classNames.filter((circle) => circle.includes('circle-mobile-hidden'));
+        const visibleBelowMd = classNames.length - hiddenBelowMd.length;
         expect(classNames).toHaveLength(5);
-        expect(visibleBelowXl).toBeGreaterThanOrEqual(2);
-        expect(visibleBelowXl).toBeLessThanOrEqual(3);
+        expect(visibleBelowMd).toBeGreaterThanOrEqual(2);
+        expect(visibleBelowMd).toBeLessThanOrEqual(3);
     });
 });

@@ -48,7 +48,7 @@
   height: 100vh;
   min-height: 640px;
 
-  @media not all and (min-width: $breakpoint-xl) {
+  @media not all and (min-width: $breakpoint-md) {
     height: auto;
   }
 }
