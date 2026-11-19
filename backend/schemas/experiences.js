@@ -9,6 +9,12 @@ export default{
             type:'string'
         },
         {
+            name: 'yearUk',
+            title: 'Рік (UA)',
+            type: 'string',
+            description: 'Необов\'язково. Якщо порожньо, на українській версії сайту показується англійський текст.',
+        },
+        {
             name:'works',
             title:'Робота',
             type:'array',
