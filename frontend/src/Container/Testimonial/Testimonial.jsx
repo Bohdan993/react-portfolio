@@ -152,7 +152,7 @@ const Testimonial = () => {
                     </>
                 ) : (
                     testimonials.length > 0 && (
-                        <TestimonialCarousel id={CAROUSEL_ID} visibleItems={visibleItems} total={total} direction={direction} />
+                        <TestimonialCarousel id={CAROUSEL_ID} visibleItems={visibleItems} total={total} direction={direction} onNext={handleNext} onPrev={handlePrev} />
                     )
                 )}
             </div>

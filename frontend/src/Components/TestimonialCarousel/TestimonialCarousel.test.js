@@ -39,7 +39,7 @@ function Harness({ list = items }) {
         <section ref={scopeRef}>
             <button type="button" onClick={handlePrev}>Previous testimonial</button>
             <button type="button" onClick={handleNext}>Next testimonial</button>
-            <TestimonialCarousel visibleItems={visibleItems} total={total} direction={direction} />
+            <TestimonialCarousel visibleItems={visibleItems} total={total} direction={direction} onNext={handleNext} onPrev={handlePrev} />
         </section>
     );
 }
@@ -184,5 +184,25 @@ describe('TestimonialCarousel - live region', () => {
         await waitFor(() => {
             expect(within(getRegion()).getByRole('status')).toHaveTextContent('Testimonial 3 of 3: Name Three');
         });
+    });
+});
+
+describe('TestimonialCarousel - drag', () => {
+    test('both layouts (desktop row and mobile card) are draggable tracks', () => {
+        render(<Harness />);
+
+        expect(screen.getAllByTestId('testimonial-drag-track')).toHaveLength(2);
+    });
+
+    test('a single testimonial is not draggable', () => {
+        render(<Harness list={items.slice(0, 1)} />);
+
+        expect(screen.queryByTestId('testimonial-drag-track')).not.toBeInTheDocument();
+    });
+
+    test('without next/prev handlers nothing is draggable', () => {
+        render(<TestimonialCarousel visibleItems={[{ ...items[0], position: 'center', index: 0 }, { ...items[1], position: 'right', index: 1 }]} total={2} />);
+
+        expect(screen.queryByTestId('testimonial-drag-track')).not.toBeInTheDocument();
     });
 });

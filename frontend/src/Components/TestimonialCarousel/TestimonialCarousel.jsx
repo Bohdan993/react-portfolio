@@ -6,6 +6,7 @@ import {
   useIsPresent,
 } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import DraggableTrack from "./DraggableTrack";
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
@@ -448,7 +449,16 @@ const TestimonialCard = ({
 // handed - no behavior change to the sliding/AnimatePresence mechanics below.
 // `id` goes on the carousel region so the external prev/next buttons can
 // reference it with aria-controls.
-const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
+// `onNext`/`onPrev` (the same handlers the nav buttons use) make the card row
+// draggable/swipeable; without them, or with fewer than 2 items, it isn't.
+const TestimonialCarousel = ({
+  id,
+  visibleItems,
+  total,
+  direction = 1,
+  onNext,
+  onPrev,
+}) => {
   const shouldReduceMotion = useReducedMotion();
   const { t } = useTranslation();
 
@@ -460,6 +470,7 @@ const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
   const centerItem =
     visibleItems.find((item) => item.position === "center") ?? visibleItems[0];
   const centerId = centerItem?.id;
+  const isDraggable = total > 1 && Boolean(onNext && onPrev);
 
   // The live region stays empty until the visitor actually changes the
   // slide, so the first render (and page load) announces nothing.
@@ -521,8 +532,13 @@ const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
                 full history. Simply not rendered below `md` now (was an
                 unconditional `flex`) - the mobile single-card slide further
                 down takes over there instead. */}
-      <div className="hidden w-full md:flex flex-col items-center">
-        <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
+      <div className="hidden w-full md:flex flex-col items-center overflow-x-clip">
+        <DraggableTrack
+          enabled={isDraggable}
+          onNext={onNext}
+          onPrev={onPrev}
+          className="relative w-full max-w-6xl px-4 flex items-stretch justify-center"
+        >
           {/* `relative` here (not on the old per-card motion.div) is the
                         positioned ancestor an exiting card anchors to once it
                         switches itself to `position: absolute` - see
@@ -546,7 +562,7 @@ const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
               })}
             </AnimatePresence>
           </div>
-        </div>
+        </DraggableTrack>
       </div>
 
       {/* Mobile (< md / 768px): single-card horizontal slide - see this
@@ -561,18 +577,20 @@ const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
                 so there's no sibling to squeeze/overlap regardless of how
                 differently-sized two consecutive quotes are. */}
       <div className="w-full md:hidden px-4 overflow-hidden">
-        <AnimatePresence
-          custom={{ direction, shouldReduceMotion }}
-          exitBeforeEnter
-        >
-          <TestimonialCardMobile
-            key={centerItem.id}
-            item={centerItem}
-            direction={direction}
-            shouldReduceMotion={shouldReduceMotion}
-            slideProps={getSlideProps(centerItem)}
-          />
-        </AnimatePresence>
+        <DraggableTrack enabled={isDraggable} onNext={onNext} onPrev={onPrev}>
+          <AnimatePresence
+            custom={{ direction, shouldReduceMotion }}
+            exitBeforeEnter
+          >
+            <TestimonialCardMobile
+              key={centerItem.id}
+              item={centerItem}
+              direction={direction}
+              shouldReduceMotion={shouldReduceMotion}
+              slideProps={getSlideProps(centerItem)}
+            />
+          </AnimatePresence>
+        </DraggableTrack>
       </div>
     </div>
   );
