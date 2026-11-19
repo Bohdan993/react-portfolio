@@ -1,6 +1,7 @@
 import React, {useState, useEffect, useMemo, useRef} from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { localize } from '../../Utils/localize';
 import { withMotionWrap, withAppWrap } from '../../HOC';
 import { urlFor, client } from '../../Api/sanity';
 import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
@@ -62,7 +63,8 @@ const classNames = [
 ]
 
 const Testimonial = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const { language } = i18n;
     // const [brands, setBrands] = useState([]);
     // `null` until the fetch settles, so "still loading" and "loaded, but
     // empty" stay distinguishable (the placeholder below shows only for the first).
@@ -83,13 +85,13 @@ const Testimonial = () => {
             (testimonials ?? []).map((t) => ({
                 id: t._id,
                 name: t.name,
-                role: t.company,
+                role: localize(t, 'company', language),
                 // 2x the carousel's 48px avatar. Width only, no server-side
                 // crop: the <img>'s object-cover object-top does the framing.
                 imageUrl: t.image ? urlFor(t.image).width(96).url() : undefined,
-                quote: t.feedback,
+                quote: localize(t, 'feedback', language),
             })),
-        [testimonials]
+        [testimonials, language]
     );
 
     // Lifted state: this hook used to live inside TestimonialCarousel itself.

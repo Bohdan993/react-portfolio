@@ -3,6 +3,7 @@ import { AiFillEye, AiFillGithub } from "react-icons/ai";
 import { motion, useReducedMotion } from "framer-motion";
 import { withAppWrap, withMotionWrap } from "../../HOC";
 import { useTranslation } from "react-i18next";
+import { localize } from "../../Utils/localize";
 
 import { urlFor, client } from "../../Api/sanity";
 import { Masonry } from "../../Components/Masonry";
@@ -120,7 +121,7 @@ const WorkCardPlaceholders = () => (
 const FILTERS = ["HTML/CSS", "Emails", "React JS", "Opencart", "All"];
 
 const Work = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState("All");
   const [works, setWorks] = useState([]);
@@ -308,7 +309,7 @@ const Work = () => {
                         label={t(
                           "a11y.work_live_demo",
                           "{{title}} – live demo (opens in a new tab)",
-                          { title: work.title },
+                          { title: localize(work, "title", i18n.language) },
                         )}
                         whileInView={{ scale: [0, 1] }}
                         viewport={{ once: true }}
@@ -327,7 +328,7 @@ const Work = () => {
                         label={t(
                           "a11y.work_source_code",
                           "{{title}} – source code (opens in a new tab)",
-                          { title: work.title },
+                          { title: localize(work, "title", i18n.language) },
                         )}
                         whileInView={{ scale: [0, 1] }}
                         viewport={{ once: true }}
@@ -341,9 +342,11 @@ const Work = () => {
                 </div>
                 <div className="p-5 xxxl:p-6">
                   <h3 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
-                    {work.title}
+                    {localize(work, "title", i18n.language)}
                   </h3>
-                  <p className="p-text">{work.description}</p>
+                  <p className="p-text">
+                    {localize(work, "description", i18n.language)}
+                  </p>
                   <div className="mt-3 flex items-center text-sm">
                     <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
                       {work.tags[0]}

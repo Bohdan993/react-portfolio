@@ -1,6 +1,7 @@
 import React, { useState, useEffect, Fragment } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { localize } from "../../Utils/localize";
 import withAppWrap from "../../HOC/withAppWrap";
 import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
@@ -128,7 +129,7 @@ const experiencePlaceholders = Array.from(
 );
 
 const Skills = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [skills, setSkills] = useState([]);
   const [experiences, setExperiences] = useState([]);
   const [isSkillsLoading, setIsSkillsLoading] = useState(true);
@@ -328,7 +329,7 @@ const Skills = () => {
                           const panelId = `skills-exp-panel-${experience._id}-${work._key}`;
                           const isOpen = openPanelId === panelId;
                           const bullets = parseDescriptionBullets(
-                            work.description,
+                            localize(work, "description", i18n.language),
                           );
 
                           return (
@@ -340,8 +341,15 @@ const Skills = () => {
                                 className="flex flex-col justify-start items-stretch mb-4 w-full"
                               >
                                 <ExperienceAccordion
-                                  experience={experience}
-                                  work={work}
+                                  experience={{
+                                    ...experience,
+                                    year: localize(experience, "year", i18n.language),
+                                  }}
+                                  work={{
+                                    ...work,
+                                    name: localize(work, "name", i18n.language),
+                                    company: localize(work, "company", i18n.language),
+                                  }}
                                   panelId={panelId}
                                   isOpen={isOpen}
                                   onToggle={() => toggleWorkPanel(panelId)}

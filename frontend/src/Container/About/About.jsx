@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { urlFor, client } from '../../Api/sanity';
 import { EASE_EMPHASIS } from '../../Constants/motion';
+import { localize } from '../../Utils/localize';
 import { FlipCards } from '../../Components/FlipCards';
 import { SectionTitle } from '../../Components/SectionTitle';
 
@@ -78,7 +79,7 @@ const About = () => {
 
     const [data, setData] = useState(initialState);
     const shouldReduceMotion = useReducedMotion();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
 
 
     const fetchData = async (client, query) => {
@@ -184,8 +185,8 @@ const About = () => {
                 <FlipCards
                     items={abouts.map((t) => ({
                         id: t._id ?? t.title,
-                        title: t.title,
-                        description: t.description,
+                        title: localize(t, 'title', i18n.language),
+                        description: localize(t, 'description', i18n.language),
                         // CSS background (bg-cover): the widest render is the
                         // xxxl card, 420px tall x 4:3 image = 560px -> 2x.
                         imageUrl: t.image ? urlFor(t.image).width(1120).url() : undefined,
