@@ -136,3 +136,41 @@ describe('Header hero copy translation', () => {
         expect(tCalls).toContainEqual(['header.portrait_alt', 'Portrait of Bohdan Trush']);
     });
 });
+
+describe('Header hero mobile layout', () => {
+    const tokens = (className) => className.split(/\s+/);
+
+    test('puts the portrait column first below xl so the photo is on the first screen', () => {
+        render(<Header />);
+
+        const [textColumn, portraitColumn] = motionDivProps;
+        expect(tokens(portraitColumn.className)).toContain('max-xl:order-first');
+        expect(tokens(textColumn.className).some((token) => token.includes('order-'))).toBe(false);
+    });
+
+    test('keeps the text column before the portrait in the DOM, so desktop order is unchanged', () => {
+        const { container, getByAltText } = render(<Header />);
+
+        const heading = container.querySelector('h1');
+        const portrait = getByAltText('header.portrait_alt');
+        expect(heading.compareDocumentPosition(portrait) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    test('caps the portrait height on phones and only below xl, leaving the desktop size alone', () => {
+        const { getByAltText } = render(<Header />);
+
+        const classes = tokens(getByAltText('header.portrait_alt').className);
+        expect(classes).toContain('w-full');
+        expect(classes).toContain('max-xl:w-auto');
+        expect(classes.some((token) => token.startsWith('max-xl:max-h-'))).toBe(true);
+        expect(classes.filter((token) => token.includes('max-h-') && !token.includes('max-xl:'))).toEqual([]);
+    });
+
+    test('goes side by side again on short landscape phones', () => {
+        const { container } = render(<Header />);
+
+        const root = container.querySelector('h1').closest('div.flex-row');
+        expect(root.className).toContain('max-xl:flex-col');
+        expect(root.className).toContain('max-xl:flex-row');
+    });
+});

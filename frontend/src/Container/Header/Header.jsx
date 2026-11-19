@@ -38,7 +38,7 @@ const Header = () => {
   // translated copy, so EN/UK are allowed to differ in structure here.
   const isUkrainian = i18n.language && i18n.language.startsWith("uk");
   return (
-    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 xxxl:pt-32 max-xl:flex-col max-sm:pb-8">
+    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 xxxl:pt-32 max-xl:flex-col max-xl:pt-20 max-sm:pb-8 [@media(orientation:landscape)_and_(max-height:500px)]:max-xl:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:max-xl:items-start">
       <motion.div
         initial={{
           x: shouldReduceMotion ? 0 : -24,
@@ -60,7 +60,7 @@ const Header = () => {
                             plus a scoped .hero-greeting margin; both replicated inline
                             here as Tailwind utilities (font-size/color/line-height/the
                             >=2000px font bump, then the 0.5rem bottom margin). */}
-            <p className="text-base text-left text-gray leading-body xxxl:text-lg mb-2">
+            <p className="text-base text-left text-gray leading-body xxxl:text-lg mb-2 max-xl:text-center">
               {t("hello_i_am")}
             </p>
             {/* Big headline is now the person's NAME (not the job title) -
@@ -175,7 +175,7 @@ const Header = () => {
         whileInView={{ opacity: 1 }}
         viewport={{ once: true, amount: "some", margin: "0px 0px -10% 0px" }}
         transition={{ duration: shouldReduceMotion ? 0 : 0.75 }}
-        className="flex-1 h-full flex justify-center items-end relative max-xl:my-8"
+        className="flex-1 h-full flex justify-center items-end relative max-xl:order-first max-xl:h-auto max-xl:flex-none max-xl:mb-4 [@media(orientation:landscape)_and_(max-height:500px)]:max-xl:order-none [@media(orientation:landscape)_and_(max-height:500px)]:max-xl:flex-1"
       >
         {/* Static decorative glow behind the portrait (design refresh) -
                     intentionally not a motion element: no animation, so it
@@ -187,7 +187,7 @@ const Header = () => {
           aria-hidden="true"
         ></div>
         <img
-          className="w-full object-contain z-[1] max-w-full"
+          className="w-full object-contain z-[1] max-w-full max-xl:w-auto max-xl:max-h-[min(38vh,420px)] [@media(max-height:700px)]:max-xl:max-h-[34vh] [@media(orientation:landscape)_and_(max-height:500px)]:max-xl:max-h-[60vh]"
           src={images.profile}
           alt={t("header.portrait_alt", "Portrait of Bohdan Trush")}
           width={528}

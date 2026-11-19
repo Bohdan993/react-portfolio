@@ -1,6 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion, useIsPresent } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useIsPresent,
+} from "framer-motion";
+import { useTranslation } from "react-i18next";
 
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
@@ -188,11 +193,15 @@ import { useTranslation } from 'react-i18next';
 // else `useReducedMotion()` is already read in this file (see
 // `TestimonialCard` above).
 const testimonialSlideVariants = {
-    enter: ({ direction, shouldReduceMotion }) =>
-        shouldReduceMotion ? { x: 0, opacity: 1 } : { x: `${direction > 0 ? 100 : -100}%`, opacity: 0 },
-    center: { x: 0, opacity: 1 },
-    exit: ({ direction, shouldReduceMotion }) =>
-        shouldReduceMotion ? { x: 0, opacity: 1 } : { x: `${direction > 0 ? -100 : 100}%`, opacity: 0 },
+  enter: ({ direction, shouldReduceMotion }) =>
+    shouldReduceMotion
+      ? { x: 0, opacity: 1 }
+      : { x: `${direction > 0 ? 100 : -100}%`, opacity: 0 },
+  center: { x: 0, opacity: 1 },
+  exit: ({ direction, shouldReduceMotion }) =>
+    shouldReduceMotion
+      ? { x: 0, opacity: 1 }
+      : { x: `${direction > 0 ? -100 : 100}%`, opacity: 0 },
 };
 
 // Deliberately NOT reusing `TestimonialCard` above: that component's own
@@ -206,48 +215,57 @@ const testimonialSlideVariants = {
 // mobile only ever needs the center/highlighted styling, side-card-only
 // concerns like the left/right gradient overlays don't apply) rather than
 // share it, trading a little duplication for zero risk to the desktop card.
-const TestimonialCardMobile = ({ item, direction, shouldReduceMotion, slideProps }) => (
-    <motion.div
-        {...slideProps}
-        custom={{ direction, shouldReduceMotion }}
-        variants={testimonialSlideVariants}
-        initial="enter"
-        animate="center"
-        exit="exit"
-        transition={{
-            duration: shouldReduceMotion ? 0 : 0.4,
-            ease: 'easeInOut',
-        }}
-        style={{ willChange: 'transform, opacity' }}
-        aria-current="true"
-        data-testid="testimonial-card-center-mobile"
-        className="flex flex-col justify-between rounded-xl border p-8 w-full bg-secondary border-secondary text-text-on-accent shadow-overlay"
-    >
-        {/* Template literal (not a plain double-quoted string) + doubled
+const TestimonialCardMobile = ({
+  item,
+  direction,
+  shouldReduceMotion,
+  slideProps,
+}) => (
+  <motion.div
+    {...slideProps}
+    custom={{ direction, shouldReduceMotion }}
+    variants={testimonialSlideVariants}
+    initial="enter"
+    animate="center"
+    exit="exit"
+    transition={{
+      duration: shouldReduceMotion ? 0 : 0.4,
+      ease: "easeInOut",
+    }}
+    style={{ willChange: "transform, opacity" }}
+    aria-current="true"
+    data-testid="testimonial-card-center-mobile"
+    className="flex flex-col justify-between rounded-xl border p-8 w-full bg-secondary border-secondary text-text-on-accent shadow-overlay"
+  >
+    {/* Template literal (not a plain double-quoted string) + doubled
             backslash, matching TestimonialCard above - a bare `\201C` in a
             plain JS string is parsed as a legacy octal escape (eslint's
             `no-octal-escape`), not the literal characters Tailwind's JIT
             needs to emit the CSS `content: '\201C'` unicode escape. */}
-        <p className={`text-xl font-medium mb-8 text-left text-text-on-accent before:content-['\\201C'] after:content-['\\201D']`}>
-            {item.quote}
-        </p>
-        <div className="flex items-center gap-4 mt-auto">
-            {item.imageUrl && (
-                <img
-                    src={item.imageUrl}
-                    alt={item.name}
-                    width={48}
-                    height={48}
-                    loading="lazy"
-                    className="w-12 h-12 rounded-full object-cover object-top border-2 border-black"
-                />
-            )}
-            <div className="flex flex-col text-left">
-                <span className="font-bold text-lg text-text-on-accent">{item.name}</span>
-                <span className="text-sm text-text-on-accent">{item.role}</span>
-            </div>
-        </div>
-    </motion.div>
+    <p
+      className={`text-xl font-medium mb-8 text-left text-text-on-accent before:content-['\\201C'] after:content-['\\201D']`}
+    >
+      {item.quote}
+    </p>
+    <div className="flex items-center gap-4 mt-auto">
+      {item.imageUrl && (
+        <img
+          src={item.imageUrl}
+          alt={item.name}
+          width={48}
+          height={48}
+          loading="lazy"
+          className="w-12 h-12 rounded-full object-cover object-top border-2 border-black"
+        />
+      )}
+      <div className="flex flex-col text-left">
+        <span className="font-bold text-lg text-text-on-accent">
+          {item.name}
+        </span>
+        <span className="text-sm text-text-on-accent">{item.role}</span>
+      </div>
+    </div>
+  </motion.div>
 );
 
 // Checked directly against the reference (21st.dev's embedded demo bundle,
@@ -267,17 +285,20 @@ const TestimonialCardMobile = ({ item, direction, shouldReduceMotion, slideProps
 // brought in line with the card's existing exit treatment rather than
 // removing the card's exit-fade to match the reference's simpler behavior.
 const TestimonialDivider = () => {
-    const isPresent = useIsPresent();
+  const isPresent = useIsPresent();
 
-    return (
-        <div
-            aria-hidden="true"
-            className="hidden md:block w-[10px] sm:w-[20px] shrink-0"
-            style={{ position: isPresent ? 'relative' : 'absolute', top: isPresent ? undefined : 0 }}
-        >
-            <div className="absolute inset-0 h-full w-full bg-[repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,transparent_0,transparent_50%)] bg-[length:10px_10px] text-lightGray opacity-50" />
-        </div>
-    );
+  return (
+    <div
+      aria-hidden="true"
+      className="hidden md:block w-[10px] sm:w-[20px] shrink-0"
+      style={{
+        position: isPresent ? "relative" : "absolute",
+        top: isPresent ? undefined : 0,
+      }}
+    >
+      {/* <div className="absolute inset-0 h-full w-full bg-[repeating-linear-gradient(315deg,currentColor_0,currentColor_1px,transparent_0,transparent_50%)] bg-[length:10px_10px] text-lightGray opacity-50" /> */}
+    </div>
+  );
 };
 
 // `shadow-overlay` (persistent, not hover-gated) added to bring this card in
@@ -292,47 +313,61 @@ const TestimonialDivider = () => {
 // bg-secondary/border-secondary fill doesn't make the added shadow read as
 // redundant/heavy - it's the same depth cue at the same weight as the two
 // existing showcase-card types, just previously missing here.
-const TestimonialCard = ({ item, isCenter, shouldReduceMotion, slideProps }) => {
-    const isPresent = useIsPresent();
-    const cardRef = useRef(null);
+const TestimonialCard = ({
+  item,
+  isCenter,
+  shouldReduceMotion,
+  slideProps,
+}) => {
+  const isPresent = useIsPresent();
+  const cardRef = useRef(null);
 
-    // The blurred side cards repeat quotes that aren't the current slide, so
-    // they're hidden from assistive tech (aria-hidden below) and made inert
-    // (not focusable, not searchable). Set imperatively because React 17
-    // doesn't know the `inert` prop. A card keeps its key while it moves
-    // between slots, so this re-runs whenever it becomes / stops being center.
-    useEffect(() => {
-        if (isCenter) {
-            cardRef.current.removeAttribute('inert');
-        } else {
-            cardRef.current.setAttribute('inert', '');
-        }
-    }, [isCenter]);
+  // The blurred side cards repeat quotes that aren't the current slide, so
+  // they're hidden from assistive tech (aria-hidden below) and made inert
+  // (not focusable, not searchable). Set imperatively because React 17
+  // doesn't know the `inert` prop. A card keeps its key while it moves
+  // between slots, so this re-runs whenever it becomes / stops being center.
+  useEffect(() => {
+    if (isCenter) {
+      cardRef.current.removeAttribute("inert");
+    } else {
+      cardRef.current.setAttribute("inert", "");
+    }
+  }, [isCenter]);
 
-    return (
-        <motion.div
-            {...slideProps}
-            ref={cardRef}
-            aria-hidden={isCenter ? undefined : 'true'}
-            layout
-            initial={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: shouldReduceMotion ? 1 : 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-            transition={{ duration: shouldReduceMotion ? 0 : 0.5, type: shouldReduceMotion ? 'tween' : 'spring' }}
-            style={{
-                willChange: 'transform, opacity',
-                position: isPresent ? 'relative' : 'absolute',
-                top: isPresent ? undefined : 0,
-            }}
-            aria-current={isCenter ? 'true' : undefined}
-            data-testid={isCenter ? 'testimonial-card-center' : undefined}
-            className={`flex flex-col justify-between rounded-xl border p-8 w-full md:w-[300px] shrink-0 overflow-hidden shadow-overlay ${
-                isCenter
-                    ? 'bg-secondary border-secondary text-text-on-accent z-20'
-                    : 'hidden md:flex bg-white border-lightGray text-gray z-0'
-            }`}
-        >
-            {/* Tailwind v4 migration (Stage 2) - `via-white/40` removed from
+  return (
+    <motion.div
+      {...slideProps}
+      ref={cardRef}
+      aria-hidden={isCenter ? undefined : "true"}
+      layout
+      initial={{
+        opacity: shouldReduceMotion ? 1 : 0,
+        scale: shouldReduceMotion ? 1 : 0.9,
+      }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{
+        opacity: shouldReduceMotion ? 1 : 0,
+        scale: shouldReduceMotion ? 1 : 0.9,
+      }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.5,
+        type: shouldReduceMotion ? "tween" : "spring",
+      }}
+      style={{
+        willChange: "transform, opacity",
+        position: isPresent ? "relative" : "absolute",
+        top: isPresent ? undefined : 0,
+      }}
+      aria-current={isCenter ? "true" : undefined}
+      data-testid={isCenter ? "testimonial-card-center" : undefined}
+      className={`flex flex-col justify-between rounded-xl border p-8 w-full md:w-[300px] shrink-0 overflow-hidden shadow-overlay ${
+        isCenter
+          ? "bg-secondary border-secondary text-text-on-accent z-20"
+          : "hidden md:flex bg-white border-lightGray text-gray z-0"
+      }`}
+    >
+      {/* Tailwind v4 migration (Stage 2) - `via-white/40` removed from
                 both edge-fade gradients below. Under v3, this codebase's
                 color tokens are all raw `oklch(...)` values behind a plain
                 `var(--token)` (not the `rgb(var(...) / <alpha-value>)`
@@ -346,59 +381,61 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion, slideProps }) => 
                 outright to keep the exact same 2-stop fade this codebase has
                 always actually rendered - zero visual change is this
                 migration stage's explicit goal. */}
-            {!isCenter && item.position === 'left' && (
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 z-10 bg-gradient-to-r from-white to-transparent pointer-events-none"
-                />
-            )}
-            {!isCenter && item.position === 'right' && (
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 z-10 bg-gradient-to-l from-white to-transparent pointer-events-none"
-                />
-            )}
-            {/* The visual smart-quote marks are pure CSS generated content
+      {!isCenter && item.position === "left" && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-10 bg-gradient-to-r from-white to-transparent pointer-events-none"
+        />
+      )}
+      {!isCenter && item.position === "right" && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-10 bg-gradient-to-l from-white to-transparent pointer-events-none"
+        />
+      )}
+      {/* The visual smart-quote marks are pure CSS generated content
                 (before/after pseudo-elements), not literal characters in the
                 JSX text - this keeps the accessible/DOM text content exactly
                 equal to the real quote string (matching Testimonial.test.js's
                 existing exact-text assertions, e.g. getByText('Feedback one')),
                 rather than polluting it with decorative punctuation. */}
-            <p
-                className={`text-xl font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
-                    isCenter ? 'text-text-on-accent' : 'text-black blur-[1px] opacity-70'
-                }`}
-            >
-                {item.quote}
-            </p>
-            <div className="flex items-center gap-4 mt-auto">
-                {item.imageUrl && (
-                    <img
-                        src={item.imageUrl}
-                        alt={item.name}
-                        width={48}
-                        height={48}
-                        loading="lazy"
-                        className={`w-12 h-12 rounded-full object-cover object-top border-2 ${
-                            isCenter ? 'border-black' : 'border-secondary'
-                        }`}
-                    />
-                )}
-                <div className="flex flex-col text-left">
-                    <span
-                        className={`font-bold text-lg ${
-                            isCenter ? 'text-text-on-accent' : 'text-secondary-dark'
-                        }`}
-                    >
-                        {item.name}
-                    </span>
-                    <span className={`text-sm ${isCenter ? 'text-text-on-accent' : 'text-gray'}`}>
-                        {item.role}
-                    </span>
-                </div>
-            </div>
-        </motion.div>
-    );
+      <p
+        className={`text-xl font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
+          isCenter ? "text-text-on-accent" : "text-black blur-[1px] opacity-70"
+        }`}
+      >
+        {item.quote}
+      </p>
+      <div className="flex items-center gap-4 mt-auto">
+        {item.imageUrl && (
+          <img
+            src={item.imageUrl}
+            alt={item.name}
+            width={48}
+            height={48}
+            loading="lazy"
+            className={`w-12 h-12 rounded-full object-cover object-top border-2 ${
+              isCenter ? "border-black" : "border-secondary"
+            }`}
+          />
+        )}
+        <div className="flex flex-col text-left">
+          <span
+            className={`font-bold text-lg ${
+              isCenter ? "text-text-on-accent" : "text-secondary-dark"
+            }`}
+          >
+            {item.name}
+          </span>
+          <span
+            className={`text-sm ${isCenter ? "text-text-on-accent" : "text-gray"}`}
+          >
+            {item.role}
+          </span>
+        </div>
+      </div>
+    </motion.div>
+  );
 };
 
 // `currentIndex`/`handleNext`/`handlePrev`/`visibleItems`/`showSideCards`/
@@ -412,94 +449,107 @@ const TestimonialCard = ({ item, isCenter, shouldReduceMotion, slideProps }) => 
 // `id` goes on the carousel region so the external prev/next buttons can
 // reference it with aria-controls.
 const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
-    const shouldReduceMotion = useReducedMotion();
-    const { t } = useTranslation();
+  const shouldReduceMotion = useReducedMotion();
+  const { t } = useTranslation();
 
-    // Used by the mobile single-card slide and the live region below -
-    // resolves correctly whether `visibleItems` has 3 slots
-    // (left/center/right) or just 1 (the `showSideCards === false`
-    // sparse-dataset branch in useTestimonialCarousel.js), since both always
-    // label the active item `position: 'center'`.
-    const centerItem = visibleItems.find((item) => item.position === 'center') ?? visibleItems[0];
-    const centerId = centerItem?.id;
+  // Used by the mobile single-card slide and the live region below -
+  // resolves correctly whether `visibleItems` has 3 slots
+  // (left/center/right) or just 1 (the `showSideCards === false`
+  // sparse-dataset branch in useTestimonialCarousel.js), since both always
+  // label the active item `position: 'center'`.
+  const centerItem =
+    visibleItems.find((item) => item.position === "center") ?? visibleItems[0];
+  const centerId = centerItem?.id;
 
-    // The live region stays empty until the visitor actually changes the
-    // slide, so the first render (and page load) announces nothing.
-    const initialCenterIdRef = useRef(centerId);
-    const [hasNavigated, setHasNavigated] = useState(false);
-    useEffect(() => {
-        if (initialCenterIdRef.current === undefined) {
-            initialCenterIdRef.current = centerId;
-        } else if (centerId !== initialCenterIdRef.current) {
-            setHasNavigated(true);
-        }
-    }, [centerId]);
-
-    if (total === 0) {
-        return null;
+  // The live region stays empty until the visitor actually changes the
+  // slide, so the first render (and page load) announces nothing.
+  const initialCenterIdRef = useRef(centerId);
+  const [hasNavigated, setHasNavigated] = useState(false);
+  useEffect(() => {
+    if (initialCenterIdRef.current === undefined) {
+      initialCenterIdRef.current = centerId;
+    } else if (centerId !== initialCenterIdRef.current) {
+      setHasNavigated(true);
     }
+  }, [centerId]);
 
-    // APG carousel pattern: each card is a "slide" group named by its
-    // position, inside the "carousel" region rendered below.
-    const getSlideProps = (item) => ({
-        role: 'group',
-        'aria-roledescription': t('a11y.slide', 'slide'),
-        'aria-label': t('a11y.slide_position', '{{index}} of {{total}}', { index: item.index + 1, total }),
-    });
+  if (total === 0) {
+    return null;
+  }
 
-    const announcement = hasNavigated
-        ? t('a11y.testimonial_slide_status', 'Testimonial {{index}} of {{total}}: {{name}}', {
-              index: centerItem.index + 1,
-              total,
-              name: centerItem.name,
-          })
-        : '';
+  // APG carousel pattern: each card is a "slide" group named by its
+  // position, inside the "carousel" region rendered below.
+  const getSlideProps = (item) => ({
+    role: "group",
+    "aria-roledescription": t("a11y.slide", "slide"),
+    "aria-label": t("a11y.slide_position", "{{index}} of {{total}}", {
+      index: item.index + 1,
+      total,
+    }),
+  });
 
-    return (
-        <div
-            id={id}
-            role="region"
-            aria-roledescription={t('a11y.carousel', 'carousel')}
-            aria-label={t('a11y.testimonials_carousel', 'Testimonials')}
-            className="w-full"
-        >
-            <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-                {announcement}
-            </div>
-            {/* Desktop (>= md / 768px): the original left/center/right sliding
+  const announcement = hasNavigated
+    ? t(
+        "a11y.testimonial_slide_status",
+        "Testimonial {{index}} of {{total}}: {{name}}",
+        {
+          index: centerItem.index + 1,
+          total,
+          name: centerItem.name,
+        },
+      )
+    : "";
+
+  return (
+    <div
+      id={id}
+      role="region"
+      aria-roledescription={t("a11y.carousel", "carousel")}
+      aria-label={t("a11y.testimonials_carousel", "Testimonials")}
+      className="w-full"
+    >
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {announcement}
+      </div>
+      {/* Desktop (>= md / 768px): the original left/center/right sliding
                 3-up layout, untouched - see this file's header comment for its
                 full history. Simply not rendered below `md` now (was an
                 unconditional `flex`) - the mobile single-card slide further
                 down takes over there instead. */}
-            <div className="hidden w-full md:flex flex-col items-center">
-                <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
-                    {/* `relative` here (not on the old per-card motion.div) is the
+      <div className="hidden w-full md:flex flex-col items-center">
+        <div className="relative w-full max-w-6xl px-4 flex items-stretch justify-center">
+          {/* `relative` here (not on the old per-card motion.div) is the
                         positioned ancestor an exiting card anchors to once it
                         switches itself to `position: absolute` - see
                         TestimonialCard's `useIsPresent()` fix above. */}
-                    <div className="relative flex flex-row items-stretch justify-center w-full">
-                        <AnimatePresence>
-                            {visibleItems.map((item, index) => {
-                                const isCenter = item.position === 'center';
+          <div className="relative flex flex-row items-stretch justify-center w-full">
+            <AnimatePresence>
+              {visibleItems.map((item, index) => {
+                const isCenter = item.position === "center";
 
-                                return (
-                                    <React.Fragment key={item.id}>
-                                        {index > 0 && <TestimonialDivider />}
-                                        <TestimonialCard
-                                            item={item}
-                                            isCenter={isCenter}
-                                            shouldReduceMotion={shouldReduceMotion}
-                                            slideProps={getSlideProps(item)}
-                                        />
-                                    </React.Fragment>
-                                );
-                            })}
-                        </AnimatePresence>
-                    </div>
-                </div>
-            </div>
+                return (
+                  <React.Fragment key={item.id}>
+                    {index > 0 && <TestimonialDivider />}
+                    <TestimonialCard
+                      item={item}
+                      isCenter={isCenter}
+                      shouldReduceMotion={shouldReduceMotion}
+                      slideProps={getSlideProps(item)}
+                    />
+                  </React.Fragment>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
 
-            {/* Mobile (< md / 768px): single-card horizontal slide - see this
+      {/* Mobile (< md / 768px): single-card horizontal slide - see this
                 file's "Mobile fix" header comment above TestimonialCardMobile
                 for what was wrong with letting the desktop 3-up row collapse
                 down to one card via CSS alone. `overflow-hidden` masks the
@@ -510,19 +560,22 @@ const TestimonialCarousel = ({ id, visibleItems, total, direction = 1 }) => {
                 comment) guarantees only one card is ever mounted at a time,
                 so there's no sibling to squeeze/overlap regardless of how
                 differently-sized two consecutive quotes are. */}
-            <div className="w-full md:hidden px-4 overflow-hidden">
-                <AnimatePresence custom={{ direction, shouldReduceMotion }} exitBeforeEnter>
-                    <TestimonialCardMobile
-                        key={centerItem.id}
-                        item={centerItem}
-                        direction={direction}
-                        shouldReduceMotion={shouldReduceMotion}
-                        slideProps={getSlideProps(centerItem)}
-                    />
-                </AnimatePresence>
-            </div>
-        </div>
-    );
+      <div className="w-full md:hidden px-4 overflow-hidden">
+        <AnimatePresence
+          custom={{ direction, shouldReduceMotion }}
+          exitBeforeEnter
+        >
+          <TestimonialCardMobile
+            key={centerItem.id}
+            item={centerItem}
+            direction={direction}
+            shouldReduceMotion={shouldReduceMotion}
+            slideProps={getSlideProps(centerItem)}
+          />
+        </AnimatePresence>
+      </div>
+    </div>
+  );
 };
 
 export default TestimonialCarousel;
