@@ -10,11 +10,11 @@ import { EASE_EMPHASIS } from "../../Constants/motion";
 import "./Header.scss";
 
 const classNames = [
-  ["circle-1", "circle-position-3", "circle-type-1"],
-  ["circle-2", "circle-position-2", "circle-type-3"],
-  ["circle-3", "circle-position-1", "circle-type-2"],
-  ["circle-4", "circle-position-5", "circle-type-5"],
-  ["circle-5", "circle-position-4", "circle-type-5"],
+  ["circle-1", "circle-position-3", "circle-type-1", "hidden", "circle-mobile-hidden"],
+  ["circle-2-hero", "circle-position-2-hero", "circle-type-3"],
+  ["circle-3-hero", "circle-position-1-hero", "circle-type-2"],
+  ["circle-4", "circle-position-5-hero", "circle-type-5"],
+  ["circle-5", "circle-position-4", "circle-type-5", "circle-mobile-hidden"],
 ];
 
 const Header = () => {
@@ -69,55 +69,55 @@ const Header = () => {
           {...slideIn}
           className="w-full max-w-xl text-left max-xl:text-center max-xl:order-1"
         >
-            {/* Small greeting line - was the shared .p-text style (App.scss)
+          {/* Small greeting line - was the shared .p-text style (App.scss)
                             plus a scoped .hero-greeting margin; both replicated inline
                             here as Tailwind utilities (font-size/color/line-height/the
                             >=2000px font bump, then the 0.5rem bottom margin). */}
-            <p className="text-base text-left text-gray leading-body xxxl:text-lg mb-2 max-xl:text-center max-xl:mb-1">
-              {t("hello_i_am")}
-            </p>
-            {/* Big headline is now the person's NAME (not the job title) -
+          <p className="text-base text-left text-gray leading-body xxxl:text-lg mb-2 max-xl:text-center max-xl:mb-1">
+            {t("hello_i_am")}
+          </p>
+          {/* Big headline is now the person's NAME (not the job title) -
                             matches the reference screenshot's hierarchy: greeting ->
                             name (dominant) -> colored role/location subline. Uppercase
                             is intentionally dropped for this element - names read
                             better un-shouted; About/Work keep their own capitalize
                             default untouched since their own .head-text/h1 usages are
                             unaffected by this component-scoped Tailwind conversion. */}
-            <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-xl:text-center max-xl:text-[clamp(2.5rem,13vw,4rem)] max-xl:leading-[1.05] max-xl:mb-3">
-              <span className="max-xl:block">{firstName}</span>{" "}
-              <span className="max-xl:block">{otherNames.join(" ")}</span>
-            </h1>
+          <h1 className="text-5xl tracking-hero font-bold text-black capitalize text-left mb-5 max-xl:text-center max-xl:text-[clamp(2.5rem,13vw,4rem)] max-xl:leading-[1.05] max-xl:mb-3">
+            <span className="max-xl:block">{firstName}</span>{" "}
+            <span className="max-xl:block">{otherNames.join(" ")}</span>
+          </h1>
         </motion.div>
         <motion.div
           {...slideIn}
           className="flex flex-col w-full max-w-xl text-left max-xl:text-center max-xl:items-center max-xl:order-3"
         >
-            {/* Colored "role + location" subline (replaces the old stacked
+          {/* Colored "role + location" subline (replaces the old stacked
                             hero_headline_line1/hero_headline_line2 headline lines).
                             Role phrase in accent green, connecting words/location in
                             body gray. EN/UK compositions intentionally differ in word
                             order (see the isUkrainian comment above). */}
-            <p className="text-2xl leading-tight text-gray mb-4 max-sm:text-xl max-xl:order-1 max-xl:mb-3">
-              {isUkrainian ? (
-                <>
-                  <span className="text-secondary-dark font-bold">
-                    {t("hero_headline_line1")} {t("hero_headline_line2")}
-                  </span>{" "}
-                  · {t("hero_location")}
-                </>
-              ) : (
-                <>
-                  {t("header.role_prefix", "A")}{" "}
-                  <span className="text-secondary-dark font-bold">
-                    {t("hero_headline_line1")} {t("hero_headline_line2")}
-                  </span>{" "}
-                  {t("header.role_from", "from")} {t("hero_location")}
-                </>
-              )}
-            </p>
-            <p className="text-lg text-gray leading-body text-left mb-6 max-xl:text-center max-xl:border-l-0 max-xl:pl-0 max-xl:order-3 max-xl:mb-0 max-xl:mt-3 max-sm:text-base">
-              {t("hero_subtext")}
-            </p>
+          <p className="text-2xl leading-tight text-gray mb-4 max-sm:text-xl max-xl:order-1 max-xl:mb-3">
+            {isUkrainian ? (
+              <>
+                <span className="text-secondary-dark font-bold">
+                  {t("hero_headline_line1")} {t("hero_headline_line2")}
+                </span>{" "}
+                · {t("hero_location")}
+              </>
+            ) : (
+              <>
+                {t("header.role_prefix", "A")}{" "}
+                <span className="text-secondary-dark font-bold">
+                  {t("hero_headline_line1")} {t("hero_headline_line2")}
+                </span>{" "}
+                {t("header.role_from", "from")} {t("hero_location")}
+              </>
+            )}
+          </p>
+          <p className="text-lg text-gray leading-body text-left mb-6 max-xl:text-center max-xl:border-l-0 max-xl:pl-0 max-xl:order-3 max-xl:mb-0 max-xl:mt-3 max-sm:text-base">
+            {t("hero_subtext")}
+          </p>
           {/* <ul>
             <li>{t("hero_bullet_1")}</li>
             <li>{t("hero_bullet_2")}</li>
@@ -134,20 +134,20 @@ const Header = () => {
                         the link's accessible name still comes from the visible label
                         text. */}
           <div className="max-xl:order-2">
-          <a
-            className="button--split inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px"
-            href="#footer"
-          >
-            <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-              {t("header.cta", "Let's talk")}
-            </span>
-            <span
-              className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
-              aria-hidden="true"
+            <a
+              className="button--split inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px"
+              href="#footer"
             >
-              <FaArrowRight />
-            </span>
-          </a>
+              <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+                {t("header.cta", "Let's talk")}
+              </span>
+              <span
+                className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+                aria-hidden="true"
+              >
+                <FaArrowRight />
+              </span>
+            </a>
           </div>
         </motion.div>
         {/* <div

@@ -19,8 +19,13 @@ vi.mock('react-i18next', () => ({
 
 // Decorative background bubbles (rendered by withAppWrap) are unrelated to
 // the hero's own reveal and drive several extra framer-motion hooks.
+const { circlesProps } = vi.hoisted(() => ({ circlesProps: [] }));
+
 vi.mock('../../Components/Circles', () => ({
-    Circles: () => null,
+    Circles: (props) => {
+        circlesProps.push(props);
+        return null;
+    },
 }));
 
 // Records the props each motion.div receives, so the tests can check the
@@ -233,5 +238,17 @@ describe('Header hero mobile layout', () => {
         expect(tokens(textColumn.className)).toContain(LANDSCAPE + 'flex');
         const portraitWrapper = getByAltText('header.portrait_alt').parentElement;
         expect(tokens(portraitWrapper.className)).toContain(LANDSCAPE + 'w-[min(60vh,300px)]');
+    });
+
+    test('keeps only 2-3 decorative circles below xl, and all 5 from xl up', () => {
+        circlesProps.length = 0;
+        render(<Header />);
+
+        const { classNames } = circlesProps[circlesProps.length - 1];
+        const hiddenBelowXl = classNames.filter((circle) => circle.includes('circle-mobile-hidden'));
+        const visibleBelowXl = classNames.length - hiddenBelowXl.length;
+        expect(classNames).toHaveLength(5);
+        expect(visibleBelowXl).toBeGreaterThanOrEqual(2);
+        expect(visibleBelowXl).toBeLessThanOrEqual(3);
     });
 });

@@ -1,7 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
-import { EASE_EMPHASIS } from '../../Constants/motion';
-import './Circles.css';
+import React, { useEffect, useRef, useState } from "react";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+} from "framer-motion";
+import { EASE_EMPHASIS } from "../../Constants/motion";
+import "./Circles.css";
 
 // Tailwind migration (step 8a) - every Container (Header/Work/About/Skills/
 // Testimonial) is OUT OF SCOPE for this pass and keeps passing the same
@@ -64,65 +69,99 @@ import './Circles.css';
 // same scroll-depth sweep at 375px this pass, not assumed safe from the
 // existing 1440px numbers.
 const CIRCLE_CLASS_MAP = {
-    // Size (was .circle-N width/height)
-    'circle-1': 'w-[300px] h-[300px]',
-    'circle-2': 'w-[175px] h-[175px]',
-    'circle-3': 'w-[80px] h-[80px]',
-    'circle-4': 'w-[40px] h-[40px]',
-    'circle-5': 'w-[245px] h-[245px]',
+  // Size (was .circle-N width/height)
+  "circle-1": "w-[300px] h-[300px]",
+  "circle-2": "w-[175px] h-[175px]",
+  "circle-3": "w-[80px] h-[80px]",
+  "circle-4": "w-[40px] h-[40px]",
+  "circle-5": "w-[245px] h-[245px]",
 
-    // Position (was .circle-position-N left/top). Desktop values (the bare
-    // `left-[N%] top-[N%]` pair) were tuned/clearance-checked at ~1440px and
-    // are UNCHANGED here - see the mobile-override comment below for the
-    // `max-lg:` pairs layered on top of each of these.
-    'circle-position-1': 'left-[10%] top-[15%] max-lg:left-[67%] max-lg:top-[47%]',
-    'circle-position-2': 'left-[22%] top-[68%] max-lg:left-[1%] max-lg:top-[25%]',
-    'circle-position-3': 'left-[84%] top-[35%] max-lg:left-[28%] max-lg:top-[2%]',
-    'circle-position-4': 'left-[54%] top-[52%] max-lg:left-[29%] max-lg:top-[76%]',
-    'circle-position-5': 'left-[57%] top-[19%] max-lg:left-[25%] max-lg:top-[66%]',
-    'circle-position-6': 'left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[83%]',
-    'circle-position-7': 'left-[88%] top-[82%] max-lg:left-[67%] max-lg:top-[37%]',
-    'circle-position-8': 'left-[33%] top-[41%] max-lg:left-[15%] max-lg:top-[51%]',
-    'circle-position-9': 'left-[57%] top-[19%] max-lg:left-[17%] max-lg:top-[7%]',
-    'circle-position-10': 'left-[81%] top-[7%] max-lg:left-[65%] max-lg:top-[15%]',
+  // Position (was .circle-position-N left/top). Desktop values (the bare
+  // `left-[N%] top-[N%]` pair) were tuned/clearance-checked at ~1440px and
+  // are UNCHANGED here - see the mobile-override comment below for the
+  // `max-lg:` pairs layered on top of each of these.
+  "circle-position-1":
+    "left-[10%] top-[15%] max-lg:left-[67%] max-lg:top-[47%]",
+  "circle-position-2": "left-[22%] top-[68%] max-lg:left-[1%] max-lg:top-[25%]",
+  "circle-position-3": "left-[84%] top-[35%] max-lg:left-[28%] max-lg:top-[2%]",
+  "circle-position-4":
+    "left-[54%] top-[52%] max-lg:left-[29%] max-lg:top-[76%]",
+  "circle-position-5":
+    "left-[57%] top-[19%] max-lg:left-[25%] max-lg:top-[66%]",
+  "circle-position-6":
+    "left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[83%]",
+  "circle-position-7":
+    "left-[88%] top-[82%] max-lg:left-[67%] max-lg:top-[37%]",
+  "circle-position-8":
+    "left-[33%] top-[41%] max-lg:left-[15%] max-lg:top-[51%]",
+  "circle-position-9": "left-[57%] top-[19%] max-lg:left-[17%] max-lg:top-[7%]",
+  "circle-position-10":
+    "left-[81%] top-[7%] max-lg:left-[65%] max-lg:top-[15%]",
 
-    // Mobile-only forked variants of the tokens above. Several
-    // `circle-position-N` tokens are reused, at their SAME desktop (left/top)
-    // value, by 3-4 different Containers (e.g. `circle-position-3` alone
-    // backs Header/About/Work/Footer) - that reuse is fine on desktop (each
-    // consuming section is wide/short enough that the shared slot reads
-    // sensibly everywhere), but on mobile each of those sections becomes a
-    // very differently-tall, single-column stack with its own circle COUNT,
-    // so one shared `max-lg:` override cannot evenly redistribute every
-    // consumer's circles at once - what fixes Header's gap would recreate a
-    // gap (or a new collision) in About/Work/Footer, since they don't share
-    // Header's circle count or section height. Rather than compromise every
-    // consumer with one mediocre shared value, each NON-primary consumer of a
-    // shared token gets its own forked token here (named
-    // `circle-position-N-{section}`) carrying the IDENTICAL, unchanged
-    // desktop `left-[N%] top-[N%]` pair plus its OWN section-specific
-    // `max-lg:` override; the section listed first in the app
-    // (Header -> About -> Work -> Skills -> Testimonial -> Footer) that uses
-    // a given base token keeps using the plain token above with its mobile
-    // override baked in directly, so only the remaining consumers needed a
-    // fork. See this file's own header-region comment (mobile redistribution
-    // methodology) for how each of the ~900px values below was derived
-    // (Playwright-measured, `prefers-reduced-motion: reduce` static position,
-    // 375px viewport, even top-to-bottom spread per section).
-    'circle-position-1-work': 'left-[10%] top-[15%] max-lg:left-[50%] max-lg:top-[68%]',
-    'circle-position-1-footer': 'left-[10%] top-[15%] max-lg:left-[9%] max-lg:top-[48%]',
-    'circle-position-2-skills': 'left-[22%] top-[68%] max-lg:left-[5%] max-lg:top-[64%]',
-    'circle-position-3-about': 'left-[84%] top-[35%] max-lg:left-[47%] max-lg:top-[10%]',
-    'circle-position-3-work': 'left-[84%] top-[35%] max-lg:left-[49%] max-lg:top-[4%]',
-    'circle-position-3-footer': 'left-[84%] top-[35%] max-lg:left-[57%] max-lg:top-[27%]',
-    'circle-position-4-about': 'left-[54%] top-[52%] max-lg:left-[2%] max-lg:top-[45%]',
-    'circle-position-4-work': 'left-[54%] top-[52%] max-lg:left-[1%] max-lg:top-[18%]',
-    'circle-position-4-skills': 'left-[54%] top-[52%] max-lg:left-[59%] max-lg:top-[16%]',
-    'circle-position-6-work': 'left-[12%] top-[75%] max-lg:left-[32%] max-lg:top-[75%]',
-    'circle-position-6-testimonial': 'left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[74%]',
-    'circle-position-6-footer': 'left-[12%] top-[75%] max-lg:left-[70%] max-lg:top-[66%]',
-    'circle-position-8-testimonial': 'left-[33%] top-[41%] max-lg:left-[5%] max-lg:top-[26%]',
-    'circle-position-8-footer': 'left-[33%] top-[41%] max-lg:left-[24%] max-lg:top-[80%]',
+  // Mobile-only forked variants of the tokens above. Several
+  // `circle-position-N` tokens are reused, at their SAME desktop (left/top)
+  // value, by 3-4 different Containers (e.g. `circle-position-3` alone
+  // backs Header/About/Work/Footer) - that reuse is fine on desktop (each
+  // consuming section is wide/short enough that the shared slot reads
+  // sensibly everywhere), but on mobile each of those sections becomes a
+  // very differently-tall, single-column stack with its own circle COUNT,
+  // so one shared `max-lg:` override cannot evenly redistribute every
+  // consumer's circles at once - what fixes Header's gap would recreate a
+  // gap (or a new collision) in About/Work/Footer, since they don't share
+  // Header's circle count or section height. Rather than compromise every
+  // consumer with one mediocre shared value, each NON-primary consumer of a
+  // shared token gets its own forked token here (named
+  // `circle-position-N-{section}`) carrying the IDENTICAL, unchanged
+  // desktop `left-[N%] top-[N%]` pair plus its OWN section-specific
+  // `max-lg:` override; the section listed first in the app
+  // (Header -> About -> Work -> Skills -> Testimonial -> Footer) that uses
+  // a given base token keeps using the plain token above with its mobile
+  // override baked in directly, so only the remaining consumers needed a
+  // fork. See this file's own header-region comment (mobile redistribution
+  // methodology) for how each of the ~900px values below was derived
+  // (Playwright-measured, `prefers-reduced-motion: reduce` static position,
+  // 375px viewport, even top-to-bottom spread per section).
+  "circle-position-1-work":
+    "left-[10%] top-[15%] max-lg:left-[50%] max-lg:top-[68%]",
+  "circle-position-1-footer":
+    "left-[10%] top-[15%] max-lg:left-[9%] max-lg:top-[48%]",
+  "circle-position-2-skills":
+    "left-[22%] top-[68%] max-lg:left-[5%] max-lg:top-[64%]",
+  "circle-position-3-about":
+    "left-[84%] top-[35%] max-lg:left-[47%] max-lg:top-[10%]",
+  "circle-position-3-work":
+    "left-[84%] top-[35%] max-lg:left-[49%] max-lg:top-[4%]",
+  "circle-position-3-footer":
+    "left-[84%] top-[35%] max-lg:left-[57%] max-lg:top-[27%]",
+  "circle-position-4-about":
+    "left-[54%] top-[52%] max-lg:left-[2%] max-lg:top-[45%]",
+  "circle-position-4-work":
+    "left-[54%] top-[52%] max-lg:left-[1%] max-lg:top-[18%]",
+  "circle-position-4-skills":
+    "left-[54%] top-[52%] max-lg:left-[59%] max-lg:top-[16%]",
+  "circle-position-6-work":
+    "left-[12%] top-[75%] max-lg:left-[32%] max-lg:top-[75%]",
+  "circle-position-6-testimonial":
+    "left-[12%] top-[75%] max-lg:left-[64%] max-lg:top-[74%]",
+  "circle-position-6-footer":
+    "left-[12%] top-[75%] max-lg:left-[70%] max-lg:top-[66%]",
+  "circle-position-8-testimonial":
+    "left-[33%] top-[41%] max-lg:left-[5%] max-lg:top-[26%]",
+  // Hero-only mobile tokens. Below xl the hero keeps just 3 small circles
+  // (the rest carry `circle-mobile-hidden`), parked in the left/right margins
+  // clear of the name, round photo, role line and CTA. From xl up every value
+  // is identical to the plain circle-2 / circle-3 / position-1/2/5 tokens.
+  "circle-mobile-hidden": "max-xl:hidden",
+  "circle-2-hero": "w-[175px] h-[175px] max-xl:w-[56px] max-xl:h-[56px]",
+  "circle-3-hero": "w-[80px] h-[80px] max-xl:w-[56px] max-xl:h-[56px]",
+  "circle-position-1-hero":
+    "left-[10%] top-[15%] max-xl:left-[1%] max-xl:top-[24%]",
+  "circle-position-2-hero":
+    "left-[22%] top-[68%] max-xl:left-[82%] max-xl:top-[46%]",
+  "circle-position-5-hero":
+    "left-[57%] top-[19%] max-xl:left-[86%] max-xl:top-[9%]",
+  "circle-position-8-footer":
+    "left-[33%] top-[41%] max-lg:left-[24%] max-lg:top-[80%]",
 };
 
 // Gradient + resting opacity (was .circle-type-N, plain `opacity-[N]`
@@ -143,11 +182,31 @@ const CIRCLE_CLASS_MAP = {
 // 0.28/0.35/0.53/0.84 pass to read ~50% paler while preserving each type's
 // relative weight) with whatever the animation happened to be mid-cycle.
 const CIRCLE_TYPE_MAP = {
-    'circle-type-1': { gradient: 'bg-[linear-gradient(to_right_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.27 },
-    'circle-type-2': { gradient: 'bg-[linear-gradient(to_left,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.14 },
-    'circle-type-3': { gradient: 'bg-[linear-gradient(to_right_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.18 },
-    'circle-type-4': { gradient: 'bg-[linear-gradient(to_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.27 },
-    'circle-type-5': { gradient: 'bg-[linear-gradient(to_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]', restOpacity: 0.42 },
+  "circle-type-1": {
+    gradient:
+      "bg-[linear-gradient(to_right_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]",
+    restOpacity: 0.27,
+  },
+  "circle-type-2": {
+    gradient:
+      "bg-[linear-gradient(to_left,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]",
+    restOpacity: 0.14,
+  },
+  "circle-type-3": {
+    gradient:
+      "bg-[linear-gradient(to_right_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]",
+    restOpacity: 0.18,
+  },
+  "circle-type-4": {
+    gradient:
+      "bg-[linear-gradient(to_bottom,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]",
+    restOpacity: 0.27,
+  },
+  "circle-type-5": {
+    gradient:
+      "bg-[linear-gradient(to_top,var(--accent-700),var(--accent-600),var(--accent-300),var(--accent-200),var(--accent-100))]",
+    restOpacity: 0.42,
+  },
 };
 
 // Parallax depth cue (scroll-linked, on top of the appear/float animation
@@ -258,11 +317,11 @@ const PARALLAX_AMPLITUDE_JITTER_MIN = 0.8; // per-circle draw: [0.8, 1.0] of its
 // see that same comment for why a continuous curve is the wrong tool for
 // this specific, small, unevenly-spaced input set.
 const PARALLAX_HALF_RANGE_TABLE = [
-    { size: 40, halfRange: PARALLAX_MIN_HALF_RANGE },
-    { size: 80, halfRange: 90 },
-    { size: 175, halfRange: 140 },
-    { size: 245, halfRange: 195 },
-    { size: 300, halfRange: PARALLAX_MAX_HALF_RANGE },
+  { size: 40, halfRange: PARALLAX_MIN_HALF_RANGE },
+  { size: 80, halfRange: 90 },
+  { size: 175, halfRange: 140 },
+  { size: 245, halfRange: 195 },
+  { size: 300, halfRange: PARALLAX_MAX_HALF_RANGE },
 ];
 
 // Reads the circle's own pixel width back out of its Tailwind `w-[Npx]`
@@ -272,34 +331,42 @@ const PARALLAX_HALF_RANGE_TABLE = [
 // can scale with size without threading a whole new prop through every
 // Circles call-site's `classNames` triples.
 const getCircleSize = (positionClassName) => {
-    const match = positionClassName.match(/w-\[(\d+)px\]/);
-    return match ? Number(match[1]) : PARALLAX_MIN_SIZE;
+  const match = positionClassName.match(/w-\[(\d+)px\]/);
+  return match ? Number(match[1]) : PARALLAX_MIN_SIZE;
 };
 
 const getParallaxHalfRange = (size) => {
-    const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
+  const clampedSize = Math.min(
+    Math.max(size, PARALLAX_MIN_SIZE),
+    PARALLAX_MAX_SIZE,
+  );
 
-    const exactEntry = PARALLAX_HALF_RANGE_TABLE.find((entry) => entry.size === clampedSize);
-    if (exactEntry) {
-        return exactEntry.halfRange;
-    }
+  const exactEntry = PARALLAX_HALF_RANGE_TABLE.find(
+    (entry) => entry.size === clampedSize,
+  );
+  if (exactEntry) {
+    return exactEntry.halfRange;
+  }
 
-    // Defensive fallback - not reachable today (CIRCLE_CLASS_MAP only ever
-    // defines the 5 sizes in the table above), but keeps behavior sane if a
-    // new circle-N size token is ever added without updating the table:
-    // linearly interpolate between the two nearest known sizes.
-    let lower = PARALLAX_HALF_RANGE_TABLE[0];
-    let upper = PARALLAX_HALF_RANGE_TABLE[PARALLAX_HALF_RANGE_TABLE.length - 1];
-    for (let i = 0; i < PARALLAX_HALF_RANGE_TABLE.length - 1; i += 1) {
-        if (clampedSize >= PARALLAX_HALF_RANGE_TABLE[i].size && clampedSize <= PARALLAX_HALF_RANGE_TABLE[i + 1].size) {
-            lower = PARALLAX_HALF_RANGE_TABLE[i];
-            upper = PARALLAX_HALF_RANGE_TABLE[i + 1];
-            break;
-        }
+  // Defensive fallback - not reachable today (CIRCLE_CLASS_MAP only ever
+  // defines the 5 sizes in the table above), but keeps behavior sane if a
+  // new circle-N size token is ever added without updating the table:
+  // linearly interpolate between the two nearest known sizes.
+  let lower = PARALLAX_HALF_RANGE_TABLE[0];
+  let upper = PARALLAX_HALF_RANGE_TABLE[PARALLAX_HALF_RANGE_TABLE.length - 1];
+  for (let i = 0; i < PARALLAX_HALF_RANGE_TABLE.length - 1; i += 1) {
+    if (
+      clampedSize >= PARALLAX_HALF_RANGE_TABLE[i].size &&
+      clampedSize <= PARALLAX_HALF_RANGE_TABLE[i + 1].size
+    ) {
+      lower = PARALLAX_HALF_RANGE_TABLE[i];
+      upper = PARALLAX_HALF_RANGE_TABLE[i + 1];
+      break;
     }
-    const span = upper.size - lower.size;
-    const t = span > 0 ? (clampedSize - lower.size) / span : 0;
-    return lower.halfRange + t * (upper.halfRange - lower.halfRange);
+  }
+  const span = upper.size - lower.size;
+  const t = span > 0 ? (clampedSize - lower.size) / span : 0;
+  return lower.halfRange + t * (upper.halfRange - lower.halfRange);
 };
 
 // Inertia on top of the scroll-linked parallax: `parallaxY` above still
@@ -394,15 +461,23 @@ const PARALLAX_ZETA_MAX = 1.35; // comfortably overdamped, still zero overshoot
 // each piece. Called once per mount (see springConfigRef's lazy useRef in
 // Circle below), never re-rolled on re-render.
 const buildParallaxSpringConfig = (size) => {
-    const clampedSize = Math.min(Math.max(size, PARALLAX_MIN_SIZE), PARALLAX_MAX_SIZE);
-    const sizeT = (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
-    const baseStiffness = PARALLAX_STIFFNESS_MAX - sizeT * (PARALLAX_STIFFNESS_MAX - PARALLAX_STIFFNESS_MIN);
-    const stiffnessJitter = 1 + (Math.random() * 2 - 1) * PARALLAX_STIFFNESS_JITTER_RANGE;
-    const stiffness = baseStiffness * stiffnessJitter;
-    const mass = 1;
-    const zeta = PARALLAX_ZETA_MIN + Math.random() * (PARALLAX_ZETA_MAX - PARALLAX_ZETA_MIN);
-    const damping = zeta * 2 * Math.sqrt(stiffness * mass);
-    return { stiffness, damping, mass };
+  const clampedSize = Math.min(
+    Math.max(size, PARALLAX_MIN_SIZE),
+    PARALLAX_MAX_SIZE,
+  );
+  const sizeT =
+    (clampedSize - PARALLAX_MIN_SIZE) / (PARALLAX_MAX_SIZE - PARALLAX_MIN_SIZE);
+  const baseStiffness =
+    PARALLAX_STIFFNESS_MAX -
+    sizeT * (PARALLAX_STIFFNESS_MAX - PARALLAX_STIFFNESS_MIN);
+  const stiffnessJitter =
+    1 + (Math.random() * 2 - 1) * PARALLAX_STIFFNESS_JITTER_RANGE;
+  const stiffness = baseStiffness * stiffnessJitter;
+  const mass = 1;
+  const zeta =
+    PARALLAX_ZETA_MIN + Math.random() * (PARALLAX_ZETA_MAX - PARALLAX_ZETA_MIN);
+  const damping = zeta * 2 * Math.sqrt(stiffness * mass);
+  return { stiffness, damping, mass };
 };
 
 // Reduced motion: a spring's easing/lag is itself a form of motion beyond
@@ -419,7 +494,11 @@ const buildParallaxSpringConfig = (size) => {
 // suspenders: `parallaxY` itself is also pinned to a flat `0` under reduced
 // motion (see the effect in Circle below) and never changes, so this
 // spring's source never actually moves in that mode regardless.
-const PARALLAX_SPRING_CONFIG_REDUCED = { stiffness: 1000, damping: 2 * Math.sqrt(1000), mass: 1 };
+const PARALLAX_SPRING_CONFIG_REDUCED = {
+  stiffness: 1000,
+  damping: 2 * Math.sqrt(1000),
+  mass: 1,
+};
 
 // ---------------------------------------------------------------------------
 // Shared page-scroll ticker
@@ -461,23 +540,25 @@ let measurePending = false;
 let documentObserver = null;
 
 const flushScrollFrame = () => {
-    scrollFrameId = null;
-    if (measurePending) {
-        measurePending = false;
-        scrollSubscribers.forEach((subscriber) => subscriber.measure());
-    }
-    const viewportHeight = window.innerHeight;
-    const scrollY = window.pageYOffset;
-    scrollSubscribers.forEach((subscriber) => subscriber.update(viewportHeight, scrollY));
+  scrollFrameId = null;
+  if (measurePending) {
+    measurePending = false;
+    scrollSubscribers.forEach((subscriber) => subscriber.measure());
+  }
+  const viewportHeight = window.innerHeight;
+  const scrollY = window.pageYOffset;
+  scrollSubscribers.forEach((subscriber) =>
+    subscriber.update(viewportHeight, scrollY),
+  );
 };
 
 const scheduleScrollFrame = (withMeasure) => {
-    if (withMeasure) {
-        measurePending = true;
-    }
-    if (scrollFrameId === null) {
-        scrollFrameId = window.requestAnimationFrame(flushScrollFrame);
-    }
+  if (withMeasure) {
+    measurePending = true;
+  }
+  if (scrollFrameId === null) {
+    scrollFrameId = window.requestAnimationFrame(flushScrollFrame);
+  }
 };
 
 const handlePageScroll = () => scheduleScrollFrame(false);
@@ -485,62 +566,62 @@ const handlePageResize = () => scheduleScrollFrame(true);
 
 // Each subscriber is `{ measure(), update(viewportHeight, scrollY) }`.
 const subscribeToPageScroll = (subscriber) => {
-    const isFirst = scrollSubscribers.size === 0;
-    scrollSubscribers.add(subscriber);
+  const isFirst = scrollSubscribers.size === 0;
+  scrollSubscribers.add(subscriber);
 
-    if (isFirst) {
-        window.addEventListener('scroll', handlePageScroll, { passive: true });
-        window.addEventListener('resize', handlePageResize, { passive: true });
-        // The piece @motionone/dom's `scroll()` is missing: late-arriving
-        // content (fonts, images, Sanity-fetched cards) changes every
-        // circle's document position long after mount without ever firing a
-        // scroll or resize event.
-        if (typeof ResizeObserver !== 'undefined') {
-            documentObserver = new ResizeObserver(handlePageResize);
-            documentObserver.observe(document.body);
-        }
+  if (isFirst) {
+    window.addEventListener("scroll", handlePageScroll, { passive: true });
+    window.addEventListener("resize", handlePageResize, { passive: true });
+    // The piece @motionone/dom's `scroll()` is missing: late-arriving
+    // content (fonts, images, Sanity-fetched cards) changes every
+    // circle's document position long after mount without ever firing a
+    // scroll or resize event.
+    if (typeof ResizeObserver !== "undefined") {
+      documentObserver = new ResizeObserver(handlePageResize);
+      documentObserver.observe(document.body);
     }
+  }
 
-    // Measure + position immediately rather than waiting for the first rAF,
-    // so a circle is never painted at the wrong offset even for one frame.
-    subscriber.measure();
-    subscriber.update(window.innerHeight, window.pageYOffset);
+  // Measure + position immediately rather than waiting for the first rAF,
+  // so a circle is never painted at the wrong offset even for one frame.
+  subscriber.measure();
+  subscriber.update(window.innerHeight, window.pageYOffset);
 
-    return () => {
-        scrollSubscribers.delete(subscriber);
-        if (scrollSubscribers.size > 0) {
-            return;
-        }
-        window.removeEventListener('scroll', handlePageScroll);
-        window.removeEventListener('resize', handlePageResize);
-        if (documentObserver) {
-            documentObserver.disconnect();
-            documentObserver = null;
-        }
-        if (scrollFrameId !== null) {
-            window.cancelAnimationFrame(scrollFrameId);
-            scrollFrameId = null;
-        }
-        measurePending = false;
-    };
+  return () => {
+    scrollSubscribers.delete(subscriber);
+    if (scrollSubscribers.size > 0) {
+      return;
+    }
+    window.removeEventListener("scroll", handlePageScroll);
+    window.removeEventListener("resize", handlePageResize);
+    if (documentObserver) {
+      documentObserver.disconnect();
+      documentObserver = null;
+    }
+    if (scrollFrameId !== null) {
+      window.cancelAnimationFrame(scrollFrameId);
+      scrollFrameId = null;
+    }
+    measurePending = false;
+  };
 };
 
 // Distance from the top of the document to the element's top border edge,
 // ignoring any CSS transform on the element or its ancestors (see the ticker
 // comment above for why that matters).
 const getDocumentTop = (node) => {
-    let top = 0;
-    let current = node;
-    while (current) {
-        top += current.offsetTop;
-        current = current.offsetParent;
-    }
-    return top;
+  let top = 0;
+  let current = node;
+  while (current) {
+    top += current.offsetTop;
+    current = current.offsetParent;
+  }
+  return top;
 };
 
 // How far outside the viewport a circle's float keeps running, so it is
 // already moving by the time it scrolls into view.
-const FLOAT_VISIBILITY_MARGIN = '200px';
+const FLOAT_VISIBILITY_MARGIN = "200px";
 
 // WCAG 2.2.2 (Pause, Stop, Hide): the float stops on its own after about
 // three cycles and never runs longer than ~30 s of on-screen time.
@@ -548,7 +629,10 @@ const FLOAT_MAX_CYCLES = 3;
 const FLOAT_MAX_SECONDS = 30;
 
 const getFloatIterations = (durationSeconds) =>
-    Math.max(1, Math.min(FLOAT_MAX_CYCLES, Math.floor(FLOAT_MAX_SECONDS / durationSeconds)));
+  Math.max(
+    1,
+    Math.min(FLOAT_MAX_CYCLES, Math.floor(FLOAT_MAX_SECONDS / durationSeconds)),
+  );
 
 // Adapted (technique only, not literal code) from a Next.js/TSX
 // "FloatingBubblesBackground" reference's `<motion.circle>` sub-component:
@@ -602,221 +686,227 @@ const getFloatIterations = (durationSeconds) =>
 // - INNER: `absolute inset-0 rounded-full` + the gradient, and every bit of
 //   the existing appear-in/float animation, unchanged.
 const Circle = ({ positionClassName, gradientClassName, restOpacity }) => {
-    const shouldReduceMotion = useReducedMotion();
-    const [hasAppeared, setHasAppeared] = useState(false);
-    const wrapperRef = useRef(null);
+  const shouldReduceMotion = useReducedMotion();
+  const [hasAppeared, setHasAppeared] = useState(false);
+  const wrapperRef = useRef(null);
 
-    // Stable per-instance randomization - computed once (lazy ref init, not
-    // re-rolled on every render) so a given circle keeps the same duration/
-    // drift for its whole mounted lifetime, mirroring the reference's own
-    // per-bubble `Math.random()` call.
-    const driftRef = useRef(null);
-    if (driftRef.current === null) {
-        driftRef.current = {
-            duration: 6 + Math.random() * 6, // 6-12s, randomized per circle
-            driftX: Math.random() * 16 - 8, // +/-8px, subtle
-            driftY: Math.random() * 16 - 8, // +/-8px, subtle
-        };
-    }
-    const { duration, driftX, driftY } = driftRef.current;
+  // Stable per-instance randomization - computed once (lazy ref init, not
+  // re-rolled on every render) so a given circle keeps the same duration/
+  // drift for its whole mounted lifetime, mirroring the reference's own
+  // per-bubble `Math.random()` call.
+  const driftRef = useRef(null);
+  if (driftRef.current === null) {
+    driftRef.current = {
+      duration: 6 + Math.random() * 6, // 6-12s, randomized per circle
+      driftX: Math.random() * 16 - 8, // +/-8px, subtle
+      driftY: Math.random() * 16 - 8, // +/-8px, subtle
+    };
+  }
+  const { duration, driftX, driftY } = driftRef.current;
 
-    // Per-circle parallax half-range, sized once from this circle's own
-    // width (see getParallaxHalfRange above) and kept stable for the
-    // component's lifetime the same way driftRef is. The random jitter
-    // multiplier (see PARALLAX_AMPLITUDE_JITTER_MIN above) is applied here,
-    // once, rather than inside getParallaxHalfRange itself - that function's
-    // job is the deterministic size->base-range lookup (and its defensive
-    // interpolation fallback), kept pure/testable; the per-instance random
-    // draw is a separate concern layered on top, same separation of
-    // responsibilities buildParallaxSpringConfig below follows.
-    const halfRangeRef = useRef(null);
-    if (halfRangeRef.current === null) {
-        const size = getCircleSize(positionClassName);
-        const baseHalfRange = getParallaxHalfRange(size);
-        const amplitudeJitter = PARALLAX_AMPLITUDE_JITTER_MIN + Math.random() * (1 - PARALLAX_AMPLITUDE_JITTER_MIN);
-        halfRangeRef.current = baseHalfRange * amplitudeJitter;
-    }
-    const halfRange = halfRangeRef.current;
+  // Per-circle parallax half-range, sized once from this circle's own
+  // width (see getParallaxHalfRange above) and kept stable for the
+  // component's lifetime the same way driftRef is. The random jitter
+  // multiplier (see PARALLAX_AMPLITUDE_JITTER_MIN above) is applied here,
+  // once, rather than inside getParallaxHalfRange itself - that function's
+  // job is the deterministic size->base-range lookup (and its defensive
+  // interpolation fallback), kept pure/testable; the per-instance random
+  // draw is a separate concern layered on top, same separation of
+  // responsibilities buildParallaxSpringConfig below follows.
+  const halfRangeRef = useRef(null);
+  if (halfRangeRef.current === null) {
+    const size = getCircleSize(positionClassName);
+    const baseHalfRange = getParallaxHalfRange(size);
+    const amplitudeJitter =
+      PARALLAX_AMPLITUDE_JITTER_MIN +
+      Math.random() * (1 - PARALLAX_AMPLITUDE_JITTER_MIN);
+    halfRangeRef.current = baseHalfRange * amplitudeJitter;
+  }
+  const halfRange = halfRangeRef.current;
 
-    // Per-circle spring config (stiffness/damping/mass), randomized once
-    // from this circle's own size and kept stable for its whole mounted
-    // lifetime - see buildParallaxSpringConfig above for the full reasoning.
-    const springConfigRef = useRef(null);
-    if (springConfigRef.current === null) {
-        springConfigRef.current = buildParallaxSpringConfig(getCircleSize(positionClassName));
-    }
-    const springConfig = springConfigRef.current;
-
-    // Scoped to this circle's OWN wrapper box (not a global page-scroll
-    // percentage, which would barely move across a long page). The progress
-    // window spans the entire time the circle is passing through the
-    // viewport: 0 the moment its top edge reaches the viewport bottom, 1 the
-    // moment its bottom edge reaches the viewport top - the same window the
-    // previous `useScroll({ offset: ['start end', 'end start'] })` described,
-    // just measured by the ticker above instead (see its comment for why the
-    // hook's own measurement was unreliable here).
-    const parallaxY = useMotionValue(0);
-
-    useEffect(() => {
-        const node = wrapperRef.current;
-        if (shouldReduceMotion || !node) {
-            parallaxY.set(0);
-            return undefined;
-        }
-
-        // Re-measured only when the page's geometry actually changes; the
-        // per-scroll path below is then pure arithmetic with zero DOM reads.
-        const base = { top: 0, height: 0 };
-
-        const measure = () => {
-            base.top = getDocumentTop(node);
-            base.height = node.offsetHeight;
-        };
-
-        const update = (viewportHeight, scrollY) => {
-            const travel = viewportHeight + base.height;
-            if (travel <= 0) {
-                return;
-            }
-            const topInViewport = base.top - scrollY;
-            const rawProgress = (viewportHeight - topInViewport) / travel;
-            const progress = Math.min(Math.max(rawProgress, 0), 1);
-            // Sign flipped (was `(progress * 2 - 1) * halfRange`) per a
-            // design pass asking for the parallax direction to reverse:
-            // previously translateY ran -halfRange -> +halfRange (downward)
-            // as progress went 0 -> 1 while scrolling down; negating the
-            // whole expression makes it run +halfRange -> -halfRange
-            // (upward) instead, without touching the appear/float
-            // "breathing" animation on the separate INNER element below.
-            parallaxY.set((1 - progress * 2) * halfRange);
-        };
-
-        return subscribeToPageScroll({ measure, update });
-    }, [shouldReduceMotion, halfRange, parallaxY]);
-
-    // Derived, not primary: `parallaxY` above stays the raw scroll-driven
-    // target (the ticker's `update()` above still writes straight into it,
-    // unchanged), and this is the value actually bound to the OUTER
-    // wrapper's `style.y` below - see the buildParallaxSpringConfig comment
-    // near the top of this file for the damping-ratio math behind these
-    // numbers (now per-circle, via `springConfig` above) and the
-    // reduced-motion handling.
-    const springParallaxY = useSpring(
-        parallaxY,
-        shouldReduceMotion ? PARALLAX_SPRING_CONFIG_REDUCED : springConfig
+  // Per-circle spring config (stiffness/damping/mass), randomized once
+  // from this circle's own size and kept stable for its whole mounted
+  // lifetime - see buildParallaxSpringConfig above for the full reasoning.
+  const springConfigRef = useRef(null);
+  if (springConfigRef.current === null) {
+    springConfigRef.current = buildParallaxSpringConfig(
+      getCircleSize(positionClassName),
     );
+  }
+  const springConfig = springConfigRef.current;
 
-    const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
-    // The float phase is a CSS animation (`.circle-float` in Circles.css),
-    // not a framer-motion `repeat: Infinity` loop: framer-motion v6 ran that
-    // loop in JS on the main thread every frame for all ~24 circles, even
-    // off-screen. framer-motion now only plays the one-off appear-in; once it
-    // completes, the class below starts the same rest -> drift -> rest cycle
-    // on the compositor, with this circle's own values passed as CSS custom
-    // properties.
-    const isFloating = hasAppeared && !shouldReduceMotion;
-    const [isOnScreen, setIsOnScreen] = useState(true);
+  // Scoped to this circle's OWN wrapper box (not a global page-scroll
+  // percentage, which would barely move across a long page). The progress
+  // window spans the entire time the circle is passing through the
+  // viewport: 0 the moment its top edge reaches the viewport bottom, 1 the
+  // moment its bottom edge reaches the viewport top - the same window the
+  // previous `useScroll({ offset: ['start end', 'end start'] })` described,
+  // just measured by the ticker above instead (see its comment for why the
+  // hook's own measurement was unreliable here).
+  const parallaxY = useMotionValue(0);
 
-    useEffect(() => {
-        const node = wrapperRef.current;
-        if (!isFloating || !node || typeof IntersectionObserver === 'undefined') {
-            return undefined;
-        }
-        const observer = new IntersectionObserver(
-            ([entry]) => setIsOnScreen(entry.isIntersecting),
-            { rootMargin: FLOAT_VISIBILITY_MARGIN }
-        );
-        observer.observe(node);
-        return () => observer.disconnect();
-    }, [isFloating]);
+  useEffect(() => {
+    const node = wrapperRef.current;
+    if (shouldReduceMotion || !node) {
+      parallaxY.set(0);
+      return undefined;
+    }
 
-    const floatStyle = {
-        '--circle-float-duration': `${duration}s`,
-        '--circle-float-iterations': getFloatIterations(duration),
-        '--circle-float-x': `${driftX}px`,
-        '--circle-float-y': `${driftY}px`,
-        '--circle-rest-opacity': restOpacity,
-        '--circle-float-opacity': restOpacity * 0.7,
-        // Chromium still does main-thread style work for running CSS
-        // animations on off-screen elements, so the float is paused while
-        // this circle is out of view.
-        animationPlayState: isOnScreen ? 'running' : 'paused',
+    // Re-measured only when the page's geometry actually changes; the
+    // per-scroll path below is then pure arithmetic with zero DOM reads.
+    const base = { top: 0, height: 0 };
+
+    const measure = () => {
+      base.top = getDocumentTop(node);
+      base.height = node.offsetHeight;
     };
 
-    return (
-        <motion.div
-            ref={wrapperRef}
-            className={`absolute ${positionClassName}`}
-            // Reduced motion: pure decorative scroll-driven movement, exactly
-            // what `prefers-reduced-motion` exists to suppress - skipped
-            // entirely (static `0`) rather than collapsed to a no-op
-            // transform, mirroring how the appear-in below still happens
-            // (just instantly) while only the perpetual drift is skipped.
-            // Bound to `springParallaxY` (the spring-eased derivation of
-            // `parallaxY`, see above), not `parallaxY` itself, so the
-            // parallax has inertia instead of tracking scroll 1:1.
-            style={{ y: shouldReduceMotion ? 0 : springParallaxY }}
-        >
-            <motion.div
-                className={`circle absolute inset-0 rounded-full ${gradientClassName}${isFloating ? ' circle-float' : ''}`}
-                style={floatStyle}
-                initial={{
-                    opacity: shouldReduceMotion ? restOpacity : 0,
-                    scale: shouldReduceMotion ? 1 : 0.8,
-                }}
-                whileInView={restingAnimate}
-                // `amount: 0` (not the `0.2` used elsewhere in this codebase, e.g.
-                // withMotionWrap.js/AnimatedTabs.jsx's real content reveals) -
-                // deliberate, not copy-paste drift. These circles are oversized
-                // decorative blobs deliberately positioned by CIRCLE_CLASS_MAP so
-                // many sit mostly (sometimes >80%) off the edge of their section
-                // on narrow viewports (e.g. `circle-position-3`'s `left-[84%]`
-                // combined with a 300px-wide `circle-1` box overflows a ~390px
-                // mobile viewport almost entirely). A 0.2 (20%-visible) threshold
-                // measured live on mobile: several circles never reached 20%
-                // intersection at any scroll position and so never appeared at
-                // all - a real regression versus the pre-animation static divs,
-                // which had no visibility gate. `amount: 0` fires as soon as any
-                // pixel intersects, which is the correct bar for a background
-                // decoration that only needs to *exist* once its section is
-                // anywhere near view.
-                viewport={{ once: true, amount: 0 }}
-                onAnimationComplete={() => setHasAppeared(true)}
-                transition={{ duration: shouldReduceMotion ? 0 : 0.8, ease: EASE_EMPHASIS }}
-            />
-        </motion.div>
+    const update = (viewportHeight, scrollY) => {
+      const travel = viewportHeight + base.height;
+      if (travel <= 0) {
+        return;
+      }
+      const topInViewport = base.top - scrollY;
+      const rawProgress = (viewportHeight - topInViewport) / travel;
+      const progress = Math.min(Math.max(rawProgress, 0), 1);
+      // Sign flipped (was `(progress * 2 - 1) * halfRange`) per a
+      // design pass asking for the parallax direction to reverse:
+      // previously translateY ran -halfRange -> +halfRange (downward)
+      // as progress went 0 -> 1 while scrolling down; negating the
+      // whole expression makes it run +halfRange -> -halfRange
+      // (upward) instead, without touching the appear/float
+      // "breathing" animation on the separate INNER element below.
+      parallaxY.set((1 - progress * 2) * halfRange);
+    };
+
+    return subscribeToPageScroll({ measure, update });
+  }, [shouldReduceMotion, halfRange, parallaxY]);
+
+  // Derived, not primary: `parallaxY` above stays the raw scroll-driven
+  // target (the ticker's `update()` above still writes straight into it,
+  // unchanged), and this is the value actually bound to the OUTER
+  // wrapper's `style.y` below - see the buildParallaxSpringConfig comment
+  // near the top of this file for the damping-ratio math behind these
+  // numbers (now per-circle, via `springConfig` above) and the
+  // reduced-motion handling.
+  const springParallaxY = useSpring(
+    parallaxY,
+    shouldReduceMotion ? PARALLAX_SPRING_CONFIG_REDUCED : springConfig,
+  );
+
+  const restingAnimate = { opacity: restOpacity, scale: 1, x: 0, y: 0 };
+  // The float phase is a CSS animation (`.circle-float` in Circles.css),
+  // not a framer-motion `repeat: Infinity` loop: framer-motion v6 ran that
+  // loop in JS on the main thread every frame for all ~24 circles, even
+  // off-screen. framer-motion now only plays the one-off appear-in; once it
+  // completes, the class below starts the same rest -> drift -> rest cycle
+  // on the compositor, with this circle's own values passed as CSS custom
+  // properties.
+  const isFloating = hasAppeared && !shouldReduceMotion;
+  const [isOnScreen, setIsOnScreen] = useState(true);
+
+  useEffect(() => {
+    const node = wrapperRef.current;
+    if (!isFloating || !node || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsOnScreen(entry.isIntersecting),
+      { rootMargin: FLOAT_VISIBILITY_MARGIN },
     );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isFloating]);
+
+  const floatStyle = {
+    "--circle-float-duration": `${duration}s`,
+    "--circle-float-iterations": getFloatIterations(duration),
+    "--circle-float-x": `${driftX}px`,
+    "--circle-float-y": `${driftY}px`,
+    "--circle-rest-opacity": restOpacity,
+    "--circle-float-opacity": restOpacity * 0.7,
+    // Chromium still does main-thread style work for running CSS
+    // animations on off-screen elements, so the float is paused while
+    // this circle is out of view.
+    animationPlayState: isOnScreen ? "running" : "paused",
+  };
+
+  return (
+    <motion.div
+      ref={wrapperRef}
+      className={`absolute ${positionClassName}`}
+      // Reduced motion: pure decorative scroll-driven movement, exactly
+      // what `prefers-reduced-motion` exists to suppress - skipped
+      // entirely (static `0`) rather than collapsed to a no-op
+      // transform, mirroring how the appear-in below still happens
+      // (just instantly) while only the perpetual drift is skipped.
+      // Bound to `springParallaxY` (the spring-eased derivation of
+      // `parallaxY`, see above), not `parallaxY` itself, so the
+      // parallax has inertia instead of tracking scroll 1:1.
+      style={{ y: shouldReduceMotion ? 0 : springParallaxY }}
+    >
+      <motion.div
+        className={`circle absolute inset-0 rounded-full ${gradientClassName}${isFloating ? " circle-float" : ""}`}
+        style={floatStyle}
+        initial={{
+          opacity: shouldReduceMotion ? restOpacity : 0,
+          scale: shouldReduceMotion ? 1 : 0.8,
+        }}
+        whileInView={restingAnimate}
+        // `amount: 0` (not the `0.2` used elsewhere in this codebase, e.g.
+        // withMotionWrap.js/AnimatedTabs.jsx's real content reveals) -
+        // deliberate, not copy-paste drift. These circles are oversized
+        // decorative blobs deliberately positioned by CIRCLE_CLASS_MAP so
+        // many sit mostly (sometimes >80%) off the edge of their section
+        // on narrow viewports (e.g. `circle-position-3`'s `left-[84%]`
+        // combined with a 300px-wide `circle-1` box overflows a ~390px
+        // mobile viewport almost entirely). A 0.2 (20%-visible) threshold
+        // measured live on mobile: several circles never reached 20%
+        // intersection at any scroll position and so never appeared at
+        // all - a real regression versus the pre-animation static divs,
+        // which had no visibility gate. `amount: 0` fires as soon as any
+        // pixel intersects, which is the correct bar for a background
+        // decoration that only needs to *exist* once its section is
+        // anywhere near view.
+        viewport={{ once: true, amount: 0 }}
+        onAnimationComplete={() => setHasAppeared(true)}
+        transition={{
+          duration: shouldReduceMotion ? 0 : 0.8,
+          ease: EASE_EMPHASIS,
+        }}
+      />
+    </motion.div>
+  );
 };
 
-const Circles = ({classNames = []}) => {
-    return (
-        <div className="circles absolute w-full h-full z-0">
-            {
-                classNames.map(c => {
-                    const typeToken = c.find(token => CIRCLE_TYPE_MAP[token]);
-                    const { gradient = '', restOpacity = 1 } = typeToken ? CIRCLE_TYPE_MAP[typeToken] : {};
-                    // Position + size tokens go on the OUTER wrapper; the
-                    // gradient class goes on the INNER circle. See the
-                    // Circle component above for why these must live on two
-                    // separate elements.
-                    const positionClassName = c
-                        .filter(token => !CIRCLE_TYPE_MAP[token])
-                        .map(token => CIRCLE_CLASS_MAP[token] || '')
-                        .join(' ');
+const Circles = ({ classNames = [] }) => {
+  return (
+    <div className="circles absolute w-full h-full z-0">
+      {classNames.map((c) => {
+        const typeToken = c.find((token) => CIRCLE_TYPE_MAP[token]);
+        const { gradient = "", restOpacity = 1 } = typeToken
+          ? CIRCLE_TYPE_MAP[typeToken]
+          : {};
+        // Position + size tokens go on the OUTER wrapper; the
+        // gradient class goes on the INNER circle. See the
+        // Circle component above for why these must live on two
+        // separate elements.
+        const positionClassName = c
+          .filter((token) => !CIRCLE_TYPE_MAP[token])
+          .map((token) => CIRCLE_CLASS_MAP[token] || "")
+          .join(" ");
 
-                    return (
-                        <Circle
-                            key={c.join(' ')}
-                            positionClassName={positionClassName}
-                            gradientClassName={gradient}
-                            restOpacity={restOpacity}
-                        />
-                    )
-                })
-            }
-
-        </div>
-    );
+        return (
+          <Circle
+            key={c.join(" ")}
+            positionClassName={positionClassName}
+            gradientClassName={gradient}
+            restOpacity={restOpacity}
+          />
+        );
+      })}
+    </div>
+  );
 };
 
 export default Circles;

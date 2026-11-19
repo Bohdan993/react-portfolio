@@ -242,4 +242,20 @@ describe('Circles', () => {
         const { style } = outerProps()[outerProps().length - 1];
         expect(style.y).toBe(0);
     });
+
+    test('hero tokens hide a circle below xl and shrink the kept ones to a small mobile size', () => {
+        useReducedMotion.mockReturnValue(false);
+
+        render(<Circles classNames={[
+            ['circle-1', 'circle-position-3', 'circle-type-1', 'circle-mobile-hidden'],
+            ['circle-3-hero', 'circle-position-1-hero', 'circle-type-2'],
+        ]} />);
+
+        const [hidden, kept] = outerProps().map((p) => p.className.split(' '));
+        expect(hidden).toContain('max-xl:hidden');
+        expect(kept).not.toContain('max-xl:hidden');
+        // Desktop size is unchanged; only below xl does it shrink.
+        expect(kept).toContain('w-[80px]');
+        expect(kept).toContain('max-xl:w-[56px]');
+    });
 });
