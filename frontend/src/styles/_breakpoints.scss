@@ -1,0 +1,12 @@
+// Breakpoint scale for Sass files: Bootstrap 5's steps (sm 576, md 768,
+// lg 992, xl 1200, xxl 1400) plus this site's own xxxl (2000px) extension.
+// Sass cannot read Tailwind's @theme, so the values are mirrored here and
+// src/styles/breakpoints.test.js keeps them equal to --breakpoint-* in
+// src/index.css. Prefer the Tailwind prefixes (sm: md: lg: xl: xxl: xxxl:) in
+// JSX; use this only where a utility class cannot express the rule.
+$breakpoint-sm: 36rem; // 576px
+$breakpoint-md: 48rem; // 768px
+$breakpoint-lg: 62rem; // 992px
+$breakpoint-xl: 75rem; // 1200px
+$breakpoint-xxl: 87.5rem; // 1400px
+$breakpoint-xxxl: 125rem; // 2000px

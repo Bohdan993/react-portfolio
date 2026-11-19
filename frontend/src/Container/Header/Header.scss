@@ -1,3 +1,5 @@
+@import "../../styles/breakpoints";
+
 // Tailwind migration (Round 5b) - almost everything that used to live here
 // is now inline Tailwind utility classes directly in Header.jsx. What
 // remains is genuinely NOT expressible as a Tailwind className in Header.jsx,
@@ -44,9 +46,9 @@
 
 .home-container {
   height: 100vh;
-  min-height: 800px;
+  min-height: 640px;
 
-  @media not all and (min-width: 75rem) {
+  @media not all and (min-width: $breakpoint-xl) {
     height: auto;
   }
 }

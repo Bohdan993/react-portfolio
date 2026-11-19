@@ -24,7 +24,11 @@
    render) that every one of these utilities renders with the correct :root
    value, not blank/invalid. */
 @theme {
-  /* Breakpoints (Stage 3 of the Tailwind v4 migration) - this codebase's own
+  /* The scale is Bootstrap 5's (sm 576 / md 768 / lg 992 / xl 1200 / xxl 1400)
+     plus this site's own xxxl (2000px). Sass mirrors it in
+     src/styles/_breakpoints.scss (kept equal by src/styles/breakpoints.test.js).
+
+     Breakpoints (Stage 3 of the Tailwind v4 migration) - this codebase's own
      scale (xs/sm/md/lg/xl/xxl) replaces v4's stock sm/md/lg/xl/2xl set
      entirely, plus a 7th custom step (xxxl) added solely so this codebase's
      existing `min-[2000px]:` arbitrary-value sites (31 occurrences across 10
