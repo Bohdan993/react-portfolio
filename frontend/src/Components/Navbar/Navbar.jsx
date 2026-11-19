@@ -113,11 +113,11 @@ const Navbar = ({ active }) => {
   return (
     <nav
       aria-label={t("a11y.main_navigation", "Main navigation")}
-      className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
+      className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 max-sm:h-14 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
     >
       <div className="app__navbar-logo shrink-0 flex justify-start items-center">
         <img
-          className="h-[72px] max-lg:h-14 w-auto"
+          className="h-18 max-lg:h-14 max-sm:h-12 w-auto"
           src={images.btLogo}
           alt={t("a11y.logo_alt", "Bohdan Trush")}
         ></img>

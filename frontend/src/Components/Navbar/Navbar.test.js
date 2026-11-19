@@ -88,7 +88,7 @@ describe('Navbar logo', () => {
         render(<Navbar />);
 
         const logo = screen.getByRole('img', { name: 'Bohdan Trush' });
-        expect(logo).toHaveClass('h-[72px]', 'max-lg:h-14', 'w-auto');
+        expect(logo).toHaveClass('h-18', 'max-lg:h-14', 'max-sm:h-12', 'w-auto');
         expect(logo.className).not.toMatch(/(^|\s)(xxxl:)?w-\[/);
     });
 });
