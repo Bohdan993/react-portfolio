@@ -480,6 +480,124 @@ html {
   .app__container > * {
     @apply relative z-[1];
   }
+
+  /* CTA hover (Header "Let's talk", Footer "Send Message"), three parts:
+     1. the label rolls up and a copy rolls in from below (RollText.jsx);
+     2. an accent-gradient wash fades in over the whole button;
+     3. a soft halo grows behind the arrow in `.btn-roll__icon`.
+     Hover-capable pointers only, so a tap doesn't leave it stuck on; keyboard
+     focus shows the same state. `aria-disabled` (Footer while sending) turns
+     it off. Reduced motion: the global rule at the end of this file shortens
+     the transitions to an instant swap. */
+  .btn-roll {
+    --btn-roll-wash-duration: 100ms;
+    --btn-roll-halo-duration: 150ms;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--radius-md);
+  }
+
+  .btn-roll::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(45deg, var(--accent-100) 0%, var(--accent-600) 50%, var(--secondary-color-dark) 100%);
+    opacity: 0;
+    transition: opacity var(--btn-roll-wash-duration) linear;
+  }
+
+  /* Label, halo and arrow sit above the wash (z-index 1), so the wash tints
+     only the button's backgrounds and the label keeps its full contrast. */
+  .roll-text {
+    position: relative;
+    z-index: 2;
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+  }
+
+  .roll-text__line {
+    display: block;
+    transition:
+      transform var(--duration-fast) ease-out,
+      opacity var(--duration-fast) ease-out;
+  }
+
+  .roll-text__line--next {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .btn-roll__icon {
+    position: relative;
+  }
+
+  .btn-roll__icon::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 1em;
+    height: 1em;
+    border-radius: var(--radius-full);
+    background: currentColor;
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+    transition:
+      transform var(--btn-roll-halo-duration) ease-out,
+      opacity var(--btn-roll-halo-duration) ease-out;
+  }
+
+  .btn-roll__icon > svg {
+    position: relative;
+    z-index: 2;
+  }
+
+  .btn-roll:not([aria-disabled="true"]):focus-visible::before {
+    opacity: 0.35;
+  }
+
+  .btn-roll:not([aria-disabled="true"]):focus-visible .roll-text__line {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  .btn-roll:not([aria-disabled="true"]):focus-visible .roll-text__line--next {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .btn-roll:not([aria-disabled="true"]):focus-visible .btn-roll__icon::before {
+    opacity: 0.25;
+    transform: translate(-50%, -50%) scale(2.2);
+  }
+
+  @media (hover: hover) {
+    .btn-roll:not([aria-disabled="true"]):hover::before {
+      opacity: 0.35;
+    }
+
+    .btn-roll:not([aria-disabled="true"]):hover .roll-text__line {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+
+    .btn-roll:not([aria-disabled="true"]):hover .roll-text__line--next {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .btn-roll:not([aria-disabled="true"]):hover .btn-roll__icon::before {
+      opacity: 0.25;
+      transform: translate(-50%, -50%) scale(2.2);
+    }
+  }
 }
 
 :root {

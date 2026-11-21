@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
 import { SectionTitle } from "../../Components/SectionTitle";
+import { RollText } from "../../Components/RollText";
 import "./Footer.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
@@ -480,15 +481,17 @@ const Footer = () => {
               <button
                 type="submit"
                 aria-disabled={loading}
-                className="app__footer-submit-btn inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
+                className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
               >
                 <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-                  {loading
-                    ? t("contact.sending", "Sending...")
-                    : t("contact.submit", "Send Message")}
+                  <RollText>
+                    {loading
+                      ? t("contact.sending", "Sending...")
+                      : t("contact.submit", "Send Message")}
+                  </RollText>
                 </span>
                 <span
-                  className="inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+                  className="btn-roll__icon inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
                   aria-hidden="true"
                 >
                   <FaArrowRight />
