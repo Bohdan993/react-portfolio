@@ -332,7 +332,7 @@ const Footer = () => {
               <IoIosMail className="w-8 h-8 text-secondary-dark" />
             </span>
             <span className="flex flex-col items-start gap-1">
-              <span className="text-2xl font-medium text-black">
+              <span className="text-2xl max-sm:text-xl font-medium text-black">
                 {t("contact.email_label", "Email")}
               </span>
               <span className="text-base font-normal text-gray group-hover:text-secondary-dark">

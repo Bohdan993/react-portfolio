@@ -244,7 +244,7 @@ const TestimonialCardMobile = ({
             `no-octal-escape`), not the literal characters Tailwind's JIT
             needs to emit the CSS `content: '\201C'` unicode escape. */}
     <p
-      className={`text-xl font-medium mb-8 text-left text-text-on-accent before:content-['\\201C'] after:content-['\\201D']`}
+      className={`text-xl max-md:text-lg max-md:leading-body font-medium mb-8 text-left text-text-on-accent before:content-['\\201C'] after:content-['\\201D']`}
     >
       {item.quote}
     </p>
@@ -401,7 +401,7 @@ const TestimonialCard = ({
                 existing exact-text assertions, e.g. getByText('Feedback one')),
                 rather than polluting it with decorative punctuation. */}
       <p
-        className={`text-xl font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
+        className={`text-xl max-md:text-lg max-md:leading-body font-medium mb-8 text-left before:content-['\\201C'] after:content-['\\201D'] ${
           isCenter ? "text-text-on-accent" : "text-black blur-[1px] opacity-70"
         }`}
       >

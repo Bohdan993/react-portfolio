@@ -299,6 +299,8 @@
   --font-size-4xl: 3rem; /* 48px  - section heading, base */
   --font-size-5xl: 3.75rem; /* 60px  - hero/display name; section heading >=2000px */
 
+  --font-size-title-sm: 1.875rem; /* 30px - section heading below 576px (see .head-text) */
+
   --line-height-tight: 1.2;
   --line-height-body: 1.4;
 
@@ -419,8 +421,23 @@ html {
     @apply flex justify-center items-center;
   }
 
+  /* Section vertical rhythm - THE one place it is defined. Every section
+     (About/Skills/Work/Testimonial/Footer, plus the SiteFooter bar via the
+     Footer's bottom padding) is wrapped by this element, so the visual gap
+     between two sections' content is always 2 x --section-pad:
+       <768px (phones)   2.5rem/side -> 80px   (~62% of desktop)
+       768-991px         3rem/side   -> 96px   (75%)
+       >=992px           4rem/side   -> 128px  (the pre-existing desktop value)
+     --title-gap is the matching section-title -> first-content gap (use the
+     `.app__after-title` class below): 20px / 24px / 32px. The hero has no
+     bottom padding, so Work.scss doubles --section-pad for that one seam. */
   .app__wrapper {
-    @apply flex-1 w-full flex-col py-16 max-sm:pb-8;
+    @apply flex-1 w-full flex-col;
+    padding-block: var(--section-pad);
+  }
+
+  .app__after-title {
+    margin-top: var(--title-gap);
   }
 
   /* Full-width outer wrapper (see withAppWrap.js) - deliberately no
@@ -462,6 +479,25 @@ html {
 
   .app__container > * {
     @apply relative z-[1];
+  }
+}
+
+:root {
+  --section-pad: 2.5rem;
+  --title-gap: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --section-pad: 3rem;
+    --title-gap: 1.5rem;
+  }
+}
+
+@media (min-width: 62rem) {
+  :root {
+    --section-pad: 4rem;
+    --title-gap: 2rem;
   }
 }
 
@@ -518,9 +554,19 @@ html {
   }
 }
 
-@media not all and (min-width: 36rem) {
+/* Phone titles: the desktop 48px / inherited 1.5 line-height is far too big
+   and loose on a phone. Below md: 39px (text-3xl) at a 1.2 line-height; below
+   sm: 30px. (The later rule wins at equal specificity, so keep this order.) */
+@media not all and (min-width: 48rem) {
   .head-text {
     @apply text-3xl;
+    line-height: var(--line-height-tight);
+  }
+}
+
+@media not all and (min-width: 36rem) {
+  .head-text {
+    font-size: var(--font-size-title-sm);
   }
 }
 

@@ -37,7 +37,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext, controls }) => {
         <div className="app__flex flex-row">
             <RoundIconButton
                 size="lg"
-                className="app__testimonial-nav-btn m-4"
+                className="app__testimonial-nav-btn m-4 sm:my-0"
                 label={t('a11y.previous_testimonial', 'Previous testimonial')}
                 aria-controls={controls}
                 onClick={handlePrev}
@@ -46,7 +46,7 @@ const TestimonialNavButtons = ({ handlePrev, handleNext, controls }) => {
             </RoundIconButton>
             <RoundIconButton
                 size="lg"
-                className="app__testimonial-nav-btn m-4"
+                className="app__testimonial-nav-btn m-4 sm:my-0"
                 label={t('a11y.next_testimonial', 'Next testimonial')}
                 aria-controls={controls}
                 onClick={handleNext}

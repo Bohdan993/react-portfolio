@@ -71,7 +71,7 @@ const renderAboutCardGrid = async () => {
     render(<About />);
     await screen.findByText('Frontend');
     // The last motion.div rendered with the loaded data is the card grid wrapper.
-    return motionDivProps.filter(({ className }) => className.includes('mt-8')).pop();
+    return motionDivProps.filter(({ className }) => className.includes('app__after-title')).pop();
 };
 
 beforeEach(() => {

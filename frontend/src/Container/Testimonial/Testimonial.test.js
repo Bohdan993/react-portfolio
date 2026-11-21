@@ -274,7 +274,7 @@ describe('Testimonial - heading row layout', () => {
         render(<Testimonial />);
 
         const row = screen.getByRole('heading', { name: 'Testimonial' }).parentElement;
-        expect(row).toHaveClass('min-h-[146.5px]', 'sm:min-h-[88px]', 'xxxl:min-h-[132px]');
+        expect(row).toHaveClass('min-h-[124px]', 'sm:min-h-[56px]', 'md:min-h-[72px]', 'xxxl:min-h-[100px]');
     });
 });
 

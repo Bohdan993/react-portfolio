@@ -95,7 +95,7 @@ const WorkCardPlaceholders = () => (
   <div
     data-testid="work-placeholders"
     aria-hidden="true"
-    className="grid w-full gap-4 max-sm:mb-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4"
+    className="grid w-full gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4"
   >
     {PLACEHOLDER_CARD_VISIBILITY.map((visibility, index) => (
       <div
@@ -181,7 +181,7 @@ const Work = () => {
         tabs={FILTERS.map(getFilterLabel)}
         activeTab={getFilterLabel(activeFilter)}
         onChange={(label) => onClickHandler(getFilterByLabel(label))}
-        className="mt-16 mb-8"
+        className="mt-[calc(var(--title-gap)-0.5rem)] mb-[calc(var(--title-gap)-0.5rem)]"
       />
       <div
         role="status"

@@ -119,10 +119,10 @@ const experiencePlaceholders = Array.from(
       key={index}
       data-testid="experience-placeholder"
       aria-hidden="true"
-      className="w-full my-4"
+      className="w-full my-4 last:mb-0"
     >
       <div
-        className={`h-[100px] rounded-xl mb-4 ${PLACEHOLDER_SURFACE_CLASSES}`}
+        className={`h-[98px] rounded-xl ${PLACEHOLDER_SURFACE_CLASSES}`}
       />
     </div>
   ),
@@ -221,7 +221,7 @@ const Skills = () => {
           )}
         </p>
       ) : (
-        <div className="flex flex-row w-full mt-12 max-lg:w-full max-lg:flex-col">
+        <div className="flex flex-row w-full mt-[calc(var(--title-gap)-1rem)] max-lg:w-full max-lg:flex-col">
           <motion.div
             key={skills.length}
             className="flex-1 flex flex-wrap justify-start items-start self-start content-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
@@ -292,7 +292,7 @@ const Skills = () => {
               : experiences?.map((experience) => {
                   return (
                     <motion.div
-                      className="w-full flex flex-row justify-start items-start my-4"
+                      className="w-full flex flex-row justify-start items-start my-4 last:mb-0"
                       key={experience._id}
                     >
                       <motion.div
@@ -338,7 +338,7 @@ const Skills = () => {
                                 variants={getRevealItemVariants(
                                   shouldReduceMotion,
                                 )}
-                                className="flex flex-col justify-start items-stretch mb-4 w-full"
+                                className="flex flex-col justify-start items-stretch mb-4 last:mb-0 w-full"
                               >
                                 <ExperienceAccordion
                                   experience={{

@@ -337,9 +337,11 @@ describe('Skills - loading placeholders (layout-shift guard)', () => {
         expect(rows).toHaveLength(3);
         rows.forEach((row) => {
             expect(row).toHaveAttribute('aria-hidden', 'true');
-            // Same vertical rhythm as an experience entry (my-4) and its role (mb-4).
+            // Same vertical rhythm as an experience entry (my-4); a loaded role
+            // is the last (only) one in its entry, so it has no bottom margin.
             expect(row).toHaveClass('w-full', 'my-4');
-            expect(row.firstElementChild).toHaveClass('rounded-xl', 'mb-4');
+            expect(row.firstElementChild).toHaveClass('rounded-xl', 'h-[98px]');
+            expect(row.firstElementChild).not.toHaveClass('mb-4');
         });
     });
 

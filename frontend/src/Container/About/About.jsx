@@ -55,7 +55,7 @@ const getRevealItemVariants = (shouldReduceMotion) => ({
 const PLACEHOLDER_CARD_COUNT = 4;
 
 const AboutCardPlaceholders = () => (
-    <div className="mt-8 flex w-full justify-center">
+    <div className="app__after-title flex w-full justify-center">
         <div
             data-testid="about-placeholders"
             aria-hidden="true"
@@ -180,7 +180,7 @@ const About = () => {
                 // be many viewports tall - see withMotionWrap.js.
                 viewport={{ once: true, amount: 'some', margin: '0px 0px -10% 0px' }}
                 variants={getRevealItemVariants(shouldReduceMotion)}
-                className="mt-8 flex w-full justify-center"
+                className="app__after-title flex w-full justify-center"
             >
                 <FlipCards
                     items={abouts.map((t) => ({

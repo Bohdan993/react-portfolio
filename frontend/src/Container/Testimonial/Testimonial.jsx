@@ -19,13 +19,15 @@ const CAROUSEL_ID = 'testimonial-carousel';
 // (and push the footer down) when the data arrives. Heights measured on the
 // dev server with the live Sanity data at its first slide: from md up the
 // region is a constant 449px (fixed 300px-wide cards); below md it steps with
-// the first quote's wrapping as the viewport narrows (516.5 / 486.5 / 449 /
-// 411.5 / 374 / 336.5 / 299px, boundaries found by sweeping 340-562px one
-// pixel at a time). The heading row is the h2 stacked above the nav buttons
-// below sm (58.5px + 56px buttons + 2 x 16px margin) and side by side from sm
-// up (88px; 100px buttons + 2 x 16px margin at xxxl).
-const PLACEHOLDER_CLASSES = 'w-full h-[516.5px] min-[341px]:h-[486.5px] min-[351px]:h-[449px] min-[386px]:h-[411.5px] min-[439px]:h-[374px] min-[494px]:h-[336.5px] min-[558px]:h-[299px] md:h-[449px]';
-const LOADING_HEADING_ROW_CLASSES = 'min-h-[146.5px] sm:min-h-[88px] xxxl:min-h-[132px]';
+// the first quote's wrapping as the viewport narrows (403 / 375 / 345 / 317 /
+// 289 / 261 / 233px, boundaries found by sweeping 320-768px one pixel at a
+// time; the quote is 20px below md, 25px from md up). The heading row is the
+// h2 (36px at 30px/1.2) stacked above the nav buttons below sm (56px buttons
+// + 2 x 16px margin) and side by side from sm up (the buttons lose their
+// vertical margin there: 56px below md, 72px = the h2's line box from md, and
+// 100px at xxxl where the buttons are taller than the h2).
+const PLACEHOLDER_CLASSES = 'w-full h-[403px] min-[335px]:h-[375px] min-[341px]:h-[345px] min-[377px]:h-[317px] min-[421px]:h-[289px] min-[472px]:h-[261px] min-[584px]:h-[233px] md:h-[449px]';
+const LOADING_HEADING_ROW_CLASSES = 'min-h-[124px] sm:min-h-[56px] md:min-h-[72px] xxxl:min-h-[100px]';
 
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
 // what's left in that file and why (only the prev/next nav buttons'
@@ -133,7 +135,7 @@ const Testimonial = () => {
                     the center card below - the whole point of this move. Guarded
                     by the same `total > 1` condition TestimonialCarousel's nav
                     buttons used to check internally. */}
-                <div className={`w-full flex flex-col sm:flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
+                <div className={`w-full mb-[calc(var(--title-gap)-1rem)] sm:mb-[var(--title-gap)] flex flex-col sm:flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
                     <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
                     {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} controls={CAROUSEL_ID} />}
                 </div>

@@ -57,7 +57,7 @@ const Masonry = ({ children, className = '' }) => {
                     // longer identify the same logical item across renders, and
                     // AnimatePresence can't correctly tell which item is actually
                     // entering vs. leaving.
-                    <div key={child?.key ?? index} className="break-inside-avoid mb-4">
+                    <div key={child?.key ?? index} className="break-inside-avoid mb-4 last:mb-0">
                         {child}
                     </div>
                 ))}

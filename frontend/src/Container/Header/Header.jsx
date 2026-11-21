@@ -56,7 +56,7 @@ const Header = () => {
     },
   };
   return (
-    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 xxxl:pt-32 max-md:flex-col max-md:pt-20 max-sm:pb-8 [@media(orientation:landscape)_and_(max-height:500px)]:max-md:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:max-md:items-start">
+    <div className="flex flex-1 flex-row w-full h-full justify-center items-center pt-24 xxxl:pt-32 max-md:flex-col max-md:pt-20 [@media(orientation:landscape)_and_(max-height:500px)]:max-md:flex-row [@media(orientation:landscape)_and_(max-height:500px)]:max-md:items-start">
       {/* Text column. Below md it is display:contents so its two reveal
           blocks (greeting + name, then role + CTA + paragraph) become flex
           items of the root column and the round portrait can sit between
@@ -97,7 +97,7 @@ const Header = () => {
                             Role phrase in accent green, connecting words/location in
                             body gray. EN/UK compositions intentionally differ in word
                             order (see the isUkrainian comment above). */}
-          <p className="text-2xl leading-tight text-gray mb-4 max-sm:text-xl max-md:order-1 max-md:mb-3">
+          <p className="text-2xl leading-tight text-gray mb-4 max-md:text-xl max-sm:text-lg max-md:order-1 max-md:mb-3">
             {isUkrainian ? (
               <>
                 <span className="text-secondary-dark font-bold">
