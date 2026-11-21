@@ -9,13 +9,13 @@ function checkFields(fields, where, errors) {
     return;
   }
   for (const [field, value] of Object.entries(fields)) {
-    if (typeof value !== 'string') errors.push(`${where}: field "${field}" must be a string`);
+    if (typeof value !== 'string' && !Number.isFinite(value)) errors.push(`${where}: field "${field}" must be a string or a number`);
   }
 }
 
 /**
  * Check that parsed JSON has the import item shape:
- * [{ id, type, fields: { field: string }, works?: [{ match: { name }, fields: { field: string } }] }].
+ * [{ id, type, fields: { field: string | number }, works?: [{ match: { name }, fields: { field: string | number } }] }].
  * Returns a list of error messages (empty when valid).
  */
 export function validateItemsShape(data) {

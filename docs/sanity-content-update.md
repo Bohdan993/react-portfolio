@@ -4,7 +4,7 @@
 
 What it changes:
 
-- **abouts**: `title`, `titleUk`, `description`, `descriptionUk` for all four cards.
+- **abouts**: `title`, `titleUk`, `description`, `descriptionUk` for all four cards, plus `order` (1–4: Custom WordPress, Frontend Development, APIs & Integrations, Full Ownership), which the site sorts the cards by.
 - **works** `cbf13aa6-…`: `title` and `description` ("Modert" typo fixed to "Modern"). Its Ukrainian fields still come from `docs/sanity-ukrainian-content.md`.
 - **experiences**: `yearUk` on the document. Each role is matched by its **current** English name (`works[].match.name`) and gets `name` (only when it changes), `nameUk`, `description` and `descriptionUk`. The English `year` and `company` are not touched.
 

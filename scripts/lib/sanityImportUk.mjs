@@ -108,7 +108,7 @@ export function validateFieldNames(items, schemaTextByType) {
   return errors;
 }
 
-const isFilled = (value) => typeof value === 'string' && value.trim() !== '';
+const isFilled = (value) => Number.isFinite(value) || (typeof value === 'string' && value.trim() !== '');
 
 function planField({ path, field, current, next, overwrite }) {
   let action = 'set';

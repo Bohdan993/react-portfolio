@@ -77,9 +77,27 @@ describe('buildPlan with the content update', () => {
     test('skips filled English fields without --overwrite and still sets the empty Uk fields', () => {
         const [rolePlan, aboutPlan] = buildPlan([roleRename, about], docs);
         expect(Object.keys(rolePlan.set)).toEqual(['yearUk', 'works[_key=="k1"].nameUk', 'works[_key=="k1"].descriptionUk']);
-        expect(Object.keys(aboutPlan.set)).toEqual(['titleUk', 'descriptionUk']);
+        expect(Object.keys(aboutPlan.set)).toEqual(['titleUk', 'descriptionUk', 'order']);
         const skipped = aboutPlan.rows.filter((row) => row.action === 'skip-existing').map((row) => row.field);
         expect(skipped).toEqual(['title', 'description']);
+    });
+
+    test('treats an existing number as filled: keeps it without --overwrite, replaces it with', () => {
+        const doc = { ...docs['a36169db-3d30-4f2b-8e47-05be46e64225'], order: 3 };
+        const orderRow = (options) =>
+            buildPlan([about], { [about.id]: doc }, options)[0].rows.find((row) => row.field === 'order');
+        expect(orderRow().action).toBe('skip-existing');
+        expect(orderRow({ overwrite: true }).action).toBe('set');
+    });
+});
+
+describe('about card order', () => {
+    test('numbers the cards Custom WordPress, Frontend, APIs, Full Ownership', () => {
+        const titles = data
+            .filter((entry) => entry.type === 'abouts')
+            .sort((a, b) => a.fields.order - b.fields.order)
+            .map((entry) => entry.fields.title);
+        expect(titles).toEqual(['Custom WordPress', 'Frontend Development', 'APIs & Integrations', 'Full Ownership']);
     });
 });
 
@@ -97,8 +115,13 @@ describe('validateItemsShape', () => {
         expect(validateItemsShape([valid, valid])).toEqual(['a: duplicate id']);
     });
 
-    test('rejects non-string field values', () => {
+    test('rejects field values that are neither strings nor finite numbers', () => {
         expect(validateItemsShape([{ ...valid, fields: { title: ['x'] } }])).toHaveLength(1);
+        expect(validateItemsShape([{ ...valid, fields: { order: Number.NaN } }])).toHaveLength(1);
+    });
+
+    test('accepts a number field such as order', () => {
+        expect(validateItemsShape([{ ...valid, fields: { order: 1 } }])).toEqual([]);
     });
 
     test('rejects a role without match.name', () => {

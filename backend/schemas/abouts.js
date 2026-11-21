@@ -33,6 +33,12 @@ export default{
               hotspot: true,
             },
         },
-        
+        {
+            name: 'order',
+            title: 'Порядок',
+            type: 'number',
+            description: 'Позиція картки на сайті: 1 — перша.',
+        },
+
     ]
 }
