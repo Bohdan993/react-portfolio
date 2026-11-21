@@ -136,7 +136,7 @@ const Header = () => {
                         text. */}
           <div className="max-md:order-2">
             <a
-              className="button--split btn-roll inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px"
+              className="button--split btn-roll inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px"
               href="#footer"
             >
               <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">

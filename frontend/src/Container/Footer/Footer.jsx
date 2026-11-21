@@ -462,9 +462,9 @@ const Footer = () => {
                                 this outer `<button>` carries the shared
                                 `transition-[transform,box-shadow]
                                 duration-base ease-standard hover:shadow-hover
-                                hover:translate-y-lift-sm active:translate-y-px`
-                                lift/shadow/press treatment (plus `aria-disabled`
-                                neutralization of the same three during loading),
+                                active:translate-y-px` shadow/press treatment
+                                (no hover lift; plus `aria-disabled`
+                                neutralization of both during loading),
                                 while the two inner spans carry the static
                                 two-tone fill + one-sided corner rounding
                                 (`bg-secondary`/`text-text-on-accent` label span,
@@ -481,7 +481,7 @@ const Footer = () => {
               <button
                 type="submit"
                 aria-disabled={loading}
-                className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover hover:translate-y-lift-sm active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:hover:translate-y-0 aria-disabled:active:translate-y-0"
+                className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:active:translate-y-0"
               >
                 <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
                   <RollText>
