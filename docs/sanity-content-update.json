@@ -1,0 +1,103 @@
+[
+  {
+    "id": "a36169db-3d30-4f2b-8e47-05be46e64225",
+    "type": "abouts",
+    "fields": {
+      "title": "Custom WordPress",
+      "titleUk": "Кастомний WordPress",
+      "description": "Custom themes, ACF Flexible Content, Gutenberg blocks, custom post types and WooCommerce — built from Figma, pixel-perfect and easy for you to edit.",
+      "descriptionUk": "Кастомні теми, ACF Flexible Content, Gutenberg-блоки, власні типи записів і WooCommerce — за макетами з Figma, піксель у піксель і зручно для редагування."
+    }
+  },
+  {
+    "id": "30d7f61d-0723-4bac-b170-98e6ef743c9b",
+    "type": "abouts",
+    "fields": {
+      "title": "Frontend Development",
+      "titleUk": "Фронтенд-розробка",
+      "description": "8+ years of responsive, pixel-perfect interfaces in HTML, Sass, JavaScript and React, with GSAP animation and mobile-first, cross-browser layouts.",
+      "descriptionUk": "Понад 8 років адаптивних інтерфейсів піксель у піксель на HTML, Sass, JavaScript і React, з анімаціями GSAP та кросбраузерною версткою mobile-first."
+    }
+  },
+  {
+    "id": "0338dd66-9748-4de9-9fc0-6c43200aab72",
+    "type": "abouts",
+    "fields": {
+      "title": "APIs & Integrations",
+      "titleUk": "API та інтеграції",
+      "description": "REST APIs with Node.js and Express, plus CRM, payment, form and third-party integrations for functionality that goes beyond off-the-shelf plugins.",
+      "descriptionUk": "REST API на Node.js і Express, інтеграції з CRM, платіжними системами, формами та сторонніми сервісами — функціональність, якої не дають готові плагіни."
+    }
+  },
+  {
+    "id": "c0d72da7-7ab3-4f57-b1d6-ee248de98fe9",
+    "type": "abouts",
+    "fields": {
+      "title": "Full Ownership",
+      "titleUk": "Повна відповідальність",
+      "description": "20+ delivered projects, 100% Job Success on Upwork and 50+ positive client reviews — from clear estimates to launch, speed optimization and ongoing support.",
+      "descriptionUk": "20+ реалізованих проєктів, 100% Job Success на Upwork і 50+ позитивних відгуків клієнтів — від чіткої оцінки до запуску, оптимізації швидкості та підтримки."
+    }
+  },
+  {
+    "id": "cbf13aa6-1461-4c18-b113-ee6525f3058b",
+    "type": "works",
+    "fields": {
+      "title": "Modern UI/UX Website",
+      "description": "Modern UI/UX Website"
+    }
+  },
+  {
+    "id": "HeCWbHWD5tDI8jP5AFkqHr",
+    "type": "experiences",
+    "fields": {
+      "yearUk": "2025 – дотепер"
+    },
+    "works": [
+      {
+        "match": { "name": "Front End Developer" },
+        "fields": {
+          "name": "Front-End & WordPress Developer",
+          "nameUk": "Фронтенд і WordPress розробник",
+          "description": "- Develop and maintain custom WordPress websites with responsive layouts and fast load times.\n- Customize and integrate Formstack forms to support client business workflows.\n- Build RESTful APIs with Node.js and Express.js for data exchange between services.\n- Create interactive, high-performance animations with GSAP.\n- Work in existing codebases: troubleshoot issues and ship new functionality.",
+          "descriptionUk": "- Розробляю та підтримую кастомні сайти на WordPress з адаптивною версткою і швидким завантаженням.\n- Налаштовую та інтегрую форми Formstack під бізнес-процеси клієнтів.\n- Створюю RESTful API на Node.js і Express.js для обміну даними між сервісами.\n- Роблю інтерактивні та продуктивні анімації на GSAP.\n- Працюю з наявними кодовими базами: виправляю проблеми та додаю новий функціонал."
+        }
+      }
+    ]
+  },
+  {
+    "id": "KLESl4q71mIjDlgmy5oj8t",
+    "type": "experiences",
+    "fields": {
+      "yearUk": "2020 – 2025"
+    },
+    "works": [
+      {
+        "match": { "name": "Freelance Front-End Developer" },
+        "fields": {
+          "nameUk": "Фриланс фронтенд-розробник",
+          "description": "- Delivered 20+ projects, from full-cycle \"turnkey\" builds to improving existing sites.\n- Built WordPress and OpenCart sites: landing pages, online stores, CRM systems and data parsers.\n- Developed React and Redux web applications and reusable frontend components.\n- Integrated payment systems and third-party services through REST APIs.\n- Turned design mockups into pixel-perfect, responsive interfaces, then provided ongoing support and performance optimization.\n- Managed the development process and mentored junior developers.",
+          "descriptionUk": "- Реалізував 20+ проєктів — від створення сайтів «під ключ» до доопрацювання наявних.\n- Розробляв сайти на WordPress і OpenCart: лендинги, інтернет-магазини, CRM-системи та парсери даних.\n- Створював вебзастосунки на React і Redux та перевикористовувані фронтенд-компоненти.\n- Інтегрував платіжні системи та сторонні сервіси через REST API.\n- Перетворював дизайн-макети на адаптивні інтерфейси піксель у піксель, забезпечував підтримку та оптимізацію швидкодії.\n- Керував процесом розробки та менторив молодших розробників."
+        }
+      }
+    ]
+  },
+  {
+    "id": "uEiB3idUVUWG4MN1Q1kjut",
+    "type": "experiences",
+    "fields": {
+      "yearUk": "2017 – 2020"
+    },
+    "works": [
+      {
+        "match": { "name": "Front End Developer" },
+        "fields": {
+          "name": "Front-End Developer",
+          "nameUk": "Фронтенд-розробник",
+          "description": "- Built landing pages and full-scale websites from design mockups, pixel-perfect and responsive.\n- Optimized sites for Google PageSpeed, cutting load times and improving user experience.\n- Built and maintained WordPress, Joomla and OpenCart sites, customizing themes, plugins and extensions.\n- Integrated third-party tools and APIs to add features and automate workflows.\n- Worked with designers and backend developers, ensuring cross-browser, mobile-first delivery.",
+          "descriptionUk": "- Верстав лендинги та повноцінні сайти за дизайн-макетами — піксель у піксель і адаптивно.\n- Оптимізував сайти під Google PageSpeed, скорочуючи час завантаження та покращуючи користувацький досвід.\n- Розробляв і підтримував сайти на WordPress, Joomla та OpenCart, налаштовуючи теми, плагіни й розширення.\n- Інтегрував сторонні інструменти та API для нових функцій і автоматизації процесів.\n- Співпрацював з дизайнерами та бекенд-розробниками, забезпечуючи кросбраузерність і mobile-first."
+        }
+      }
+    ]
+  }
+]

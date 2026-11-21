@@ -1,5 +1,7 @@
 # Sanity: Ukrainian content (DRAFT)
 
+> **Superseded in part.** The **abouts** and **experiences** sections below are superseded by `docs/sanity-content-update.json` (new English and Ukrainian copy); apply it with `node scripts/sanity-update-content.mjs` (see `docs/sanity-content-update.md`). This file is still the source for the **testimonials** Ukrainian translations: import them with `node scripts/sanity-import-uk.mjs --only <id>`, one testimonial id at a time, so the old abouts/experiences drafts are not written.
+
 > **DRAFT machine-assisted translations — review before pasting into Studio.**
 
 Snapshot of the production dataset taken read-only through the public Sanity API. Only text the site actually shows is listed.
