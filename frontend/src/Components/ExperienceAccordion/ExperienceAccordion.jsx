@@ -158,7 +158,7 @@ const ExperienceAccordion = ({
                 // negative), kept as the load-bearing raw value.
                 // text-black, not text-gray: gray only reaches ~4.3:1 on
                 // the white/80 row over a green circle (needs 4.5:1).
-                <span className="inline-flex w-fit shrink-0 items-center whitespace-nowrap rounded-full border border-lightGray px-3 py-1 text-sm uppercase tracking-[0.35em] text-black sm:ml-auto">
+                <span className="inline-flex w-fit max-w-full shrink-0 items-center whitespace-nowrap rounded-full border border-lightGray px-3 py-1 text-sm uppercase tracking-[0.35em] text-black max-md:whitespace-normal max-md:tracking-[0.15em] sm:ml-auto">
                   {experience.year}
                 </span>
               )}

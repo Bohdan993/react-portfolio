@@ -69,6 +69,9 @@ describe('ExperienceAccordion - trigger button', () => {
         renderAccordion();
 
         expect(screen.getByText('2025 - Present')).toHaveClass('whitespace-nowrap', 'shrink-0');
+        // Below md the pill may wrap and use tighter tracking so a long Ukrainian
+        // year ("2025 - ТЕПЕРІШНІЙ ЧАС") cannot overflow the card.
+        expect(screen.getByText('2025 - Present')).toHaveClass('max-w-full', 'max-md:whitespace-normal', 'max-md:tracking-[0.15em]');
     });
 
     test('the trigger is a real <button type="button"> wired to panelId via aria-controls', () => {
