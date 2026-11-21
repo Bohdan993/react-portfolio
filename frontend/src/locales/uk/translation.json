@@ -59,10 +59,10 @@
     "about_section": {
         "error": "Щось пішло не так",
         "loading": "Завантаження…",
-        "heading_intro": "Я знаю, що",
-        "heading_good_design": "хороший дизайн",
-        "heading_means": "означає",
-        "heading_good_business": "успішний бізнес"
+        "heading_intro": "Створюю",
+        "heading_good_design": "кастомні сайти",
+        "heading_means": "для",
+        "heading_good_business": "зростання вашого бізнесу"
     },
     "errors": {
         "boom": "БАБАХ!",

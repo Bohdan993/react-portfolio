@@ -101,7 +101,8 @@ const About = () => {
     }
 
     useEffect(()=>{
-        const query = '*[_type == "abouts"]';
+        // `order` is set per card in Studio; _createdAt keeps unnumbered cards stable.
+        const query = '*[_type == "abouts"] | order(order asc, _createdAt asc)';
 
         fetchData(client, query);
 
@@ -121,11 +122,11 @@ const About = () => {
     // the first render.
     const heading = (
         <SectionTitle id={HEADING_ID}>
-            {t('about_section.heading_intro', 'I know that')}
-            <span> {t('about_section.heading_good_design', 'Good Design')}</span>
+            {t('about_section.heading_intro', 'I build')}
+            <span> {t('about_section.heading_good_design', 'Custom Websites')}</span>
             <br/>
-            {t('about_section.heading_means', 'means')}
-            <span> {t('about_section.heading_good_business', 'Good Business')}</span>
+            {t('about_section.heading_means', 'that')}
+            <span> {t('about_section.heading_good_business', 'Grow Your Business')}</span>
         </SectionTitle>
     );
 

@@ -208,11 +208,18 @@ describe('About section copy translation', () => {
         expect(goodBusiness.textContent).toBe(' about_section.heading_good_business');
         expect(heading.querySelector('br')).toBeInTheDocument();
         expect(tCalls).toEqual(expect.arrayContaining([
-            ['about_section.heading_intro', 'I know that'],
-            ['about_section.heading_good_design', 'Good Design'],
-            ['about_section.heading_means', 'means'],
-            ['about_section.heading_good_business', 'Good Business'],
+            ['about_section.heading_intro', 'I build'],
+            ['about_section.heading_good_design', 'Custom Websites'],
+            ['about_section.heading_means', 'that'],
+            ['about_section.heading_good_business', 'Grow Your Business'],
         ]));
+    });
+
+    test('fetches the about cards sorted by their Studio "order" field', async () => {
+        render(<About />);
+        await screen.findByText('Frontend');
+
+        expect(client.fetch).toHaveBeenCalledWith('*[_type == "abouts"] | order(order asc, _createdAt asc)');
     });
 
     test('the section heading has id "about-heading" and names the about section', async () => {
