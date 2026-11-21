@@ -433,7 +433,7 @@ describe('Footer contact form contrast classes', () => {
     test('the intro paragraph stays text-black', () => {
         render(<Footer />);
 
-        const intro = screen.getByText(/^Have a project in mind/);
+        const intro = screen.getByText(/^Need a custom WordPress site/);
 
         expect(intro).toHaveClass('text-black', 'text-base', 'leading-body');
         expect(intro).not.toHaveClass('text-gray');
@@ -480,7 +480,7 @@ describe('Footer contact form translations', () => {
         expect(screen.getByText('From You').tagName).toBe('SPAN');
         expect(
             screen.getByText(
-                "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can."
+                "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can."
             )
         ).toBeInTheDocument();
         expect(screen.getByText('Email')).toBeInTheDocument();
@@ -503,7 +503,7 @@ describe('Footer contact form translations', () => {
         ['contact.heading_highlight', 'From You'],
         [
             'contact.intro',
-            "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.",
+            "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can.",
         ],
         ['contact.email_label', 'Email'],
         ['contact.placeholder_name', 'Your Name'],

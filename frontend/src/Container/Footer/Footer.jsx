@@ -280,7 +280,7 @@ const Footer = () => {
             <p className="text-base leading-body text-black mt-4">
               {t(
                 "contact.intro",
-                "Have a project in mind or just want to say hello? Send a message below and I'll get back to you as soon as I can.",
+                "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can.",
               )}
             </p>
           </div>
