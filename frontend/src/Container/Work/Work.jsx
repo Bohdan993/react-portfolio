@@ -11,6 +11,7 @@ import { Picture } from "../../Components/Picture";
 import { AnimatedTabs } from "../../Components/AnimatedTabs";
 import { SectionTitle } from "../../Components/SectionTitle";
 import { RoundIconButton } from "../../Components/RoundIconButton";
+import { FreeCheckOffer } from "../../Components/FreeCheckOffer";
 import "./Work.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
@@ -363,6 +364,12 @@ const Work = () => {
           </AnimatePresence>
         </div>
       )}
+      {/* The free audit offer closes the Portfolio section (part of it, not a
+          block between sections). --section-pad above it: a clear step from
+          the cards, smaller than the 2x --section-pad gap between sections. */}
+      <div className="mt-(--section-pad) w-full">
+        <FreeCheckOffer />
+      </div>
     </>
   );
 };
