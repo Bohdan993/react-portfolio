@@ -18,7 +18,7 @@
 // wrapper has no bottom padding (Header.scss) and whose photo/paragraph ends
 // flush with the section edge. Every other seam gets the previous section's
 // --section-pad bottom padding plus the next one's --section-pad top padding
-// (index.css: 2.5rem / 3rem / 4rem per side by breakpoint); 2 x --section-pad
+// (index.css: 2.875rem / 3.4375rem / 4.625rem per side by breakpoint); 2 x --section-pad
 // gives this seam the same gap, following the same responsive scale instead
 // of a fixed 8rem (which was ~60% too big on phones).
 .work-container .app__wrapper {
