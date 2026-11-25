@@ -15,8 +15,8 @@
     "hero_headline_line2": "розробник",
     "hero_subtext": "Створюю кастомні сайти на WordPress, інтерфейси на React та інтеграції через API — понад 8 років перетворюю дизайни з Figma на швидкі, адаптивні сайти з чистим кодом і вчасним запуском.",
     "hero_bullet_1": "Глибока експертиза в прогресивному вдосконаленні (progressive enhancement), дизайн-системах та UI Engineering.",
-    "hero_bullet_2": "Понад 7 років досвіду та 20+ реалізованих проєктів у сферах E-commerce, SaaS, Fintech і корпоративної веброзробки для клієнтів з Європи та інших країн світу.",
-    "footer_copyright": "Copyright © {{year}} {{name}}. Усі права захищено.",
+    "hero_bullet_2": "Понад 8 років досвіду та 20+ реалізованих проєктів у сферах E-commerce, SaaS, Fintech і корпоративної веброзробки для клієнтів з Європи та інших країн світу.",
+    "footer_copyright": "© {{year}} {{name}} · розробка на WordPress, React, Node.js та API",
     "a11y": {
         "menu": "Меню",
         "change_language": "Змінити мову",
@@ -64,6 +64,13 @@
         "heading_means": "для",
         "heading_good_business": "зростання вашого бізнесу"
     },
+    "numbers": {
+        "eyebrow": "У цифрах",
+        "heading": "Цифри, що стоять за",
+        "heading_highlight": "моєю роботою",
+        "loading": "Завантаження…",
+        "error": "Щось пішло не так"
+    },
     "errors": {
         "boom": "БАБАХ!",
         "something_wrong": "щось пішло геть не так",
@@ -89,6 +96,10 @@
         "heading_highlight": "почути вас",
         "intro": "Потрібен кастомний сайт на WordPress, верстка з Figma чи інтеграція через API? Розкажіть трохи про свій проєкт — я відповім якнайшвидше.",
         "email_label": "Ел. пошта",
+        "telegram_aria": "Написати в Telegram",
+        "viber_aria": "Написати у Viber",
+        "phone_label": "Телефон",
+        "phone_aria": "Телефон: зателефонувати",
         "placeholder_name": "Ваше ім'я",
         "placeholder_email": "Ваша ел. пошта",
         "placeholder_message": "Ваше повідомлення",

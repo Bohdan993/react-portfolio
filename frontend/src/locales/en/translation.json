@@ -15,8 +15,8 @@
   "hero_headline_line2": "Developer",
   "hero_subtext": "I build custom WordPress websites, React interfaces and API integrations — 8+ years turning Figma designs into fast, responsive, maintainable sites, delivered on time.",
   "hero_bullet_1": "Highly skilled at progressive enhancement, design systems & UI Engineering.",
-  "hero_bullet_2": "7+ years delivering 20+ high-impact projects across E-commerce, SaaS, Fintech, and Corporate Web for clients across Europe and beyond.",
-  "footer_copyright": "Copyright © {{year}} {{name}}. All rights reserved.",
+  "hero_bullet_2": "8+ years delivering 20+ high-impact projects across E-commerce, SaaS, Fintech, and Corporate Web for clients across Europe and beyond.",
+  "footer_copyright": "© {{year}} {{name}} · WordPress, React, Node.js and API development",
   "a11y": {
     "menu": "Menu",
     "change_language": "Change language",
@@ -64,6 +64,13 @@
     "heading_means": "that",
     "heading_good_business": "Grow Your Business"
   },
+  "numbers": {
+    "eyebrow": "In numbers",
+    "heading": "The numbers behind",
+    "heading_highlight": "my work",
+    "loading": "Loading",
+    "error": "Something went wrong"
+  },
   "errors": {
     "boom": "BOOM!",
     "something_wrong": "something has gone terribly wrong",
@@ -75,7 +82,7 @@
     "load_error": "Something went wrong loading skills and experience. Please try again later."
   },
   "testimonial": {
-    "heading": "Testimonial",
+    "heading": "Testimonials",
     "load_error": "Something went wrong loading testimonials. Please try again later."
   },
   "work": {
@@ -89,6 +96,10 @@
     "heading_highlight": "From You",
     "intro": "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can.",
     "email_label": "Email",
+    "telegram_aria": "Chat on Telegram",
+    "viber_aria": "Chat on Viber",
+    "phone_label": "Phone",
+    "phone_aria": "Phone: call",
     "placeholder_name": "Your Name",
     "placeholder_email": "Your Email",
     "placeholder_message": "Your Message",
