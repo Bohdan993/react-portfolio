@@ -532,7 +532,9 @@ const TestimonialCarousel = ({
       id={id}
       role="region"
       aria-roledescription={t("a11y.carousel", "carousel")}
-      aria-label={t("a11y.testimonials_carousel", "Testimonials")}
+      // Not "Testimonials": that is the section heading, and two regions
+      // with the same name are indistinguishable to screen readers.
+      aria-label={t("a11y.testimonials_carousel", "Client reviews")}
       className="w-full"
     >
       <div

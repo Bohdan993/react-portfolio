@@ -239,7 +239,7 @@ describe('Testimonial carousel - controls wiring and keyboard scope', () => {
     test('the prev/next buttons have aria-controls pointing at the carousel region id', async () => {
         await renderTestimonialAndWaitForData();
 
-        const regionId = screen.getByRole('region', { name: 'Testimonials' }).id;
+        const regionId = screen.getByRole('region', { name: 'Client reviews' }).id;
 
         expect(regionId).not.toBe('');
         expect(screen.getByRole('button', { name: 'Previous testimonial' })).toHaveAttribute('aria-controls', regionId);
@@ -269,7 +269,7 @@ describe('Testimonial - heading row layout', () => {
     test('stacks the heading above the nav buttons below sm and puts them side by side from sm up', async () => {
         await renderTestimonialAndWaitForData();
 
-        const row = screen.getByRole('heading', { name: 'Testimonial' }).parentElement;
+        const row = screen.getByRole('heading', { name: 'Testimonials' }).parentElement;
         expect(row).toHaveClass('flex-col', 'sm:flex-row');
         expect(row).toContainElement(screen.getByRole('button', { name: 'Next testimonial' }));
     });
@@ -278,7 +278,7 @@ describe('Testimonial - heading row layout', () => {
         client.fetch.mockImplementation(() => new Promise(() => {}));
         render(<Testimonial />);
 
-        const row = screen.getByRole('heading', { name: 'Testimonial' }).parentElement;
+        const row = screen.getByRole('heading', { name: 'Testimonials' }).parentElement;
         expect(row).toHaveClass('min-h-[124px]', 'sm:min-h-[56px]', 'md:min-h-[72px]', 'xxxl:min-h-[100px]');
     });
 });
@@ -300,11 +300,11 @@ describe('Testimonial - loading placeholder', () => {
         render(<Testimonial />);
 
         expect(getPlaceholder()).toHaveAttribute('aria-hidden', 'true');
-        expect(screen.queryByRole('region', { name: 'Testimonials' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Client reviews' })).not.toBeInTheDocument();
 
         resolveTestimonials(mockTestimonials);
 
-        expect(await screen.findByRole('region', { name: 'Testimonials' })).toBeInTheDocument();
+        expect(await screen.findByRole('region', { name: 'Client reviews' })).toBeInTheDocument();
         expect(getPlaceholder()).not.toBeInTheDocument();
     });
 
@@ -321,7 +321,7 @@ describe('Testimonial - loading placeholder', () => {
         render(<Testimonial />);
 
         await waitFor(() => expect(getPlaceholder()).not.toBeInTheDocument());
-        expect(screen.queryByRole('region', { name: 'Testimonials' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('region', { name: 'Client reviews' })).not.toBeInTheDocument();
     });
 });
 
@@ -419,7 +419,7 @@ describe('Testimonial - zero-testimonials edge case (F8 regression guard)', () =
 
         // The heading always renders, so it's a safe anchor to wait on before
         // asserting on the (absent) carousel body.
-        await screen.findByText('Testimonial');
+        await screen.findByText('Testimonials');
 
         expect(screen.queryByText('0')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Previous testimonial' })).not.toBeInTheDocument();
@@ -548,7 +548,7 @@ describe('Testimonial - translated UI strings', () => {
     test('the English heading text is unchanged', async () => {
         await renderTestimonialAndWaitForData();
 
-        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Testimonial$/);
+        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(/^Testimonials$/);
     });
 
     test('the heading comes from a translation key', async () => {
@@ -562,7 +562,7 @@ describe('Testimonial - translated UI strings', () => {
         await renderTestimonialAndWaitForData();
 
         expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute('id', 'testimonial-heading');
-        expect(screen.getByRole('region', { name: 'Testimonial' })).toHaveAttribute('id', 'testimonial');
+        expect(screen.getByRole('region', { name: 'Testimonials' })).toHaveAttribute('id', 'testimonial');
     });
 
     test('the English load-error message is unchanged and announced as an alert', async () => {

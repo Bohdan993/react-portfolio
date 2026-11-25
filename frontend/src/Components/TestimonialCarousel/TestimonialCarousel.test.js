@@ -52,7 +52,7 @@ function Harness({ list = items }) {
     );
 }
 
-const getRegion = () => screen.getByRole('region', { name: 'Testimonials' });
+const getRegion = () => screen.getByRole('region', { name: 'Client reviews' });
 const getDesktopCenter = () => screen.getByTestId('testimonial-card-center');
 // Side cards are aria-hidden, so getByRole only sees them with
 // `hidden: true` (and they have no accessible name to match on).
@@ -85,14 +85,14 @@ describe('TestimonialCarousel - carousel semantics', () => {
 
     test('the region name and role descriptions are translatable', () => {
         mockTranslations = {
-            'a11y.testimonials_carousel': 'Відгуки',
+            'a11y.testimonials_carousel': 'Відгуки клієнтів',
             'a11y.carousel': 'карусель',
             'a11y.slide': 'слайд',
             'a11y.slide_position': '{{index}} з {{total}}',
         };
         render(<Harness />);
 
-        expect(screen.getByRole('region', { name: 'Відгуки' })).toHaveAttribute('aria-roledescription', 'карусель');
+        expect(screen.getByRole('region', { name: 'Відгуки клієнтів' })).toHaveAttribute('aria-roledescription', 'карусель');
         expect(getDesktopCenter()).toHaveAttribute('aria-roledescription', 'слайд');
         expect(getDesktopCenter()).toHaveAccessibleName('1 з 3');
     });
