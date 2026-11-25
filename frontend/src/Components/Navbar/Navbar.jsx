@@ -29,9 +29,15 @@ const revealLinkInList = (list, link, behavior) => {
   const listRect = list.getBoundingClientRect();
   const linkRect = link.getBoundingClientRect();
   if (linkRect.left < listRect.left) {
-    list.scrollBy({ left: linkRect.left - listRect.left - REVEAL_MARGIN_PX, behavior });
+    list.scrollBy({
+      left: linkRect.left - listRect.left - REVEAL_MARGIN_PX,
+      behavior,
+    });
   } else if (linkRect.right > listRect.right) {
-    list.scrollBy({ left: linkRect.right - listRect.right + REVEAL_MARGIN_PX, behavior });
+    list.scrollBy({
+      left: linkRect.right - listRect.right + REVEAL_MARGIN_PX,
+      behavior,
+    });
   }
 };
 
@@ -75,7 +81,11 @@ const Navbar = ({ active }) => {
     const prefersReducedMotion =
       window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    revealLinkInList(list, activeLink, prefersReducedMotion ? "auto" : "smooth");
+    revealLinkInList(
+      list,
+      activeLink,
+      prefersReducedMotion ? "auto" : "smooth",
+    );
   }, [active]);
 
   // Modal-dialog behavior for the mobile drawer (WCAG 2.1.2 / 2.4.3). The
@@ -140,7 +150,7 @@ const Navbar = ({ active }) => {
   return (
     <nav
       aria-label={t("a11y.main_navigation", "Main navigation")}
-      className="app__navbar fixed w-full z-[2] flex justify-between items-center h-20 max-lg:h-16 max-sm:h-14 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
+      className="app__navbar fixed w-full lg:gap-3 z-2 flex justify-between items-center h-20 max-lg:h-16 max-sm:h-14 px-4 md:px-5 lg:px-6 bg-surface-glass border border-border-glass backdrop-blur-sm"
     >
       <div className="app__navbar-logo shrink-0 flex justify-start items-center">
         <img
@@ -151,8 +161,11 @@ const Navbar = ({ active }) => {
       </div>
       <ul
         ref={linksRef}
-        onFocus={(event) => revealLinkInList(event.currentTarget, event.target, "auto")}
-        className="app__navbar-links min-w-0 flex-1 max-w-[64rem] xxxl:max-w-[90rem] mx-auto flex items-center px-1 py-1 list-none overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto max-lg:hidden">
+        onFocus={(event) =>
+          revealLinkInList(event.currentTarget, event.target, "auto")
+        }
+        className="app__navbar-links min-w-0 flex-1 max-w-[64rem] xxxl:max-w-[90rem] mx-auto flex items-center px-1 py-1 list-none overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto max-lg:hidden"
+      >
         {menuItems.map((item) => {
           const isActive = item.id === active;
           // Underline-slide indicator (stellarnav-style, see PR
