@@ -714,6 +714,12 @@ html {
   }
 }
 
+/* While a modal <dialog> is open (FreeCheckOffer), the page behind it must not
+   scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   /* Collapse animation/transition duration to near-zero without disabling
      the effect outright - keeps focus-visible ring transitions (color-only)

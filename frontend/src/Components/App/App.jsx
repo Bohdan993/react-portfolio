@@ -23,6 +23,7 @@ const SECTION_IDS = ['home', 'work', 'numbers', 'about', 'skills', 'testimonial'
 // named component, so map it onto the `default` React.lazy expects.
 const lazySection = (load, exportName) => lazy(() => load().then((module) => ({ default: module[exportName] })));
 const Work = lazySection(() => import('../../Container/Work'), 'Work');
+const FreeCheckOffer = lazySection(() => import('../FreeCheckOffer'), 'FreeCheckOffer');
 const Numbers = lazySection(() => import('../../Container/Numbers'), 'Numbers');
 const About = lazySection(() => import('../../Container/About'), 'About');
 const Skills = lazySection(() => import('../../Container/Skills'), 'Skills');
@@ -128,6 +129,9 @@ function App() {
             <Header></Header>
             <Suspense fallback={<div className="min-h-screen"/>}>
               <Work></Work>
+              {/* Free site check offer: a banner between sections, not a
+                  section itself (no id, not in SECTION_IDS). */}
+              <FreeCheckOffer/>
               <Numbers></Numbers>
               <About></About>
               <Skills></Skills>

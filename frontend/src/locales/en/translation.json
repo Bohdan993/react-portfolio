@@ -109,5 +109,22 @@
     "error_email": "Please provide a valid email address.",
     "error_generic": "Something went wrong. Please try again later.",
     "success": "Thank you for getting in touch!"
+  },
+  "free_check": {
+    "banner": "Free 15‑minute site check: I'll tell you exactly what's slowing your site down.",
+    "cta": "Book it",
+    "dialog_title": "Get a free site check",
+    "dialog_intro": "I'll check your site and send a short report: what to fix first and how long it will take.",
+    "site_label": "Site URL",
+    "contact_label": "Phone, email or Telegram",
+    "submit": "Send",
+    "sending": "Sending...",
+    "success": "Thank you! I'll check your site and get back to you soon.",
+    "close": "Close",
+    "messengers": "Faster in a messenger:",
+    "error_required": "Please enter your site address and how to reach you.",
+    "error_site": "Please enter a valid site address.",
+    "error_contact": "Please enter a phone number, email or Telegram username.",
+    "error_generic": "Something went wrong. Please try again or message me directly."
   }
 }
