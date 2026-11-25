@@ -32,10 +32,15 @@ vi.mock('../../Api/sanity', () => ({
 }));
 
 // Chainable stand-in for the @sanity/image-url builder urlFor() returns: the
-// requested width (if any) ends up as a `w` query param on the final URL.
-const fakeImageBuilder = (width) => ({
-    width: (w) => fakeImageBuilder(w),
-    url: () => (width ? `mock-url?w=${width}` : 'mock-url'),
+// requested width (if any) ends up as a `w` query param and a forced format
+// (if any) as an `fm` param on the final URL.
+const fakeImageBuilder = (width, format) => ({
+    width: (w) => fakeImageBuilder(w, format),
+    format: (f) => fakeImageBuilder(width, f),
+    url: () => {
+        const params = [width && `w=${width}`, format && `fm=${format}`].filter(Boolean).join('&');
+        return params ? `mock-url?${params}` : 'mock-url';
+    },
 });
 
 // eslint-disable-next-line import/first
@@ -264,26 +269,63 @@ describe('Work cards - accessible names and image alt text', () => {
         });
     });
 
-    test('every rendered project image has an alt attribute', async () => {
-        const { container } = render(<Work />);
-        await screen.findByText('Work One');
+    test('every rendered project image is described by its project title', async () => {
+        await renderWorkAndWaitForData();
 
-        const images = container.querySelectorAll('img');
-        expect(images).toHaveLength(mockWorks.length);
-        images.forEach((image) => {
-            expect(image).toHaveAttribute('alt');
+        expect(screen.getAllByRole('img')).toHaveLength(mockWorks.length);
+        mockWorks.forEach(({ title }) => {
+            expect(screen.getByRole('img', { name: title })).toBeInTheDocument();
         });
     });
 });
 
-describe('Work cards - preview image loading', () => {
-    test('each preview is lazy-loaded, decoded async and offered at 400/800/1200px wide', async () => {
-        const { container } = render(<Work />);
-        await screen.findByText('Work One');
+const PREVIEW_SIZES =
+    '(min-width: 125rem) 375px, (min-width: 87.5rem) 402px, (min-width: 75rem) 382px, (min-width: 62rem) 536px, (min-width: 48rem) 613px, (min-width: 36rem) 419px, calc(100vw - 64px)';
 
-        const images = container.querySelectorAll('img');
-        expect(images).toHaveLength(mockWorks.length);
-        images.forEach((image) => {
+// The preview <img>s are the only exposed images; a <picture>/<source> has no
+// ARIA role, so they are reached from the <img> they wrap.
+const getPreviews = () => screen.getAllByRole('img').map((image) => ({
+    image,
+    picture: image.parentElement,
+    source: image.previousElementSibling,
+}));
+
+describe('Work cards - preview image loading', () => {
+    test('each preview is a <picture> with the webp <source> first and the <img> fallback last', async () => {
+        await renderWorkAndWaitForData();
+
+        const previews = getPreviews();
+        expect(previews).toHaveLength(mockWorks.length);
+        previews.forEach(({ picture, source, image }) => {
+            expect(picture.tagName).toBe('PICTURE');
+            expect(picture.children).toHaveLength(2);
+            expect(picture.firstElementChild).toBe(source);
+            expect(source.tagName).toBe('SOURCE');
+            expect(source).toHaveAttribute('type', 'image/webp');
+            expect(picture.lastElementChild).toBe(image);
+        });
+    });
+
+    test('the webp source is offered at 400/800/1200px wide with the same sizes as the fallback', async () => {
+        await renderWorkAndWaitForData();
+
+        const previews = getPreviews();
+        expect(previews).toHaveLength(mockWorks.length);
+        previews.forEach(({ source }) => {
+            expect(source).toHaveAttribute(
+                'srcset',
+                'mock-url?w=400&fm=webp 400w, mock-url?w=800&fm=webp 800w, mock-url?w=1200&fm=webp 1200w'
+            );
+            expect(source).toHaveAttribute('sizes', PREVIEW_SIZES);
+        });
+    });
+
+    test('each fallback <img> is lazy-loaded, decoded async and offered at 400/800/1200px wide', async () => {
+        await renderWorkAndWaitForData();
+
+        const previews = getPreviews();
+        expect(previews).toHaveLength(mockWorks.length);
+        previews.forEach(({ image }) => {
             expect(image).toHaveAttribute('loading', 'lazy');
             expect(image).toHaveAttribute('decoding', 'async');
             expect(image).toHaveAttribute('src', 'mock-url?w=800');
@@ -292,19 +334,117 @@ describe('Work cards - preview image loading', () => {
         });
     });
 
-    // Widest drawn preview per Masonry breakpoint (columns-1/2/3/4 inside the
-    // 1440px .app__container): the larger of the column's image box width and
-    // the 4:3 image's width at the fixed box height (230px -> 307px, 350px -> 467px).
-    test('sizes describe the widest preview drawn at each Masonry breakpoint', async () => {
-        const { container } = render(<Work />);
-        await screen.findByText('Work One');
+    test('the <img> keeps the cover / hover-zoom classes and the <picture> wrapper generates no box', async () => {
+        await renderWorkAndWaitForData();
 
-        container.querySelectorAll('img').forEach((image) => {
-            expect(image).toHaveAttribute(
-                'sizes',
-                '(min-width: 125rem) 467px, (min-width: 87.5rem) 307px, (min-width: 62rem) 408px, (min-width: 48rem) 436px, (min-width: 36rem) 328px, calc(100vw - 64px)'
+        const previews = getPreviews();
+        expect(previews).toHaveLength(mockWorks.length);
+        previews.forEach(({ image, picture }) => {
+            expect(image).toHaveClass(
+                'w-full', 'h-full', 'rounded-md', 'object-cover', 'group-hover:scale-105'
             );
+            expect(picture).toHaveClass('contents');
         });
+    });
+
+    // Widest drawn preview per grid step (1/2/4 columns inside the 1440px
+    // .app__container, split at the sizes ladder's breakpoints): the larger of
+    // the image box width and the 4:3 image's width at the ratio-driven box
+    // height (measured values in Work.jsx).
+    test('sizes describe the widest preview drawn at each grid breakpoint', async () => {
+        await renderWorkAndWaitForData();
+
+        const previews = getPreviews();
+        expect(previews).toHaveLength(mockWorks.length);
+        previews.forEach(({ image }) => {
+            expect(image).toHaveAttribute('sizes', PREVIEW_SIZES);
+        });
+    });
+
+    test('a work without an image renders no preview', async () => {
+        client.fetch.mockResolvedValue([{ ...mockWorks[0], image: undefined }]);
+        await renderWorkAndWaitForData();
+
+        expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    });
+});
+
+// Work cards are 12.5% taller than the About (FlipCards) cards at the same
+// width: width/height = the About ratio / 1.125. About is 3:2 below sm,
+// 2.5:3 from sm, 2.5:2 from lg and 2:2.5 from xl -> 4:3, 20:27, 10:9, 32:45.
+const WORK_CARD_RATIO_CLASSES = [
+    'flex', 'flex-col', 'aspect-[4/3]', 'sm:aspect-[20/27]', 'lg:aspect-[10/9]', 'xl:aspect-[32/45]',
+];
+const WORK_PREVIEW_MIN_HEIGHT_CLASSES = ['flex-1', 'min-h-40'];
+
+// Same grid as the About section (FlipCards): 1 column, 2 from sm (576px),
+// 4 from xl (1200px), 16px gap, full width of the section. `items-stretch` is
+// explicit because a grid item with an `aspect-ratio` is NOT stretched by the
+// default `normal` alignment - without it a card with long text grows alone
+// and its row neighbours stay shorter.
+const WORK_GRID_CLASSES = ['grid', 'w-full', 'grid-cols-1', 'items-stretch', 'gap-4', 'sm:grid-cols-2', 'xl:grid-cols-4'];
+
+describe('Work cards - grid layout (replicates the About grid)', () => {
+    test('the cards sit directly in a CSS grid with the About grid classes', async () => {
+        await renderWorkAndWaitForData();
+
+        const grid = screen.getByTestId('work-grid');
+        expect(grid).toHaveClass(...WORK_GRID_CLASSES);
+        const cards = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.closest('.group'));
+        expect(cards).toHaveLength(mockWorks.length);
+        cards.forEach((card) => expect(card.parentElement).toBe(grid));
+    });
+
+    test('no masonry column layout or lg 3-column step is left', async () => {
+        await renderWorkAndWaitForData();
+
+        const grid = screen.getByTestId('work-grid');
+        expect(grid.className).not.toMatch(/columns-|lg:grid-cols|xxl:grid-cols/);
+    });
+
+    test('cards fill their grid cell, so a row stretches to equal heights', async () => {
+        await renderWorkAndWaitForData();
+
+        const grid = screen.getByTestId('work-grid');
+        expect(grid.className).not.toMatch(/items-(start|center|end)/);
+        Array.from(grid.children).forEach((card) => {
+            expect(card).toHaveClass('w-full');
+            expect(card.className).not.toMatch(/self-(start|center|end)/);
+        });
+    });
+
+    test('filtering keeps the remaining cards inside the grid', async () => {
+        await renderWorkAndWaitForData();
+
+        userEvent.click(screen.getByRole('button', { name: 'React JS' }));
+        await waitForElementToBeRemoved(() => screen.queryByText('Work Two'));
+
+        const grid = screen.getByTestId('work-grid');
+        expect(screen.getByText('Work One').closest('.group').parentElement).toBe(grid);
+    });
+});
+
+describe('Work cards - aspect ratio', () => {
+    test('each card follows the About ratio / 1.125 at every breakpoint', async () => {
+        await renderWorkAndWaitForData();
+
+        const cards = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.closest('.group'));
+        expect(cards).toHaveLength(mockWorks.length);
+        cards.forEach((card) => {
+            expect(card).toHaveClass(...WORK_CARD_RATIO_CLASSES);
+            // overflow-hidden would zero the automatic minimum height and clip long text.
+            expect(card).toHaveClass('overflow-clip');
+            expect(card).not.toHaveClass('overflow-hidden');
+        });
+    });
+
+    test('the preview box flexes to fill the card but keeps a minimum height, so long text grows the card instead of squashing the image', async () => {
+        await renderWorkAndWaitForData();
+
+        const card = screen.getAllByRole('heading', { level: 3 })[0].closest('.group');
+        const preview = card.querySelector('.flex-1');
+        expect(preview).toHaveClass(...WORK_PREVIEW_MIN_HEIGHT_CLASSES);
+        expect(preview.querySelector('.h-\\[230px\\]')).toBeNull();
     });
 });
 
@@ -329,21 +469,23 @@ describe('Work loading placeholders (layout-shift guard)', () => {
 
         const placeholders = screen.getByTestId('work-placeholders');
         expect(placeholders).toHaveAttribute('aria-hidden', 'true');
-        // Same column count and gap as Masonry at every breakpoint.
-        expect(placeholders).toHaveClass('grid', 'gap-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-3', 'xxl:grid-cols-4');
+        // The same grid as the loaded cards (and the About section's).
+        expect(placeholders).toHaveClass(...WORK_GRID_CLASSES);
         const cards = Array.from(placeholders.children);
         expect(cards).toHaveLength(4);
-        // Exactly one row: a placeholder only shows once its column exists.
+        // Exactly one row: a placeholder only shows once its column exists
+        // (1 column below sm, 2 from sm, 4 from xl).
         expect(cards[0]).not.toHaveClass('hidden');
         expect(cards[1]).toHaveClass('hidden', 'sm:block');
-        expect(cards[2]).toHaveClass('hidden', 'lg:block');
-        expect(cards[3]).toHaveClass('hidden', 'xxl:block');
+        expect(cards[2]).toHaveClass('hidden', 'xl:block');
+        expect(cards[3]).toHaveClass('hidden', 'xl:block');
         cards.forEach((card) => {
             expect(card).toHaveClass('rounded-xl');
             expect(card).not.toHaveClass('xxxl:rounded-2xl');
-            // Same preview box as a real card (230px, 350px from xxxl) and
-            // its measured body height.
-            expect(card.querySelector('.h-\\[230px\\]')).toHaveClass('xxxl:h-[350px]');
+            // Same shape as a real card: the card ratio, a flexible preview
+            // box and its measured body height.
+            expect(card).toHaveClass(...WORK_CARD_RATIO_CLASSES);
+            expect(card.querySelector('.flex-1')).toHaveClass(...WORK_PREVIEW_MIN_HEIGHT_CLASSES);
             expect(card.querySelector('.h-\\[139px\\]')).toHaveClass('max-sm:h-[134px]', 'xxxl:h-[160px]');
         });
     });
@@ -463,13 +605,24 @@ describe('Work cards - heading outline', () => {
 // jsdom can't evaluate media queries or :hover, so these check the utilities
 // that drive the responsive behaviour.
 describe('Work cards - Live/Code links on touch-size screens', () => {
-    test('below lg the link overlay is always shown, as a transparent bottom-right row that leaves the image visible', async () => {
+    test('below lg the link overlay is always shown, as a transparent layer that leaves the image visible', async () => {
         await renderWorkAndWaitForData();
 
         const liveLink = screen.getByRole('link', { name: /Work One.*live demo/i });
         const overlay = liveLink.parentElement;
-        expect(overlay).toHaveClass('max-lg:opacity-100', 'max-lg:bg-transparent', 'max-lg:items-end', 'max-lg:justify-end');
+        expect(overlay).toHaveClass('max-lg:opacity-100', 'max-lg:bg-transparent');
         expect(overlay).toContainElement(screen.getByRole('link', { name: /Work One.*source code/i }));
+    });
+
+    test('the link buttons are centred on the thumbnail at every width (no bottom-right positioning below lg)', async () => {
+        await renderWorkAndWaitForData();
+
+        const liveLink = screen.getByRole('link', { name: /Work One.*live demo/i });
+        const overlay = liveLink.parentElement;
+        // app__flex is the centred flex container (justify/align center).
+        expect(overlay).toHaveClass('app__flex', 'absolute', 'inset-0');
+        expect(overlay.className).not.toMatch(/(^|\s)(max-\w+:|sm:|md:|lg:)?(items|justify)-(start|end)/);
+        expect(liveLink.className).not.toMatch(/\bm[trbl]-/);
     });
 
     test('from lg up the overlay stays hidden until hover or keyboard focus', async () => {

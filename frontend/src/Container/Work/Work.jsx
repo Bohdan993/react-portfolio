@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { AiFillEye, AiFillGithub } from "react-icons/ai";
-import { motion, useReducedMotion } from "framer-motion";
+import { HiEye } from "react-icons/hi";
+import { FaGithub } from "react-icons/fa";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { withAppWrap, withMotionWrap } from "../../HOC";
 import { useTranslation } from "react-i18next";
 import { localize } from "../../Utils/localize";
 
-import { urlFor, client } from "../../Api/sanity";
-import { Masonry } from "../../Components/Masonry";
+import { client } from "../../Api/sanity";
+import { Picture } from "../../Components/Picture";
 import { AnimatedTabs } from "../../Components/AnimatedTabs";
 import { SectionTitle } from "../../Components/SectionTitle";
 import { RoundIconButton } from "../../Components/RoundIconButton";
@@ -57,55 +58,70 @@ const classNames = [
   ["circle-5", "circle-position-6-work", "circle-type-5"],
 ];
 
-// Project previews are object-cover'd into a fixed-height box (230px, 350px
-// from xxxl), so their drawn width is the larger of the box width and box
-// height x image aspect (the Sanity previews are 4:3 -> 307px / 467px).
-// Box width = Masonry column (columns-1 / sm:2 / lg:3 / xxl:4, 16px gap,
+// The card grid is the About section's (FlipCards): one column, two from sm
+// (576px), four from xl (1200px), 16px gap, full width of the section - so a
+// Work card is exactly as wide as an About card at every viewport.
+// `items-stretch` is explicit: a grid item with an `aspect-ratio` is not
+// stretched by the default `normal` alignment, so without it a card with long
+// text would grow alone and its row neighbours would stay shorter.
+const WORK_GRID_CLASSES =
+  "grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4";
+
+// Card shape: the About (FlipCards) card's ratio at the same viewport,
+// 12.5% taller (width/height = About ratio / 1.125, the middle of the
+// requested 10-15% band). About is 3:2 below sm, 2.5:3 from sm, 2.5:2 from lg
+// and 2:2.5 from xl, so Work is 4:3, 20:27, 10:9 and 32:45. The preview box
+// takes whatever height the text below leaves (`flex-1`), never less than
+// `min-h-40`; a long title/description makes `aspect-ratio` grow the card
+// (its automatic min-height) instead of clipping or squashing the image.
+const WORK_CARD_RATIO_CLASSES =
+  "flex flex-col aspect-[4/3] sm:aspect-[20/27] lg:aspect-[10/9] xl:aspect-[32/45]";
+const WORK_PREVIEW_BOX_CLASSES = "flex-1 min-h-40";
+
+// Project previews are object-cover'd into a flexible box (the card height
+// minus the text below, at least `min-h-40`), so their drawn width is the
+// larger of the box width and box height x image aspect (the Sanity previews
+// are 4:3). The box width is the grid column (1 / 2 / 4 columns, 16px gap,
 // inside `.app__container`: 1440px cap, 16/20/24px side padding from 0/md/lg)
-// minus the card's 2 x 16px padding. Widest box per range, measured at the
-// top of each range (no scrollbar): <576 100vw - 64px; 576-767 328px (2 cols);
-// 768-991 436px (2 cols); 992-1399 408px (3 cols); 1400-1999 304px (4 cols,
-// below the 307px height bound); 2000+ 304px wide but 350px tall -> 467px.
+// minus the card's 2 x 16px padding. Widest drawn preview per range, measured
+// at the top of each range (no scrollbar): <576 100vw - 64px (511px at 575);
+// 576-767 327x314 box -> 419px; 768-991 436x460 -> 613px; 992-1199 536x339 ->
+// 536px (the box is wider than tall); 1200-1399 294x287 -> 382px; 1400-1999
+// 304x301 -> 402px; 2000+ 304x281 -> 375px.
 const PREVIEW_WIDTHS = [400, 800, 1200];
 const PREVIEW_SIZES =
-  "(min-width: 125rem) 467px, (min-width: 87.5rem) 307px, (min-width: 62rem) 408px, (min-width: 48rem) 436px, (min-width: 36rem) 328px, calc(100vw - 64px)";
-
-const getPreviewSrcSet = (image) =>
-  PREVIEW_WIDTHS.map(
-    (width) => `${urlFor(image).width(width).url()} ${width}w`,
-  ).join(", ");
+  "(min-width: 125rem) 375px, (min-width: 87.5rem) 402px, (min-width: 75rem) 382px, (min-width: 62rem) 536px, (min-width: 48rem) 613px, (min-width: 36rem) 419px, calc(100vw - 64px)";
 
 // Loading placeholders: exactly one row of card-sized boxes - a box only
-// shows once Masonry has a column for it (columns-1/sm:2/lg:3/xxl:4) - in a
-// grid with Masonry's own column count and gap, so the section is already
-// (at least) its loaded height while Sanity answers instead of growing by a
-// row of cards and pushing the page down. The preview box matches a real
-// card's (p-4 + 230px, 350px from xxxl); the body has the measured height of
-// a real card's title, description line and tag pill (139px, 134px below sm,
-// 160px from xxxl). `max-sm:mb-4`: in a single column Masonry keeps its
-// item's bottom margin; with 2+ columns it is dropped at the column end.
+// shows once the grid has a column for it (1 below sm, 2 from sm, 4 from xl) -
+// in the very same grid as the cards, so the section is already (at least)
+// its loaded height while Sanity answers instead of growing by a row of cards
+// and pushing the page down. The card has a real card's ratio classes and a
+// flexible preview box; the body has the measured height of a real card's
+// title, description line and tag pill (139px, 134px below sm, 160px from
+// xxxl).
 const PLACEHOLDER_CARD_VISIBILITY = [
   "",
   "hidden sm:block",
-  "hidden lg:block",
-  "hidden xxl:block",
+  "hidden xl:block",
+  "hidden xl:block",
 ];
 
 const WorkCardPlaceholders = () => (
   <div
     data-testid="work-placeholders"
     aria-hidden="true"
-    className="grid w-full gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xxl:grid-cols-4"
+    className={WORK_GRID_CLASSES}
   >
     {PLACEHOLDER_CARD_VISIBILITY.map((visibility, index) => (
       <div
         key={index}
-        className={`rounded-xl bg-white/60 motion-safe:animate-pulse ${visibility}`}
+        className={`${WORK_CARD_RATIO_CLASSES} rounded-xl bg-white/60 motion-safe:animate-pulse ${visibility}`}
       >
-        <div className="p-4">
-          <div className="h-[230px] rounded-md bg-white/70 xxxl:h-[350px]" />
+        <div className={`${WORK_PREVIEW_BOX_CLASSES} p-4`}>
+          <div className="h-full w-full rounded-md bg-white/70" />
         </div>
-        <div className="h-[139px] p-5 max-sm:h-[134px] xxxl:h-[160px] xxxl:p-6">
+        <div className="h-[139px] shrink-0 p-5 max-sm:h-[134px] xxxl:h-[160px] xxxl:p-6">
           <div className="h-5 w-2/3 rounded-md bg-white/70 mb-3" />
           <div className="h-3 w-full rounded-md bg-white/70 mb-2" />
           <div className="h-3 w-5/6 rounded-md bg-white/70" />
@@ -191,19 +207,10 @@ const Work = () => {
       >
         {resultAnnouncement}
       </div>
-      {/* Masonry (Round 5): CSS-columns layout (Components/Masonry) replaces
-                the previous `flex flex-wrap justify-center items-center`
-                container. Round 4c's per-item AnimatePresence enter/exit
-                (replacing the old setTimeout(500) opacity-swap crossfade
-                that blanked the whole grid for ~500ms on every filter click)
-                is unchanged in behavior - it now lives inside Masonry.jsx
-                itself rather than here, which is a component-boundary
-                necessity, not a behavior change: see Masonry.jsx's own
-                header comment for exactly why AnimatePresence has to wrap
-                its own per-child map rather than being wrapped around this
-                array from the outside. Everything below (each card's own
-                content, motion props, the `_id`-stable key from the F6 fix,
-                the hover-reveal overlay, the urlFor null-guard) is untouched. */}
+      {/* The cards are direct children of the grid (no per-item wrapper):
+                AnimatePresence needs them as its direct children to run each
+                card's own enter/exit (keyed on the Sanity `_id`, see the F6 fix)
+                while a filter click re-flows the rest. */}
       {isLoading && (
         <>
           <div role="status" className="sr-only">
@@ -219,7 +226,7 @@ const Work = () => {
         // inventing a new error style - see this component's own
         // fetch .catch() above. Filter chips above stay rendered
         // (static UI, not dependent on the failed fetch); only the
-        // data-dependent Masonry grid is swapped out.
+        // data-dependent card grid is swapped out.
         <p
           role="alert"
           className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8"
@@ -230,46 +237,43 @@ const Work = () => {
           )}
         </p>
       ) : (
-        <Masonry>
-          {filterWork.map((work) => {
-            return (
-              // Card shell restyled (Round 6 - reference-card visual pass) to match
-              // an externally-supplied reference card's look (rounded-xl,
-              // border-0/overflow-hidden, a constant soft shadow + hover lift,
-              // bottom-row tag pill) while keeping this app's own tokens/colors
-              // (shadow-overlay in place of the reference's raw `shadow-2xl/10` -
-              // this Tailwind version is 3.4.19, which doesn't support opacity
-              // modifiers on non-color shadow utilities; secondary-dark/
-              // secondary-light green accents in place of the reference's
-              // blue/rainbow-tag treatment, to stay on this site's established
-              // single-accent-color system) and this component's own mechanisms
-              // untouched (motion props, urlFor null-guard, hover-reveal overlay).
-              // The fixed `w-[270px]`/`m-8` sizing is dropped: Masonry's own
-              // column-gap (`gap-4`) and per-item wrapper (`break-inside-avoid
-              // mb-4`) already provide the gutter/spacing a masonry layout needs,
-              // so the card itself now sizes to `w-full` of its column - keeping
-              // the old `m-8` alongside `w-full` would have pushed the card wider
-              // than its column (100% + horizontal margins), reintroducing the
-              // overflow class of bug Masonry.jsx's own `w-full max-w-full` fix
-              // just closed one layer up.
-              <motion.div
-                className="group rounded-xl border-0 overflow-hidden bg-white text-black cursor-pointer shadow-overlay transition-[translate] duration-base ease-standard hover:translate-y-lift-md w-full"
-                key={work._id}
-                initial={{
-                  opacity: shouldReduceMotion ? 1 : 0,
-                  y: shouldReduceMotion ? 0 : 16,
-                }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{
-                  opacity: shouldReduceMotion ? 1 : 0,
-                  y: shouldReduceMotion ? 0 : -16,
-                }}
-                transition={{
-                  duration: shouldReduceMotion ? 0 : 0.3,
-                  ease: "easeInOut",
-                }}
-              >
-                {/* Reference's `relative overflow-hidden p-4` image wrapper - the
+        <div data-testid="work-grid" className={WORK_GRID_CLASSES}>
+          <AnimatePresence>
+            {filterWork.map((work) => {
+              return (
+                // Card shell restyled (Round 6 - reference-card visual pass) to match
+                // an externally-supplied reference card's look (rounded-xl,
+                // border-0/overflow-hidden, a constant soft shadow + hover lift,
+                // bottom-row tag pill) while keeping this app's own tokens/colors
+                // (shadow-overlay in place of the reference's raw `shadow-2xl/10` -
+                // this Tailwind version is 3.4.19, which doesn't support opacity
+                // modifiers on non-color shadow utilities; secondary-dark/
+                // secondary-light green accents in place of the reference's
+                // blue/rainbow-tag treatment, to stay on this site's established
+                // single-accent-color system) and this component's own mechanisms
+                // untouched (motion props, urlFor null-guard, hover-reveal overlay).
+                // The fixed `w-[270px]`/`m-8` sizing is dropped: the grid's own
+                // `gap-4` provides the gutter, so the card sizes to `w-full` of
+                // its grid cell (a margin alongside `w-full` would push it wider
+                // than its column).
+                <motion.div
+                  className={`group rounded-xl border-0 overflow-clip bg-white text-black cursor-pointer shadow-overlay transition-[translate] duration-base ease-standard hover:translate-y-lift-md w-full ${WORK_CARD_RATIO_CLASSES}`}
+                  key={work._id}
+                  initial={{
+                    opacity: shouldReduceMotion ? 1 : 0,
+                    y: shouldReduceMotion ? 0 : 16,
+                  }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{
+                    opacity: shouldReduceMotion ? 1 : 0,
+                    y: shouldReduceMotion ? 0 : -16,
+                  }}
+                  transition={{
+                    duration: shouldReduceMotion ? 0 : 0.3,
+                    ease: "easeInOut",
+                  }}
+                >
+                  {/* Reference's `relative overflow-hidden p-4` image wrapper - the
                                 p-4 breathing room also means the image's own
                                 group-hover:scale-105 zoom grows into the padding rather than
                                 getting hard-clipped at the image's own rounded corners. The
@@ -277,86 +281,87 @@ const Work = () => {
                                 what the hover-reveal overlay is absolutely positioned against,
                                 so the eye/github overlay keeps covering only the image, not
                                 this new padding. */}
-                <div className="relative overflow-hidden p-4">
-                  <div className="app__flex w-full h-[230px] relative xxxl:h-[350px]">
-                    {/* alt="": decorative preview - the project title is the visible <h3> right below. */}
-                    {work.image && (
-                      <img
-                        className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105"
-                        src={urlFor(work.image).width(800).url()}
-                        srcSet={getPreviewSrcSet(work.image)}
+                  <div
+                    className={`relative flex flex-col overflow-hidden p-4 ${WORK_PREVIEW_BOX_CLASSES}`}
+                  >
+                    <div className="app__flex w-full flex-1 relative">
+                      {/* alt = the project title (also the visible <h3> right below);
+                        Picture renders nothing when the work has no image. */}
+                      <Picture
+                        image={work.image}
+                        alt={work.title}
+                        widths={PREVIEW_WIDTHS}
                         sizes={PREVIEW_SIZES}
                         loading="lazy"
-                        decoding="async"
-                        alt=""
+                        className="w-full h-full rounded-md object-cover transition-transform duration-base ease-standard group-hover:scale-105"
                       />
-                    )}
-                    {/* Below lg (phones/tablets) there's no reliable hover, so the
-                                        links are always shown - as a transparent bottom-right row
-                                        rather than the full dark overlay, so the preview stays visible.
+                      {/* Below lg (phones/tablets) there's no reliable hover, so the
+                                        links are always shown - centred on the thumbnail like at lg+,
+                                        on a transparent layer rather than the full dark overlay, so the preview stays visible.
                                         The hover fade is CSS (`hover:`) rather than framer-motion's
                                         whileHover: framer left an inline `opacity: 0` behind on
                                         pointer-leave, which beat both max-lg:opacity-100 and
                                         group-focus-within:opacity-100. */}
-                    <div className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent max-lg:items-end max-lg:justify-end transition duration-base ease-standard group-hover:scale-105">
-                      <RoundIconButton
-                        as={motion.a}
-                        size="lg"
-                        href={work.projectLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="app__work-hover-link m-4"
-                        label={t(
-                          "a11y.work_live_demo",
-                          "{{title}} – live demo (opens in a new tab)",
-                          { title: localize(work, "title", i18n.language) },
-                        )}
-                        whileInView={{ scale: [0, 1] }}
-                        viewport={{ once: true }}
-                        whileHover={{ scale: [1, 0.9] }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        <AiFillEye aria-hidden="true" />
-                      </RoundIconButton>
-                      <RoundIconButton
-                        as={motion.a}
-                        size="lg"
-                        href={work.codeLink}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="app__work-hover-link m-4 hidden"
-                        label={t(
-                          "a11y.work_source_code",
-                          "{{title}} – source code (opens in a new tab)",
-                          { title: localize(work, "title", i18n.language) },
-                        )}
-                        whileInView={{ scale: [0, 1] }}
-                        viewport={{ once: true }}
-                        whileHover={{ scale: [1, 0.9] }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        <AiFillGithub aria-hidden="true" />
-                      </RoundIconButton>
+                      <div className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent transition duration-base ease-standard group-hover:scale-105">
+                        <RoundIconButton
+                          as={motion.a}
+                          size="lg"
+                          href={work.projectLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="app__work-hover-link m-4"
+                          label={t(
+                            "a11y.work_live_demo",
+                            "{{title}} – live demo (opens in a new tab)",
+                            { title: localize(work, "title", i18n.language) },
+                          )}
+                          whileInView={{ scale: [0, 1] }}
+                          viewport={{ once: true }}
+                          whileHover={{ scale: [1, 0.9] }}
+                          transition={{ duration: 0.25 }}
+                        >
+                          <HiEye aria-hidden="true" />
+                        </RoundIconButton>
+                        <RoundIconButton
+                          as={motion.a}
+                          size="lg"
+                          href={work.codeLink}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="app__work-hover-link m-4 hidden"
+                          label={t(
+                            "a11y.work_source_code",
+                            "{{title}} – source code (opens in a new tab)",
+                            { title: localize(work, "title", i18n.language) },
+                          )}
+                          whileInView={{ scale: [0, 1] }}
+                          viewport={{ once: true }}
+                          whileHover={{ scale: [1, 0.9] }}
+                          transition={{ duration: 0.25 }}
+                        >
+                          <FaGithub aria-hidden="true" />
+                        </RoundIconButton>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="p-5 xxxl:p-6">
-                  <h3 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
-                    {localize(work, "title", i18n.language)}
-                  </h3>
-                  <p className="p-text">
-                    {localize(work, "description", i18n.language)}
-                  </p>
-                  <div className="mt-3 flex items-center text-sm">
-                    <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
-                      {work.tags[0]}
-                    </span>
+                  <div className="shrink-0 p-5 xxxl:p-6">
+                    <h3 className="text-lg font-bold text-black text-left xxxl:text-xl max-sm:text-base leading-body mb-2 transition-colors duration-base ease-standard group-hover:text-secondary-dark">
+                      {localize(work, "title", i18n.language)}
+                    </h3>
+                    <p className="p-text">
+                      {localize(work, "description", i18n.language)}
+                    </p>
+                    <div className="mt-3 flex items-center text-sm">
+                      <span className="bg-secondary-light text-secondary-dark px-2 py-1 rounded-full">
+                        {work.tags[0]}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </Masonry>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+        </div>
       )}
     </>
   );

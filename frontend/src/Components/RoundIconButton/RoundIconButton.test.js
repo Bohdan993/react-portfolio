@@ -48,6 +48,21 @@ describe('RoundIconButton', () => {
         );
     });
 
+    // Measured in Chromium (Work card eye/GitHub buttons): the svg's box centre
+    // equals the button's centre on both axes. That holds because the button is
+    // a flex-centering box with no padding and the svg has an explicit size.
+    test('centres its icon: flex-centered, no padding, explicit svg size at every size', () => {
+        render(
+            <>
+                <RoundIconButton label="Medium"><Icon /></RoundIconButton>
+                <RoundIconButton label="Large" size="lg"><Icon /></RoundIconButton>
+            </>,
+        );
+
+        expect(screen.getByRole('button', { name: 'Medium' })).toHaveClass('app__flex', 'p-0', '[&>svg]:w-6', '[&>svg]:h-6');
+        expect(screen.getByRole('button', { name: 'Large' })).toHaveClass('app__flex', 'p-0', '[&>svg]:w-7', '[&>svg]:h-7');
+    });
+
     test('md is a 44px target and lg is 56px', () => {
         render(
             <>
