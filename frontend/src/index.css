@@ -425,10 +425,10 @@ html {
      (About/Skills/Work/Testimonial/Footer, plus the SiteFooter bar via the
      Footer's bottom padding) is wrapped by this element, so the visual gap
      between two sections' content is always 2 x --section-pad:
-       <768px (phones)   2.875rem/side  -> 92px   (~62% of desktop)
-       768-991px         3.4375rem/side -> 110px  (~75%)
-       >=992px           4.625rem/side  -> 148px
-     (all 15% above the earlier 80 / 96 / 128px)
+       <768px (phones)   3.125rem/side  -> 100px  (~62% of desktop)
+       768-991px         3.6875rem/side -> 118px  (~74%)
+       >=992px           5rem/side      -> 160px
+     (about 25% above the original 80 / 96 / 128px: +15%, then +8%)
      --title-gap is the matching section-title -> first-content gap (use the
      `.app__after-title` class below): 20px / 24px / 32px. The hero has no
      bottom padding, so Work.scss doubles --section-pad for that one seam. */
@@ -602,20 +602,20 @@ html {
 }
 
 :root {
-  --section-pad: 2.875rem;
+  --section-pad: 3.125rem;
   --title-gap: 1.25rem;
 }
 
 @media (min-width: 48rem) {
   :root {
-    --section-pad: 3.4375rem;
+    --section-pad: 3.6875rem;
     --title-gap: 1.5rem;
   }
 }
 
 @media (min-width: 62rem) {
   :root {
-    --section-pad: 4.625rem;
+    --section-pad: 5rem;
     --title-gap: 2rem;
   }
 }
