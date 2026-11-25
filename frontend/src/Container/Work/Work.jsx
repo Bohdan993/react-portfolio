@@ -375,8 +375,7 @@ const Work = () => {
 export default withAppWrap(
   withMotionWrap(Work, "flex-1 w-full flex-col"),
   "work",
-  // bg-surface-highlight: the mint band that marks the key sections (index.css).
-  "work-container bg-surface-highlight",
+  "work-container",
   classNames,
   HEADING_ID,
 );
