@@ -16,8 +16,8 @@
     "fields": {
       "title": "Frontend Development",
       "titleUk": "Фронтенд-розробка",
-      "description": "8+ years of responsive, pixel-perfect interfaces in HTML, Sass, JavaScript and React, with GSAP animation and mobile-first, cross-browser layouts.",
-      "descriptionUk": "Понад 8 років адаптивних інтерфейсів піксель у піксель на HTML, Sass, JavaScript і React, з анімаціями GSAP та кросбраузерною версткою mobile-first.",
+      "description": "Responsive, accessible interfaces in HTML, Sass, JavaScript and React, with GSAP animation where it helps, tested across browsers and devices.",
+      "descriptionUk": "Адаптивні, доступні інтерфейси на HTML, Sass, JavaScript і React, з анімацією GSAP там, де вона доречна, перевірені в різних браузерах і на різних пристроях.",
       "order": 2
     }
   },
@@ -38,8 +38,8 @@
     "fields": {
       "title": "Full Ownership",
       "titleUk": "Повна відповідальність",
-      "description": "20+ delivered projects, 100% Job Success on Upwork and 50+ positive client reviews — from clear estimates to launch, speed optimization and ongoing support.",
-      "descriptionUk": "20+ реалізованих проєктів, 100% Job Success на Upwork і 50+ позитивних відгуків клієнтів — від чіткої оцінки до запуску, оптимізації швидкості та підтримки.",
+      "description": "One person from the first call to launch day: a clear estimate, development, speed optimization and support after release.",
+      "descriptionUk": "Одна людина від першого дзвінка до запуску: чітка оцінка, розробка, оптимізація швидкості та підтримка після релізу.",
       "order": 4
     }
   },

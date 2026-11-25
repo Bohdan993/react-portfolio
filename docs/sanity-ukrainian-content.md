@@ -35,7 +35,7 @@ The Studio lives in `backend/` (Sanity Studio v2). Run `npm start` there to try 
 | Field | English | Ukrainian draft |
 |---|---|---|
 | title | Frontend Developer | Frontend-розробник |
-| description | 7+ years building high-performance, pixel-perfect React applications across e-commerce, SaaS, fintech, and corporate web for clients across Europe and beyond. | Понад 7 років створюю швидкі, піксель-перфект React-застосунки для e-commerce, SaaS, фінтеху та корпоративних сайтів для клієнтів з Європи та не тільки. |
+| description | 8+ years building high-performance, pixel-perfect React applications across e-commerce, SaaS, fintech, and corporate web for clients across Europe and beyond. | Понад 8 років створюю швидкі, піксель-перфект React-застосунки для e-commerce, SaaS, фінтеху та корпоративних сайтів для клієнтів з Європи та не тільки. |
 
 ### CMS & Performance (`a36169db-3d30-4f2b-8e47-05be46e64225`)
 
@@ -49,7 +49,7 @@ The Studio lives in `backend/` (Sanity Studio v2). Run `npm start` there to try 
 | Field | English | Ukrainian draft |
 |---|---|---|
 | title | Full Ownership | Повна відповідальність |
-| description | 20+ delivered projects, 100% Job Success Rate, and 50+ five-star client reviews — from initial scoping to post-launch optimization. | Понад 20 завершених проєктів, 100% Job Success Rate і понад 50 п'ятизіркових відгуків клієнтів — від первинного планування до оптимізації після запуску. |
+| description | One person from the first call to launch day: a clear estimate, development, speed optimization and support after release. | Одна людина від першого дзвінка до запуску: чітка оцінка, розробка, оптимізація швидкості та підтримка після релізу. |
 
 ---
 
