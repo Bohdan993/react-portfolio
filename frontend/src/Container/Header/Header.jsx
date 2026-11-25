@@ -3,7 +3,7 @@ import { withAppWrap } from "../../HOC";
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { FaArrowRight } from "react-icons/fa";
+import { HiArrowRight } from "react-icons/hi";
 import { RollText } from "../../Components/RollText";
 import { images } from "../../Constants";
 import { EASE_EMPHASIS } from "../../Constants/motion";
@@ -11,7 +11,13 @@ import { EASE_EMPHASIS } from "../../Constants/motion";
 import "./Header.scss";
 
 const classNames = [
-  ["circle-1", "circle-position-3", "circle-type-1", "hidden", "circle-mobile-hidden"],
+  [
+    "circle-1",
+    "circle-position-3",
+    "circle-type-1",
+    "hidden",
+    "circle-mobile-hidden",
+  ],
   ["circle-2-hero", "circle-position-2-hero", "circle-type-3"],
   ["circle-3-hero", "circle-position-1-hero", "circle-type-2"],
   ["circle-4", "circle-position-5-hero", "circle-type-5"],
@@ -136,7 +142,7 @@ const Header = () => {
                         text. */}
           <div className="max-md:order-2">
             <a
-              className="button--split btn-roll inline-flex justify-center text-center cursor-pointer no-underline font-bold m-2 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px"
+              className="button--split btn-roll inline-flex justify-center text-center cursor-pointer no-underline font-bold  transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px"
               href="#footer"
             >
               <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
@@ -146,7 +152,7 @@ const Header = () => {
                 className="btn-roll__icon inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
                 aria-hidden="true"
               >
-                <FaArrowRight />
+                <HiArrowRight />
               </span>
             </a>
           </div>

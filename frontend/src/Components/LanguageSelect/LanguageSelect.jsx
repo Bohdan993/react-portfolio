@@ -1,7 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 
-import { MdArrowDropDown, MdCheck } from "react-icons/md";
+import { HiChevronDown, HiCheck } from "react-icons/hi";
 
 import './LanguageSelect.scss';
 
@@ -138,7 +138,7 @@ const LanguageSelect = ({ menuClassName = "right-0 top-full mt-2" }) => {
           onKeyDown={handleTriggerKeyDown}
         >
           {current.label}
-          <MdArrowDropDown aria-hidden="true" className="w-5 h-5" />
+          <HiChevronDown aria-hidden="true" className="w-5 h-5" />
         </button>
         <div
           hidden={!isOpen}
@@ -164,7 +164,7 @@ const LanguageSelect = ({ menuClassName = "right-0 top-full mt-2" }) => {
                   {languageMap[item].label}
                   <span className="sr-only"> ({languageMap[item].name})</span>
                 </span>
-                {item === selected && <MdCheck aria-hidden="true" className="w-4 h-4" />}
+                {item === selected && <HiCheck aria-hidden="true" className="w-4 h-4" />}
               </li>
             ))}
           </ul>
