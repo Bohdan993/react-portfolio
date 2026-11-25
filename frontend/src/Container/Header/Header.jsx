@@ -166,7 +166,7 @@ const Header = () => {
               onClick={openSiteCheck}
               className="btn-roll inline-flex items-center justify-center gap-2 rounded-md border-2 border-secondary-dark bg-white/60 px-6 py-[calc(0.9rem-2px)] text-base font-bold text-secondary-dark cursor-pointer transition-shadow duration-base ease-standard hover:shadow-hover active:translate-y-px focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-focus-ring focus-visible:outline-offset-(--focus-ring-offset)"
             >
-              <HiOutlineClipboardCheck className="relative z-2 h-[1.25em] w-[1.25em]" aria-hidden="true" />
+              <HiOutlineClipboardCheck className="relative z-2 h-[1em] w-[1em]" aria-hidden="true" />
               <RollText>{t("header.audit_cta", "Order a site audit")}</RollText>
             </button>
           </div>

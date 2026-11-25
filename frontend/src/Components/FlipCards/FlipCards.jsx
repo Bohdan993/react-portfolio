@@ -292,11 +292,11 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     aria-controls={panelId}
                     aria-label={toggleLabel}
                     onClick={() => toggleOpen(item.id)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/50 transition-transform duration-(--duration-base) ease-standard active:scale-90"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/50 transition-transform duration-(--duration-base) ease-standard active:scale-90"
                   >
                     <HiPlus
                       aria-hidden="true"
-                      className={`h-5 w-5 text-white transition-transform duration-(--duration-base) ease-standard ${isOpen ? "rotate-45" : ""}`}
+                      className={`h-6 w-6 text-white transition-transform duration-(--duration-base) ease-standard ${isOpen ? "rotate-45" : ""}`}
                     />
                   </button>
                 </div>

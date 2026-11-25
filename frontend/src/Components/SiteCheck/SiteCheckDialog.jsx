@@ -204,7 +204,7 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
                 {BENEFITS.map(({ key, fallback }) => (
                   <li key={key} className="flex items-center gap-3 text-base font-medium text-black">
                     <span
-                      className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary-light text-secondary-dark"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary-light text-secondary-dark"
                       aria-hidden="true"
                     >
                       <HiCheck className="h-4 w-4" />
@@ -276,7 +276,7 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
                 <a
                   href={CONTACT_CHANNELS[key].href}
                   {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                  className={`group inline-flex items-center gap-2 rounded-full border border-secondary-light bg-white/90 py-1 pl-1 pr-4 text-sm font-bold text-black no-underline transition-colors duration-base ease-standard hover:border-secondary-dark hover:text-secondary-dark ${FOCUS_RING}`}
+                  className={`group inline-flex items-center gap-2 rounded-full border border-secondary-light bg-white/90 py-[5px] pl-[5px] pr-4 text-sm font-bold text-black no-underline transition-colors duration-base ease-standard hover:border-secondary-dark hover:text-secondary-dark ${FOCUS_RING}`}
                 >
                   <span
                     className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-secondary-light text-secondary-dark transition-colors duration-base ease-standard group-hover:bg-accent-200"
