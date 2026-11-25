@@ -25,6 +25,7 @@ const SECTION_IDS = ['home', 'work', 'numbers', 'about', 'skills', 'testimonial'
 const lazySection = (load, exportName) => lazy(() => load().then((module) => ({ default: module[exportName] })));
 const Work = lazySection(() => import('../../Container/Work'), 'Work');
 const FreeCheckOffer = lazySection(() => import('../FreeCheckOffer'), 'FreeCheckOffer');
+const AiOffer = lazySection(() => import('../AiOffer'), 'AiOffer');
 const Numbers = lazySection(() => import('../../Container/Numbers'), 'Numbers');
 const About = lazySection(() => import('../../Container/About'), 'About');
 const Skills = lazySection(() => import('../../Container/Skills'), 'Skills');
@@ -140,6 +141,8 @@ function App() {
               <Numbers></Numbers>
               <About></About>
               <Skills></Skills>
+              {/* AI offer banner, like the free check one above. */}
+              <AiOffer/>
               <Testimonial></Testimonial>
               <Footer></Footer>
             </Suspense>

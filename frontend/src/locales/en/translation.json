@@ -137,5 +137,12 @@
     "error_site": "Please enter a valid site address.",
     "error_contact": "Please enter a phone number, email or Telegram username.",
     "error_generic": "Something went wrong. Please try again or message me directly."
+  },
+  "ai_offer": {
+    "eyebrow": "AI for your site",
+    "lead": "Already on WordPress?",
+    "accent": "Add AI, no rebuild.",
+    "text": "I'll connect AI tools to the site you already have: an assistant that answers your customers, smarter search, help with product and page content. Your design and data stay as they are.",
+    "cta": "Ask how"
   }
 }
