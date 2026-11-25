@@ -66,7 +66,10 @@ vi.mock('../../Api/sanity', () => ({
     // object exposing .url() (never an implicit toString()).
     urlFor: vi.fn((source) => (source ? {
         url: () => 'mock-icon-url',
-        width: (w) => ({ url: () => `mock-icon-url?w=${w}` }),
+        width: (w) => ({
+            url: () => `mock-icon-url?w=${w}`,
+            format: (f) => ({ url: () => `mock-icon-url?w=${w}&fm=${f}` }),
+        }),
     } : null)),
 }));
 
@@ -92,7 +95,10 @@ beforeEach(() => {
     // exactly like client.fetch above.
     urlFor.mockImplementation((source) => (source ? {
         url: () => 'mock-url',
-        width: (w) => ({ url: () => `mock-url?w=${w}` }),
+        width: (w) => ({
+            url: () => `mock-url?w=${w}`,
+            format: (f) => ({ url: () => `mock-url?w=${w}&fm=${f}` }),
+        }),
     } : null));
 });
 
@@ -145,7 +151,8 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
         // it's kept intentionally, as a broken-image-fallback affordance.
         const images = container.querySelectorAll('img');
         expect(images).toHaveLength(1);
-        expect(images[0]).toHaveAttribute('alt', '');
+        expect(images[0].parentElement.tagName).toBe('PICTURE');
+        expect(images[0]).toHaveAttribute('alt', 'With Icon');
         expect(images[0]).toHaveAttribute('aria-hidden', 'true');
     });
 
@@ -175,6 +182,13 @@ describe('Skills - icon-less skill documents (crash regression guard)', () => {
     });
 });
 
+// The icon <img> is aria-hidden, so it is found by its alt text (the skill
+// name); a <picture>/<source> has no ARIA role, so they are reached from it.
+const getIconParts = () => {
+    const image = screen.getByAltText('With Icon');
+    return { image, picture: image.parentElement, source: image.previousElementSibling };
+};
+
 describe('Skills - skill icon accessible name and image loading', () => {
     test('each skill icon wrapper is exposed as an image named after the skill', async () => {
         await renderSkillsAndWaitForData();
@@ -185,16 +199,54 @@ describe('Skills - skill icon accessible name and image loading', () => {
         });
     });
 
-    test('the inner icon <img> is decorative, lazy-loaded and requested at 128px wide', async () => {
-        const { container } = await renderSkillsAndWaitForData();
+    test('the icon is a <picture> with the webp <source> first and the <img> fallback last', async () => {
+        await renderSkillsAndWaitForData();
 
-        const image = container.querySelector('img');
-        expect(image).toHaveAttribute('alt', '');
+        const { image, picture, source } = getIconParts();
+        expect(picture.tagName).toBe('PICTURE');
+        expect(picture.children).toHaveLength(2);
+        expect(picture).toHaveClass('contents');
+        expect(picture.firstElementChild).toBe(source);
+        expect(source.tagName).toBe('SOURCE');
+        expect(source).toHaveAttribute('type', 'image/webp');
+        expect(picture.lastElementChild).toBe(image);
+    });
+
+    test('the webp source and the fallback offer the icon at 64/128/256px wide', async () => {
+        await renderSkillsAndWaitForData();
+
+        const { image, source } = getIconParts();
+        expect(source).toHaveAttribute(
+            'srcset',
+            'mock-url?w=64&fm=webp 64w, mock-url?w=128&fm=webp 128w, mock-url?w=256&fm=webp 256w'
+        );
+        expect(image).toHaveAttribute('src', 'mock-url?w=128');
+        expect(image).toHaveAttribute('srcset', 'mock-url?w=64 64w, mock-url?w=128 128w, mock-url?w=256 256w');
+    });
+
+    // 45px by default (w-1/2 of the 90px circle), 75px from xxxl (2000px,
+    // 150px circle) and 35px below sm (576px, 70px circle).
+    test('sizes describe the icon drawn at each breakpoint', async () => {
+        await renderSkillsAndWaitForData();
+
+        const expected = '(min-width: 125rem) 75px, (min-width: 36rem) 45px, 35px';
+        const { image, source } = getIconParts();
+        expect(source).toHaveAttribute('sizes', expected);
+        expect(image).toHaveAttribute('sizes', expected);
+    });
+
+    test('the inner icon <img> is hidden from assistive tech, lazy-loaded and keeps its 45px box', async () => {
+        await renderSkillsAndWaitForData();
+
+        // alt is only a non-announced broken-image fallback: the circle's
+        // aria-label (the same skill name) is the accessible name.
+        const { image } = getIconParts();
+        expect(image).toHaveAttribute('aria-hidden', 'true');
         expect(image).toHaveAttribute('loading', 'lazy');
         expect(image).toHaveAttribute('decoding', 'async');
         expect(image).toHaveAttribute('width', '45');
         expect(image).toHaveAttribute('height', '45');
-        expect(image.getAttribute('src')).toContain('w=128');
+        expect(image).toHaveClass('w-1/2', 'h-1/2');
     });
 });
 
@@ -304,6 +356,15 @@ describe('Skills - experience accordion', () => {
 
 // Both columns used to be empty until Sanity answered, then grow to their full
 // height, pushing every section below them down.
+describe('Skills - ordering', () => {
+    test('fetches the skills sorted by their Studio "order" field', async () => {
+        render(<Skills />);
+        await screen.findByLabelText('With Icon');
+
+        expect(client.fetch).toHaveBeenCalledWith('*[_type == "skills"] | order(order asc, _createdAt asc)');
+    });
+});
+
 describe('Skills - loading placeholders (layout-shift guard)', () => {
     const neverResolves = () => new Promise(() => {});
 
@@ -322,11 +383,11 @@ describe('Skills - loading placeholders (layout-shift guard)', () => {
         render(<Skills />);
 
         const circles = screen.getAllByTestId('skill-placeholder');
-        expect(circles).toHaveLength(8);
+        expect(circles).toHaveLength(13);
         circles.forEach((circle) => {
             expect(circle).toHaveAttribute('aria-hidden', 'true');
-            // Same margins as a skill tile...
-            expect(circle).toHaveClass('m-4', 'xxxl:mx-8');
+            // No per-tile margin (the grid's gap spaces the tiles, like a loaded tile)...
+            expect(circle.className).not.toMatch(/(^|\s)(xxxl:)?m[xytblr]?-/);
             // ...and the same circle size at every breakpoint.
             expect(circle.firstElementChild).toHaveClass(
                 'rounded-full', 'w-[90px]', 'h-[90px]', 'xxxl:w-[150px]', 'xxxl:h-[150px]', 'max-sm:w-[70px]', 'max-sm:h-[70px]',
@@ -450,5 +511,21 @@ describe('Skills - icon disc styling and layout stability (class-level)', () => 
         expect(grid).toHaveClass('self-start', 'content-start');
         expect(grid.className).not.toMatch(/justify-between|justify-around|justify-evenly|content-between|content-around|content-evenly|content-stretch/);
         expect(grid.parentElement).toHaveClass('flex-row');
+    });
+
+    // The first column of discs must sit flush with the section's left edge: the
+    // spacing between tiles comes from the grid's gap, not from a margin on every
+    // tile (which pushed the first column 16px, 32px at xxxl, inward).
+    test('tile spacing comes from the grid gap, so no tile carries a margin and the first column is flush left', async () => {
+        await renderSkillsAndWaitForData();
+
+        const grid = screen.getByRole('img', { name: 'With Icon' }).closest('.flex-wrap');
+        expect(grid).toHaveClass('gap-8', 'xxxl:gap-x-16', 'justify-start', 'max-lg:justify-center');
+
+        mockSkills.forEach((skill) => {
+            const tile = screen.getByRole('img', { name: skill.name }).closest('.flex-col');
+            expect(tile.parentElement).toBe(grid);
+            expect(tile.className).not.toMatch(/(^|\s)(xxxl:)?m[xytblr]?-/);
+        });
     });
 });

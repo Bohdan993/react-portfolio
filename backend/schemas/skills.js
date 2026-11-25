@@ -21,6 +21,12 @@ export default{
               hotspot: true,
             },
         },
-        
+        {
+            name: 'order',
+            title: 'Порядок',
+            type: 'number',
+            description: 'Позиція вміння на сайті: 1 — перше.',
+        },
+
     ]
 }

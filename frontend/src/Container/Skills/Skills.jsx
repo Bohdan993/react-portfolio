@@ -6,13 +6,19 @@ import withAppWrap from "../../HOC/withAppWrap";
 import { CursorTooltip } from "../../Components/CursorTooltip";
 import { ExperienceAccordion } from "../../Components/ExperienceAccordion";
 import { SectionTitle } from "../../Components/SectionTitle";
-import { urlFor, client } from "../../Api/sanity";
+import { client } from "../../Api/sanity";
+import { Picture } from "../../Components/Picture";
 import { EASE_EMPHASIS } from "../../Constants/motion";
 import "./Skills.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = "skills-heading";
+
+// The icon is drawn 45px wide (w-1/2 of the 90px circle), 75px from xxxl
+// (2000px, 150px circle) and 35px below sm (576px, 70px circle).
+const ICON_WIDTHS = [64, 128, 256];
+const ICON_SIZES = "(min-width: 125rem) 75px, (min-width: 36rem) 45px, 35px";
 
 // Tailwind migration (Round 5b) - see Skills.scss's own header comment for
 // what's left in that file and why (only the accordion toggle button's
@@ -87,12 +93,12 @@ const parseDescriptionBullets = (description) => {
     .map((line) => (line.startsWith("- ") ? line.slice(2) : line));
 };
 
-// Loading placeholders: skill circles (same tile margins and circle size at
-// every breakpoint) and closed-accordion-height experience rows (same my-4 /
-// mb-4 rhythm), so both columns are already about their loaded height while
-// Sanity answers instead of growing and pushing the page down. The counts
+// Loading placeholders: skill circles (same circle size at every breakpoint,
+// spaced by the grid's gap like the loaded tiles) and closed-accordion-height
+// experience rows (same my-4 / mb-4 rhythm), so both columns are already about
+// their loaded height while Sanity answers instead of growing and pushing the page down. The counts
 // match the current `skills` / experience-role documents.
-const SKILL_PLACEHOLDER_COUNT = 8;
+const SKILL_PLACEHOLDER_COUNT = 13;
 const EXPERIENCE_PLACEHOLDER_COUNT = 3;
 const PLACEHOLDER_SURFACE_CLASSES = "bg-white/60 motion-safe:animate-pulse";
 
@@ -103,7 +109,6 @@ const skillPlaceholders = Array.from(
       key={index}
       data-testid="skill-placeholder"
       aria-hidden="true"
-      className="m-4 xxxl:mx-8"
     >
       <div
         className={`w-[90px] h-[90px] rounded-full ${PLACEHOLDER_SURFACE_CLASSES} xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]`}
@@ -149,7 +154,8 @@ const Skills = () => {
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const query = '*[_type == "skills"]';
+    // `order` is set per skill in Studio; _createdAt keeps unnumbered skills stable.
+    const query = '*[_type == "skills"] | order(order asc, _createdAt asc)';
     // Fix (Round 5): with only 1 experience document this went
     // unnoticed, but Sanity's default order (by _id, effectively
     // creation-order/arbitrary) doesn't guarantee the most recent role
@@ -224,7 +230,7 @@ const Skills = () => {
         <div className="flex flex-row w-full mt-[calc(var(--title-gap)-1rem)] max-lg:w-full max-lg:flex-col">
           <motion.div
             key={skills.length}
-            className="flex-1 flex flex-wrap justify-start items-start self-start content-start mr-20 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
+            className="flex-1 flex flex-wrap justify-start items-start self-start content-start gap-8 my-4 mr-20 xxxl:gap-x-16 max-lg:mr-0 max-lg:justify-center max-lg:items-center"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, amount: 0.2 }}
@@ -239,7 +245,7 @@ const Skills = () => {
                   return (
                     <motion.div
                       variants={getRevealItemVariants(shouldReduceMotion)}
-                      className="app__flex flex-col text-center m-4 transition-shadow duration-base ease-standard xxxl:mx-8"
+                      className="app__flex flex-col text-center transition-shadow duration-base ease-standard"
                       key={skill._id}
                     >
                       {/* Round 6: the name used to render as an always-visible
@@ -261,25 +267,27 @@ const Skills = () => {
                           role="img"
                           className="app__skills-icon-trigger app__flex w-[90px] h-[90px] rounded-full border border-lightGray bg-white shadow-md hover:shadow-hover xxxl:w-[150px] xxxl:h-[150px] max-sm:w-[70px] max-sm:h-[70px]"
                         >
-                          {/* aria-hidden + alt="": the accessible name lives on this
-                                    div's own aria-label (injected by CursorTooltip),
-                                    not here - a purely decorative image rather than
-                                    exposing the same name to assistive tech twice
-                                    from two different elements. width/height match
-                                    the default 45px render (w-1/2 of the 90px circle);
-                                    128px source covers the 75px xxxl size at 1.7x. */}
-                          {skill.icon && (
-                            <img
-                              aria-hidden="true"
-                              className="w-1/2 h-1/2"
-                              src={urlFor(skill.icon).width(128).url()}
-                              alt=""
-                              width={45}
-                              height={45}
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          )}
+                          {/* aria-hidden: the accessible name lives on this div's
+                                    own aria-label (injected by CursorTooltip), so the
+                                    image is hidden from assistive tech rather than
+                                    exposing the same name twice. alt carries the same
+                                    skill name only as a broken-image fallback.
+                                    width/height match the default 45px render (w-1/2
+                                    of the 90px circle). Drawn size is 45px, 75px from
+                                    xxxl and 35px below sm; the 64/128/256 candidates
+                                    give about 1.4x-3.4x of that, and Picture's `src`
+                                    is the middle 128px (the old single size). */}
+                          <Picture
+                            image={skill.icon}
+                            alt={skill.name}
+                            widths={ICON_WIDTHS}
+                            sizes={ICON_SIZES}
+                            width={45}
+                            height={45}
+                            loading="lazy"
+                            aria-hidden="true"
+                            className="w-1/2 h-1/2"
+                          />
                         </div>
                       </CursorTooltip>
                     </motion.div>
