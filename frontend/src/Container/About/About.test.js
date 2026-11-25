@@ -29,9 +29,9 @@ vi.mock('../../Components/Circles', () => ({
 }));
 
 // FlipCards' own flip mechanics are out of scope here; render just the titles
-// (plus each card's background image URL, for the image-sizing test).
+// (plus whether each card received its Sanity image, for the image-handoff test).
 vi.mock('../../Components/FlipCards', () => ({
-    FlipCards: ({ items }) => items.map((item) => <p key={item.id} data-image-url={item.imageUrl}>{item.title}</p>),
+    FlipCards: ({ items }) => items.map((item) => <p key={item.id} data-image={item.image ? JSON.stringify(item.image) : undefined} data-image-url={item.imageUrl}>{item.title}</p>),
 }));
 
 // Records the props each motion.div receives, so the tests can check the
@@ -107,17 +107,24 @@ describe('About card grid reveal', () => {
     });
 });
 
-describe('About card background images', () => {
-    test('requests each card background at a bounded width, not the full-size original', async () => {
-        client.fetch.mockResolvedValue([{ _id: 'a1', title: 'Frontend', description: 'Builds UIs', image: 'img1' }]);
-        const width = vi.fn(() => ({ url: () => 'mock-url?w=1120' }));
-        urlFor.mockReturnValue({ width, url: () => 'mock-url' });
+describe('About card images', () => {
+    test('hands each card the raw Sanity image object so the Picture component builds the sized URLs', async () => {
+        const image = { asset: { _ref: 'image-abc-2400x1792-jpg' } };
+        client.fetch.mockResolvedValue([{ _id: 'a1', title: 'Frontend', description: 'Builds UIs', image }]);
 
         render(<About />);
         const card = await screen.findByText('Frontend');
 
-        expect(width).toHaveBeenCalledWith(1120);
-        expect(card).toHaveAttribute('data-image-url', 'mock-url?w=1120');
+        expect(card).toHaveAttribute('data-image', JSON.stringify(image));
+        expect(card).not.toHaveAttribute('data-image-url');
+        expect(urlFor).not.toHaveBeenCalled();
+    });
+
+    test('passes no image for a card without one', async () => {
+        render(<About />);
+        const card = await screen.findByText('Frontend');
+
+        expect(card).not.toHaveAttribute('data-image');
     });
 });
 
@@ -134,13 +141,15 @@ describe('About loading placeholders (layout-shift guard)', () => {
         const placeholders = screen.getByTestId('about-placeholders');
         expect(placeholders).toHaveAttribute('aria-hidden', 'true');
         // Same grid as FlipCards, so each box lands where a card will.
-        expect(placeholders).toHaveClass('grid', 'w-full', 'gap-4', 'grid-cols-1', 'sm:grid-cols-2', 'lg:grid-cols-4');
+        expect(placeholders).toHaveClass('grid', 'w-full', 'gap-4', 'grid-cols-1', 'sm:grid-cols-2', 'xl:grid-cols-4');
         // No extra side inset / narrower cap: the grid fills the shared section container like every other section.
         expect(placeholders).not.toHaveClass('max-w-6xl', 'p-4', 'mx-auto');
+        // Column counts must match FlipCards' (1 / 2 / 4 from xl) or the page shifts between lg and xl.
+        expect(placeholders).not.toHaveClass('lg:grid-cols-4');
         expect(placeholders.children).toHaveLength(4);
         Array.from(placeholders.children).forEach((card) => {
-            // FlipCards' card heights: 200px stacked card below lg, h-80 / 420px flip card from lg / xxxl.
-            expect(card).toHaveClass('h-[200px]', 'lg:h-80', 'xxxl:h-[420px]', 'rounded-xl');
+            // 2:2.5 portrait boxes (capped to 20rem and centered in a single column below sm).
+            expect(card).toHaveClass('aspect-[2/2.5]', 'max-sm:mx-auto', 'max-sm:max-w-80', 'rounded-xl');
         });
     });
 

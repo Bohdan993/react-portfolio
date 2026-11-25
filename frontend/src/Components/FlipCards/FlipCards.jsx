@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { HiPlus } from "react-icons/hi";
 import { useTranslation } from "react-i18next";
 
+import { Picture } from "../Picture";
 import "./FlipCards.scss";
 
 // Adapted from a shadcn-style Next.js/TSX reference (`cards.tsx`) into this
@@ -122,7 +123,8 @@ import "./FlipCards.scss";
 // slate `--color-black`, not black. Measured with the title made transparent
 // on the real Sanity photos, worst glyph-box pixel vs white text: 50% gave
 // 3.11:1 (1280) / 2.59:1 (390); 80% gives 7.81:1 / 5.42:1.
-const TITLE_SCRIM_CLASSES = "bg-gradient-to-t from-[rgb(0_0_0/0.8)] to-transparent";
+const TITLE_SCRIM_CLASSES =
+  "bg-gradient-to-t from-[rgb(0_0_0/0.05)] to-transparent";
 
 // Description surface (back face + mobile panel). Owner decision: backdrop
 // blur is reserved for the navbar, so the 25%-white glass + blur-xl becomes
@@ -130,6 +132,25 @@ const TITLE_SCRIM_CLASSES = "bg-gradient-to-t from-[rgb(0_0_0/0.8)] to-transpare
 // background and keeps text-gray at >=4.5:1 even over the decorative green
 // circles (measured 4.68:1 worst; was 3.82:1 with the blurred glass).
 const DESCRIPTION_SURFACE_CLASSES = "bg-white/90";
+
+// Card photo (<Picture /> instead of a CSS background-image, so the browser
+// picks a WebP/size from srcset and can lazy-load it). Art is 1600x2400
+// (2:3 portrait) filling a 2:3 card, so object-cover never crops it. `sizes`
+// states the real rendered card width: desktop columns are ~276-340px
+// (up to ~400px from 2000px), the mobile card is 320px in one column (capped
+// by max-sm:max-w-80) and half the viewport in the 2-column range (<=~455px).
+// ~2x DPR therefore needs 680px (desktop) to 960px (3x phone / wide mobile
+// column); the 340-960 ladder covers 1x-3x and stays far under the 1600px
+// source.
+const PICTURE_WIDTHS = [340, 520, 680, 840, 960];
+const DESKTOP_PICTURE_SIZES = "(min-width: 2000px) 400px, 340px";
+const MOBILE_PICTURE_SIZES = "(min-width: 576px) 50vw, 320px";
+const PICTURE_CLASSES =
+  "absolute inset-0 h-full w-full object-cover object-center";
+// Desktop only: from lg to xl the face is 2.5:2 landscape and object-cover
+// crops the portrait art top and bottom, so the focal point moves up to keep
+// the top of the art in frame; from xl the face is portrait again, centered.
+const DESKTOP_PICTURE_CLASSES = `${PICTURE_CLASSES} lg:object-[center_40%] xl:object-center`;
 
 const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -143,7 +164,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   return (
     <div
       role="list"
-      className={`group/grid grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 ${className}`}
+      className={`group/grid grid w-full grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 ${className}`}
     >
       {items.map((item) => {
         const isOpen = Boolean(openIds[item.id]);
@@ -152,8 +173,12 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
         const flipButtonId = `flip-card-${item.id}-flip-trigger`;
         const backFaceId = `flip-card-${item.id}-back`;
         const toggleLabel = isOpen
-          ? t("a11y.hide_details", "Hide details about {{title}}", { title: item.title })
-          : t("a11y.show_details", "Show details about {{title}}", { title: item.title });
+          ? t("a11y.hide_details", "Hide details about {{title}}", {
+              title: item.title,
+            })
+          : t("a11y.show_details", "Show details about {{title}}", {
+              title: item.title,
+            });
 
         return (
           <div key={item.id} role="listitem" className="relative">
@@ -169,9 +194,15 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                 and the card flips on mouse hover OR while that button is
                 expanded (Enter/Space/click), instead of on :focus-within. */}
             <div
-              className={`group/card relative hidden h-80 [perspective:1200px] rounded-xl transition-[opacity,filter,transform,scale] duration-(--duration-slow) ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 lg:block xxxl:h-[420px] ${cardClassName}`}
+              className={`group/card relative hidden aspect-2.5/2 xl:aspect-2/2.5 [perspective:1200px] rounded-xl transition-[opacity,filter,transform,scale] duration-(--duration-slow) ease-standard group-hover/grid:scale-[0.97] group-hover/grid:opacity-85 hover:!scale-100 hover:!opacity-100 focus-within:!scale-100 focus-within:!opacity-100 lg:block ${cardClassName}`}
             >
-              <div className={`relative h-full w-full [transform-style:preserve-3d] transition-transform duration-(--duration-slow) ease-standard group-hover/card:[transform:rotateY(180deg)] ${isOpen ? "[transform:rotateY(180deg)]" : ""}`}>
+              <div
+                className={`relative h-full w-full [transform-style:preserve-3d] transition-transform duration-(--duration-slow) ease-standard group-hover/card:[transform:rotateY(180deg)] ${isOpen ? "[transform:rotateY(180deg)]" : ""}`}
+              >
+                {/* Both variants render an <img>, but one is always display:none
+                    (hidden / lg:hidden). loading="lazy" images in a display:none
+                    subtree are not fetched, so only the visible variant downloads,
+                    and the hidden one is out of the a11y tree (no duplicate alt). */}
                 {/* Front face: title over the item's image (if the underlying
                               Sanity document has one - the schema's `image` field is
                               optional) or, when there's no image, a solid accent
@@ -181,18 +212,25 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                               never the reference demo's arbitrary travel-photo
                               treatment. */}
                 <div
-                  className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl bg-cover bg-center shadow-overlay [backface-visibility:hidden] ${item.imageUrl ? "" : "bg-secondary-dark"}`}
-                  style={
-                    item.imageUrl
-                      ? { backgroundImage: `url(${item.imageUrl})` }
-                      : undefined
-                  }
+                  className={`absolute inset-0 flex flex-col justify-end overflow-hidden rounded-xl shadow-overlay [backface-visibility:hidden] ${item.image ? "" : "bg-secondary-dark"}`}
                 >
-                  {item.imageUrl && (
-                    <div className={`absolute inset-0 ${TITLE_SCRIM_CLASSES}`} />
+                  <Picture
+                    image={item.image}
+                    alt={item.title}
+                    widths={PICTURE_WIDTHS}
+                    sizes={DESKTOP_PICTURE_SIZES}
+                    loading="lazy"
+                    className={DESKTOP_PICTURE_CLASSES}
+                  />
+                  {item.image && (
+                    <div
+                      className={`absolute inset-0 ${TITLE_SCRIM_CLASSES}`}
+                    />
                   )}
                   <h3 className="relative p-6 text-lg font-bold text-left leading-tight text-white xxxl:text-xl max-sm:text-base">
-                    {item.title}
+                    <span className="rounded-lg p-2 bg-black/50 box-decoration-clone">
+                      {item.title}
+                    </span>
                   </h3>
                 </div>
 
@@ -230,18 +268,21 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
               className={`lg:hidden relative flex flex-col overflow-hidden rounded-xl shadow-overlay ${cardClassName}`}
             >
               <div
-                className={`relative flex flex-col justify-end overflow-hidden bg-cover bg-center min-h-[200px] ${item.imageUrl ? "" : "bg-secondary-dark"}`}
-                style={
-                  item.imageUrl
-                    ? { backgroundImage: `url(${item.imageUrl})` }
-                    : undefined
-                }
+                className={`relative flex flex-col justify-end overflow-hidden aspect-3/2 sm:aspect-2.5/3 ${item.image ? "" : "bg-secondary-dark"}`}
               >
-                {item.imageUrl && (
+                <Picture
+                  image={item.image}
+                  alt={item.title}
+                  widths={PICTURE_WIDTHS}
+                  sizes={MOBILE_PICTURE_SIZES}
+                  loading="lazy"
+                  className={PICTURE_CLASSES}
+                />
+                {item.image && (
                   <div className={`absolute inset-0 ${TITLE_SCRIM_CLASSES}`} />
                 )}
-                <div className="relative flex items-center justify-between gap-3 p-6">
-                  <h3 className="text-lg font-bold text-left leading-tight text-white max-sm:text-base">
+                <div className="relative flex items-center justify-between gap-3 p-4">
+                  <h3 className="rounded-lg p-2 bg-black/50 text-lg font-bold text-left leading-tight text-white max-sm:text-base">
                     {item.title}
                   </h3>
                   <button
@@ -251,7 +292,7 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     aria-controls={panelId}
                     aria-label={toggleLabel}
                     onClick={() => toggleOpen(item.id)}
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-white/20 transition-transform duration-(--duration-base) ease-standard active:scale-90"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/50 transition-transform duration-(--duration-base) ease-standard active:scale-90"
                   >
                     <HiPlus
                       aria-hidden="true"
