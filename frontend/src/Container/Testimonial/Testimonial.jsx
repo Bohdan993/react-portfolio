@@ -222,7 +222,8 @@ const Testimonial = () => {
 export default withAppWrap(
   withMotionWrap(Testimonial, "flex-1 w-full flex-col"),
   "testimonial",
-  "testimonial-container",
+  // bg-surface-highlight: the mint band that marks the key sections (index.css).
+  "testimonial-container bg-surface-highlight",
   classNames,
   HEADING_ID,
 );

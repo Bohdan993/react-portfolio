@@ -61,6 +61,7 @@
   /* Colors */
   --color-primary: var(--primary-color);
   --color-surface-secondary: var(--surface-secondary);
+  --color-surface-highlight: var(--surface-highlight);
   --color-secondary: var(--secondary-color);
   --color-secondary-light: var(--secondary-color-light);
   --color-secondary-dark: var(--secondary-color-dark);
@@ -182,6 +183,11 @@
   /* Ocean Breeze theme re-skin - card/tinted surfaces (Footer contact cards,
      Skills tile fallback) that need to sit apart from the page background. */
   --surface-secondary: oklch(0.951 0.025 236.824);
+  /* Full-width band behind the key sections (Portfolio, Testimonials): a pale
+     mint from the accent family, so it reads apart from the blue-white page.
+     As light as --primary-color, so text contrast holds: gray 4.55:1, black
+     9.69:1, secondary-dark 4.76:1 (AA). White cards still stand off it. */
+  --surface-highlight: oklch(0.975 0.03 163);
   /* Ocean Breeze theme re-skin - the real brand accent role in this
      codebase: Header/Navbar CTA bg, Cursor ring/dot, active nav item, active
      filter chip. */
