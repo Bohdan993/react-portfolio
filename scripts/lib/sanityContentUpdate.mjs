@@ -9,13 +9,16 @@ function checkFields(fields, where, errors) {
     return;
   }
   for (const [field, value] of Object.entries(fields)) {
-    if (typeof value !== 'string' && !Number.isFinite(value)) errors.push(`${where}: field "${field}" must be a string or a number`);
+    if (typeof value !== 'string' && !Number.isFinite(value) && !isPlainObject(value)) {
+      errors.push(`${where}: field "${field}" must be a string, a number or an object`);
+    }
   }
 }
 
 /**
  * Check that parsed JSON has the import item shape:
- * [{ id, type, fields: { field: string | number }, works?: [{ match: { name }, fields: { field: string | number } }] }].
+ * [{ id, type, fields: { field: string | number | object }, works?: [{ match: { name }, fields: { ... } }] }].
+ * A field key may be a dotted path into an object field, e.g. "image.crop".
  * Returns a list of error messages (empty when valid).
  */
 export function validateItemsShape(data) {

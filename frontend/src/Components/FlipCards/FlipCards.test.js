@@ -248,16 +248,15 @@ describe('FlipCards images', () => {
         expect(frame).not.toHaveClass('aspect-[2/3]', 'h-80', 'xxxl:h-[420px]');
     });
 
-    // Between lg and xl the face is 2.5:2 landscape, so object-cover crops the
-    // portrait art top and bottom; biasing the focal point up keeps the top art
-    // (e.g. the rocket) in frame. Every other range stays centered.
-    test('shifts only the desktop image focal point up between lg and xl, back to center from xl', () => {
+    // Each image is cropped in Sanity so its illustration sits in the middle,
+    // so every card shape (2.5:2, 2:2.5, 3:2, 2.5:3) just centers it.
+    test('centers the image at every breakpoint, desktop and mobile', () => {
         const { container } = render(<FlipCards items={ITEMS_WITH_IMAGE} />);
 
-        const [desktopImg, mobileImg] = container.querySelectorAll('picture > img');
-        expect(desktopImg).toHaveClass('object-center', 'lg:object-[center_40%]', 'xl:object-center');
-        expect(mobileImg).toHaveClass('object-center');
-        expect(mobileImg).not.toHaveClass('lg:object-[center_40%]', 'xl:object-center');
+        for (const img of container.querySelectorAll('picture > img')) {
+            expect(img).toHaveClass('object-cover', 'object-center');
+            expect(img.className).not.toMatch(/(lg|xl):object-/);
+        }
     });
 });
 
@@ -301,11 +300,14 @@ describe('FlipCards mobile title panel', () => {
 });
 
 describe('FlipCards desktop title chip', () => {
-    test('uses a 50% black chip that keeps a rounded padded box on every wrapped line', () => {
+    test('uses one 50% black rounded chip around the whole title, even when it wraps', () => {
         const { container } = render(<FlipCards items={ITEMS_WITH_IMAGE} />);
 
+        // inline-block, not a per-line box (box-decoration-clone): with the
+        // tight line height the per-line boxes overlapped on a wrapped title.
         const chip = container.querySelector('[class~="group/card"] h3 > span');
-        expect(chip).toHaveClass('rounded-lg', 'p-2', 'bg-black/50', 'box-decoration-clone');
+        expect(chip).toHaveClass('inline-block', 'rounded-lg', 'p-2', 'bg-black/50');
+        expect(chip).not.toHaveClass('box-decoration-clone');
         expect(chip).not.toHaveClass('bg-black/40');
     });
 });

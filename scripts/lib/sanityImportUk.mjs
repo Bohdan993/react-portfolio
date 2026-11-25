@@ -84,7 +84,10 @@ export function parseMarkdown(markdown) {
   return { items, skipped };
 }
 
-/** Every field name used by the data must be declared (as `name: '<field>'`) in the schema of its type. */
+/**
+ * Every field name used by the data must be declared (as `name: '<field>'`) in the schema of its type.
+ * A dotted path ("image.crop") is checked by its top-level field ("image").
+ */
 export function validateFieldNames(items, schemaTextByType) {
   const errors = [];
   const declares = (type, field) => {
@@ -97,7 +100,7 @@ export function validateFieldNames(items, schemaTextByType) {
       continue;
     }
     for (const field of Object.keys(item.fields)) {
-      if (!declares(item.type, field)) errors.push(`${item.id}: field "${field}" is not in the ${item.type} schema`);
+      if (!declares(item.type, field.split('.')[0])) errors.push(`${item.id}: field "${field}" is not in the ${item.type} schema`);
     }
     for (const work of item.works || []) {
       for (const field of Object.keys(work.fields)) {
@@ -108,11 +111,20 @@ export function validateFieldNames(items, schemaTextByType) {
   return errors;
 }
 
-const isFilled = (value) => Number.isFinite(value) || (typeof value === 'string' && value.trim() !== '');
+const isPlainObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const isFilled = (value) =>
+  Number.isFinite(value) || isPlainObject(value) || (typeof value === 'string' && value.trim() !== '');
+
+// Strings and numbers compare by value; objects (e.g. an image crop) by content.
+const isSameValue = (a, b) => a === b || (isPlainObject(a) && isPlainObject(b) && JSON.stringify(a) === JSON.stringify(b));
+
+// "image.crop" -> doc.image.crop (undefined when any step is missing).
+const getPath = (doc, path) => path.split('.').reduce((value, key) => (value == null ? undefined : value[key]), doc);
 
 function planField({ path, field, current, next, overwrite }) {
   let action = 'set';
-  if (current === next) action = 'unchanged';
+  if (isSameValue(current, next)) action = 'unchanged';
   else if (isFilled(current) && !overwrite) action = 'skip-existing';
   return { path, field, current: current ?? '', next, action };
 }
@@ -128,7 +140,7 @@ export function buildDocPlan(item, doc, { overwrite = false } = {}) {
 
   const rows = [];
   for (const [field, next] of Object.entries(item.fields)) {
-    rows.push(planField({ path: field, field, current: doc[field], next, overwrite }));
+    rows.push(planField({ path: field, field, current: getPath(doc, field), next, overwrite }));
   }
   for (const work of item.works || []) {
     const index = (doc.works || []).findIndex((entry) => entry && entry.name === work.match.name);
@@ -178,8 +190,9 @@ export function parseArgs(argv) {
 
 const MAX_CELL_LENGTH = 60;
 
-const truncate = (text) => {
-  const single = String(text).replace(/\n/g, '\\n');
+const truncate = (value) => {
+  const text = isPlainObject(value) ? JSON.stringify(value) : String(value);
+  const single = text.replace(/\n/g, '\\n');
   return single.length > MAX_CELL_LENGTH ? `${single.slice(0, MAX_CELL_LENGTH - 3)}...` : single;
 };
 

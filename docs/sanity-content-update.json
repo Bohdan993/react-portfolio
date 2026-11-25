@@ -7,7 +7,14 @@
       "titleUk": "Кастомний WordPress",
       "description": "Custom themes, ACF Flexible Content, Gutenberg blocks, custom post types and WooCommerce — built from Figma, pixel-perfect and easy for you to edit.",
       "descriptionUk": "Кастомні теми, ACF Flexible Content, Gutenberg-блоки, власні типи записів і WooCommerce — за макетами з Figma, піксель у піксель і зручно для редагування.",
-      "order": 1
+      "order": 1,
+      "image.crop": {
+        "_type": "sanity.imageCrop",
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0.18
+      }
     }
   },
   {
@@ -18,7 +25,14 @@
       "titleUk": "Фронтенд-розробка",
       "description": "Responsive, accessible interfaces in HTML, Sass, JavaScript and React, with GSAP animation where it helps, tested across browsers and devices.",
       "descriptionUk": "Адаптивні, доступні інтерфейси на HTML, Sass, JavaScript і React, з анімацією GSAP там, де вона доречна, перевірені в різних браузерах і на різних пристроях.",
-      "order": 2
+      "order": 2,
+      "image.crop": {
+        "_type": "sanity.imageCrop",
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0.095
+      }
     }
   },
   {
@@ -29,7 +43,14 @@
       "titleUk": "API та інтеграції",
       "description": "REST APIs with Node.js and Express, plus CRM, payment, form and third-party integrations for functionality that goes beyond off-the-shelf plugins.",
       "descriptionUk": "REST API на Node.js і Express, інтеграції з CRM, платіжними системами, формами та сторонніми сервісами — функціональність, якої не дають готові плагіни.",
-      "order": 3
+      "order": 3,
+      "image.crop": {
+        "_type": "sanity.imageCrop",
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0.075
+      }
     }
   },
   {
@@ -40,7 +61,14 @@
       "titleUk": "Повна відповідальність",
       "description": "One person from the first call to launch day: a clear estimate, development, speed optimization and support after release.",
       "descriptionUk": "Одна людина від першого дзвінка до запуску: чітка оцінка, розробка, оптимізація швидкості та підтримка після релізу.",
-      "order": 4
+      "order": 4,
+      "image.crop": {
+        "_type": "sanity.imageCrop",
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "bottom": 0.188
+      }
     }
   },
   {

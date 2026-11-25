@@ -77,7 +77,7 @@ describe('buildPlan with the content update', () => {
     test('skips filled English fields without --overwrite and still sets the empty Uk fields', () => {
         const [rolePlan, aboutPlan] = buildPlan([roleRename, about], docs);
         expect(Object.keys(rolePlan.set)).toEqual(['yearUk', 'works[_key=="k1"].nameUk', 'works[_key=="k1"].descriptionUk']);
-        expect(Object.keys(aboutPlan.set)).toEqual(['titleUk', 'descriptionUk', 'order']);
+        expect(Object.keys(aboutPlan.set)).toEqual(['titleUk', 'descriptionUk', 'order', 'image.crop']);
         const skipped = aboutPlan.rows.filter((row) => row.action === 'skip-existing').map((row) => row.field);
         expect(skipped).toEqual(['title', 'description']);
     });
@@ -88,6 +88,44 @@ describe('buildPlan with the content update', () => {
             buildPlan([about], { [about.id]: doc }, options)[0].rows.find((row) => row.field === 'order');
         expect(orderRow().action).toBe('skip-existing');
         expect(orderRow({ overwrite: true }).action).toBe('set');
+    });
+});
+
+describe('about card image crops', () => {
+    const crop = (bottom) => ({ _type: 'sanity.imageCrop', top: 0, left: 0, right: 0, bottom });
+    const about = itemById('a36169db-3d30-4f2b-8e47-05be46e64225');
+    const docWith = (image) => ({ _id: about.id, _type: 'abouts', image });
+    const cropRow = (doc, options) =>
+        buildPlan([about], { [about.id]: doc }, options)[0].rows.find((row) => row.field === 'image.crop');
+
+    test('every about card trims only the bottom of its image', () => {
+        for (const entry of data.filter((item) => item.type === 'abouts')) {
+            const { top, left, right, bottom } = entry.fields['image.crop'];
+            expect([top, left, right]).toEqual([0, 0, 0]);
+            expect(bottom).toBeGreaterThan(0);
+            expect(bottom).toBeLessThan(0.25);
+        }
+    });
+
+    test('sets the crop into the existing image (dotted path) when the image has none', () => {
+        const row = cropRow(docWith({ _type: 'image', asset: { _ref: 'image-x' } }));
+        expect(row).toMatchObject({ path: 'image.crop', action: 'set' });
+    });
+
+    test('an identical crop already in Sanity is "unchanged"', () => {
+        const row = cropRow(docWith({ _type: 'image', crop: { ...about.fields['image.crop'] } }));
+        expect(row.action).toBe('unchanged');
+    });
+
+    test('a different existing crop is kept unless --overwrite', () => {
+        const doc = docWith({ _type: 'image', crop: crop(0.5) });
+        expect(cropRow(doc).action).toBe('skip-existing');
+        expect(cropRow(doc, { overwrite: true }).action).toBe('set');
+    });
+
+    test('checks a dotted field against its top-level schema field', () => {
+        expect(validateFieldNames([{ id: 'a', type: 'abouts', fields: { 'image.crop': crop(0.1) } }], readSchemas())).toEqual([]);
+        expect(validateFieldNames([{ id: 'a', type: 'abouts', fields: { 'picture.crop': crop(0.1) } }], readSchemas())).toHaveLength(1);
     });
 });
 
@@ -117,7 +155,12 @@ describe('validateItemsShape', () => {
 
     test('rejects field values that are neither strings nor finite numbers', () => {
         expect(validateItemsShape([{ ...valid, fields: { title: ['x'] } }])).toHaveLength(1);
+        expect(validateItemsShape([{ ...valid, fields: { title: null } }])).toHaveLength(1);
         expect(validateItemsShape([{ ...valid, fields: { order: Number.NaN } }])).toHaveLength(1);
+    });
+
+    test('accepts an object field such as an image crop', () => {
+        expect(validateItemsShape([{ ...valid, fields: { 'image.crop': { bottom: 0.1 } } }])).toEqual([]);
     });
 
     test('accepts a number field such as order', () => {

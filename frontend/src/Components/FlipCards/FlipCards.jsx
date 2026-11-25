@@ -135,7 +135,7 @@ const DESCRIPTION_SURFACE_CLASSES = "bg-white/90";
 
 // Card photo (<Picture /> instead of a CSS background-image, so the browser
 // picks a WebP/size from srcset and can lazy-load it). Art is 1600x2400
-// (2:3 portrait) filling a 2:3 card, so object-cover never crops it. `sizes`
+// (2:3 portrait, minus the Sanity crop) filling the card with object-cover. `sizes`
 // states the real rendered card width: desktop columns are ~276-340px
 // (up to ~400px from 2000px), the mobile card is 320px in one column (capped
 // by max-sm:max-w-80) and half the viewport in the 2-column range (<=~455px).
@@ -147,10 +147,11 @@ const DESKTOP_PICTURE_SIZES = "(min-width: 2000px) 400px, 340px";
 const MOBILE_PICTURE_SIZES = "(min-width: 576px) 50vw, 320px";
 const PICTURE_CLASSES =
   "absolute inset-0 h-full w-full object-cover object-center";
-// Desktop only: from lg to xl the face is 2.5:2 landscape and object-cover
-// crops the portrait art top and bottom, so the focal point moves up to keep
-// the top of the art in frame; from xl the face is portrait again, centered.
-const DESKTOP_PICTURE_CLASSES = `${PICTURE_CLASSES} lg:object-[center_40%] xl:object-center`;
+// Centered at every breakpoint: each About image is cropped in Sanity
+// (image.crop, docs/sanity-content-update.json) so its illustration sits in
+// the middle of the image, so object-cover's centered crop centers it in any
+// card shape. (Replaces a lg-xl `object-[center_40%]` nudge.)
+const DESKTOP_PICTURE_CLASSES = PICTURE_CLASSES;
 
 const FlipCards = ({ items, className = "", cardClassName = "" }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -228,7 +229,9 @@ const FlipCards = ({ items, className = "", cardClassName = "" }) => {
                     />
                   )}
                   <h3 className="relative p-6 text-lg font-bold text-left leading-tight text-white xxxl:text-xl max-sm:text-base">
-                    <span className="rounded-lg p-2 bg-black/50 box-decoration-clone">
+                    {/* inline-block: one pill around a title that wraps (e.g. UK
+                        "Повна відповідальність"), not an overlapping pill per line. */}
+                    <span className="inline-block rounded-lg p-2 bg-black/50">
                       {item.title}
                     </span>
                   </h3>

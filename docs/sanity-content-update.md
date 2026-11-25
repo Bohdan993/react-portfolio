@@ -4,7 +4,7 @@
 
 What it changes:
 
-- **abouts**: `title`, `titleUk`, `description`, `descriptionUk` for all four cards, plus `order` (1–4: Custom WordPress, Frontend Development, APIs & Integrations, Full Ownership), which the site sorts the cards by.
+- **abouts**: `title`, `titleUk`, `description`, `descriptionUk` for all four cards, plus `order` (1–4: Custom WordPress, Frontend Development, APIs & Integrations, Full Ownership), which the site sorts the cards by. Also `image.crop` per card: it trims the bottom of each image so its illustration sits exactly in the middle of the card (measured from the illustration's extent; the site centres the cropped image at every card shape). Already-applied fields show as `unchanged`, so a plain `--apply` (no `--overwrite`) writes only the crops.
 - **works** `cbf13aa6-…`: `title` and `description` ("Modert" typo fixed to "Modern"). Its Ukrainian fields still come from `docs/sanity-ukrainian-content.md`.
 - **experiences**: `yearUk` on the document. Each role is matched by its **current** English name (`works[].match.name`) and gets `name` (only when it changes), `nameUk`, `description` and `descriptionUk`. The English `year` and `company` are not touched.
 
