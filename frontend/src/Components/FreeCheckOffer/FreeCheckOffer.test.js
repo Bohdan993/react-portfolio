@@ -1,132 +1,36 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
-// Returns the English fallback, so assertions read like the real UI.
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({ t: (key, fallback) => fallback ?? key }),
 }));
 
 // eslint-disable-next-line import/first
+import { SiteCheckProvider } from '../SiteCheck';
+// eslint-disable-next-line import/first
 import { FreeCheckOffer } from '.';
 
-// jsdom has no showModal()/close(); a minimal stand-in with the same open
-// attribute and close event.
 beforeAll(() => {
     HTMLDialogElement.prototype.showModal = function showModal() {
         this.setAttribute('open', '');
     };
-    HTMLDialogElement.prototype.close = function close() {
-        this.removeAttribute('open');
-        this.dispatchEvent(new Event('close'));
-    };
 });
-
-beforeEach(() => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve({ success: true }) });
-});
-
-afterEach(() => {
-    delete global.fetch;
-});
-
-const openDialog = () => {
-    render(<FreeCheckOffer />);
-    fireEvent.click(screen.getByRole('button', { name: 'Book it' }));
-    return document.querySelector('dialog');
-};
-
-const fill = ({ siteUrl = '', contact = '' }) => {
-    fireEvent.change(screen.getByLabelText('Site URL'), { target: { value: siteUrl } });
-    fireEvent.change(screen.getByLabelText('Phone, email or Telegram'), { target: { value: contact } });
-};
-
-const send = () => fireEvent.click(screen.getByRole('button', { name: 'Send' }));
 
 describe('FreeCheckOffer', () => {
-    test('shows the offer and opens the request dialog from "Book it"', () => {
-        const dialog = openDialog();
-
-        expect(screen.getByRole('complementary')).toHaveTextContent("Free 15-minute site check");
-        expect(dialog).toHaveAttribute('open');
-        expect(dialog).toHaveAccessibleName('Get a free site check');
-        expect(screen.getByLabelText('Site URL')).toHaveFocus();
-    });
-
-    test('does not take focus while the dialog is closed', () => {
+    test('shows the offer as a labelled complementary banner', () => {
         render(<FreeCheckOffer />);
 
-        expect(document.body).toHaveFocus();
+        expect(screen.getByRole('complementary')).toHaveAccessibleName(
+            "Free 15-minute site check: I'll tell you exactly what's slowing your site down.",
+        );
     });
 
-    test('sends a trimmed audit request and shows the thank-you message', async () => {
-        openDialog();
-        fill({ siteUrl: '  myshop.com ', contact: ' @shop_owner ' });
-        send();
+    test('"Book it" opens the shared site audit dialog', () => {
+        render(<SiteCheckProvider><FreeCheckOffer /></SiteCheckProvider>);
 
-        expect(await screen.findByRole('status')).toHaveTextContent("Thank you!");
-        expect(global.fetch).toHaveBeenCalledWith('/api/contact', expect.objectContaining({ method: 'POST' }));
-        expect(JSON.parse(global.fetch.mock.calls[0][1].body)).toEqual({
-            kind: 'audit',
-            siteUrl: 'myshop.com',
-            contact: '@shop_owner',
-        });
-    });
-
-    test.each([
-        ['an empty form', {}, 'Site URL', 'Please enter your site address and how to reach you.'],
-        ['a site without a domain', { siteUrl: 'myshop', contact: 'a@b.co' }, 'Site URL', 'Please enter a valid site address.'],
-        ['an unreachable contact', { siteUrl: 'myshop.com', contact: 'call me' }, 'Phone, email or Telegram', 'Please enter a phone number, email or Telegram username.'],
-    ])('blocks %s with a message on the right field and sends nothing', (_label, values, fieldLabel, message) => {
-        openDialog();
-        fill(values);
-        send();
-
-        expect(screen.getByText(message)).toBeInTheDocument();
-        expect(screen.getByLabelText(fieldLabel)).toHaveAttribute('aria-invalid', 'true');
-        expect(screen.getByLabelText(fieldLabel)).toHaveAccessibleDescription(message);
-        expect(global.fetch).not.toHaveBeenCalled();
-    });
-
-    test('keeps the form and shows an error when the request is not delivered', async () => {
-        global.fetch.mockResolvedValue({ ok: false, json: () => Promise.resolve({ success: false }) });
-        openDialog();
-        fill({ siteUrl: 'myshop.com', contact: '+380 97 000 0000' });
-        send();
-
-        expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
-        expect(screen.getByLabelText('Site URL')).toHaveValue('myshop.com');
-        expect(screen.queryByRole('status')).not.toBeInTheDocument();
-    });
-
-    test('starts with an empty form when reopened after a sent request', async () => {
-        const dialog = openDialog();
-        fill({ siteUrl: 'myshop.com', contact: 'owner@myshop.com' });
-        send();
-        await screen.findByRole('status');
-
-        fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-        expect(dialog).not.toHaveAttribute('open');
         fireEvent.click(screen.getByRole('button', { name: 'Book it' }));
 
-        await waitFor(() => expect(screen.getByLabelText('Site URL')).toHaveValue(''));
-    });
-
-    test('closes on a backdrop click but not on a click inside', () => {
-        const dialog = openDialog();
-
-        fireEvent.click(screen.getByLabelText('Site URL'));
-        expect(dialog).toHaveAttribute('open');
-        fireEvent.click(dialog);
-        expect(dialog).not.toHaveAttribute('open');
-    });
-
-    test('links straight to Telegram, Viber, phone and email', () => {
-        openDialog();
-
-        expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', 'https://t.me/bohdan193');
-        expect(screen.getByRole('link', { name: 'Viber' })).toHaveAttribute('href', 'viber://chat?number=%2B380974140212');
-        expect(screen.getByRole('link', { name: 'Phone' })).toHaveAttribute('href', 'tel:+380974140212');
-        expect(screen.getByRole('link', { name: 'Email' })).toHaveAttribute('href', 'mailto:bohdan1trush@gmail.com');
+        expect(document.querySelector('dialog')).toHaveAttribute('open');
     });
 });

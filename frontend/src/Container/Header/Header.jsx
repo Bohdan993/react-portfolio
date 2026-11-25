@@ -3,8 +3,9 @@ import { withAppWrap } from "../../HOC";
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { HiArrowRight } from "react-icons/hi";
+import { HiArrowRight, HiOutlineClipboardCheck } from "react-icons/hi";
 import { RollText } from "../../Components/RollText";
+import { useOpenSiteCheck } from "../../Components/SiteCheck";
 import { images } from "../../Constants";
 import { EASE_EMPHASIS } from "../../Constants/motion";
 
@@ -31,6 +32,7 @@ const Header = () => {
   // animation at all when the user prefers reduced motion.
   const shouldReduceMotion = useReducedMotion();
   const { t, i18n } = useTranslation();
+  const openSiteCheck = useOpenSiteCheck();
   // EN reads naturally as "A {role} from {location}" (matches the reference
   // screenshot's "A Creative Designer From New York" pattern) using the
   // existing hero_headline_line1/2 + hero_location keys verbatim. Simple
@@ -140,7 +142,7 @@ const Header = () => {
                         plain `.button` usages are unaffected. Icon is decorative only -
                         the link's accessible name still comes from the visible label
                         text. */}
-          <div className="max-md:order-2">
+          <div className="flex flex-wrap gap-3 max-md:order-2 max-md:justify-center">
             <a
               className="button--split btn-roll inline-flex justify-center text-center cursor-pointer no-underline font-bold  transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px"
               href="#footer"
@@ -155,6 +157,18 @@ const Header = () => {
                 <HiArrowRight />
               </span>
             </a>
+            {/* Secondary CTA: outlined, so "Let's talk" stays the main
+                action. Same height as the split button (2px border +
+                0.9rem - 2px padding). Opens the shared site audit dialog. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={openSiteCheck}
+              className="btn-roll inline-flex items-center justify-center gap-2 rounded-md border-2 border-secondary-dark bg-white/60 px-6 py-[calc(0.9rem-2px)] text-base font-bold text-secondary-dark cursor-pointer transition-shadow duration-base ease-standard hover:shadow-hover active:translate-y-px focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-focus-ring focus-visible:outline-offset-(--focus-ring-offset)"
+            >
+              <HiOutlineClipboardCheck className="relative z-2 h-[1.25em] w-[1.25em]" aria-hidden="true" />
+              <RollText>{t("header.audit_cta", "Order a site audit")}</RollText>
+            </button>
           </div>
         </motion.div>
         {/* <div

@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 // Records every t() call as [key, defaultValue] and echoes the key, so a
 // rendered key proves the text went through t() (plain array, not vi.fn,
@@ -50,6 +50,15 @@ vi.mock('framer-motion', () => {
 import { useReducedMotion } from 'framer-motion';
 // eslint-disable-next-line import/first
 import Header from './Header';
+// eslint-disable-next-line import/first
+import { SiteCheckProvider } from '../../Components/SiteCheck';
+
+// jsdom has no showModal().
+beforeAll(() => {
+    HTMLDialogElement.prototype.showModal = function showModal() {
+        this.setAttribute('open', '');
+    };
+});
 
 // Share of the element's own area that must be on screen before framer-motion
 // fires `whileInView` (its `amount` option; "some" - the default - means any
@@ -135,6 +144,18 @@ describe('Header hero copy translation', () => {
 
         expect(getByRole('link', { name: 'header.cta' })).toHaveAttribute('href', '#footer');
         expect(tCalls).toContainEqual(['header.cta', "Let's talk"]);
+    });
+
+    test('has a secondary "Order a site audit" button that opens the site audit dialog', () => {
+        const { getByRole } = render(<SiteCheckProvider><Header /></SiteCheckProvider>);
+
+        const button = getByRole('button', { name: 'header.audit_cta' });
+        expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+        expect(tCalls).toContainEqual(['header.audit_cta', 'Order a site audit']);
+
+        fireEvent.click(button);
+
+        expect(document.querySelector('dialog')).toHaveAttribute('open');
     });
 
     test('gives the portrait a translated, descriptive alt text', () => {

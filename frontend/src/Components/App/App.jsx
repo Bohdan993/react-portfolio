@@ -8,6 +8,7 @@ import { Navigation } from '../Navigation';
 import { ScrollProgress } from '../ScrollProgress';
 import { Cursor } from '../Cursor';
 import { SiteFooter } from '../SiteFooter';
+import { SiteCheckProvider } from '../SiteCheck';
 import { MotionConfig } from 'framer-motion';
 
 // Must match the idName passed to each Container's withAppWrap(...) call, AND
@@ -104,6 +105,10 @@ function App() {
             (background-color/font-family/overflow), this file's only
             consumer of it. */}
         <div className="bg-primary font-base overflow-hidden">
+          {/* Renders the one "Order a site audit" dialog (after the page
+              content) and lets the hero button and the free-check banner
+              open it. */}
+          <SiteCheckProvider>
           {/* Skip link (WCAG 2.4.1): first focusable element, hidden until
               focused, then pinned above the fixed Navbar/dot-rail/Cursor
               (z-20). Its focus ring mirrors styles/_focus.scss's mixin via
@@ -140,6 +145,7 @@ function App() {
             </Suspense>
           </main>
           <SiteFooter/>
+          </SiteCheckProvider>
         </div>
       </MotionConfig>
     </ErrorBoundary>
