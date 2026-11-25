@@ -18,6 +18,21 @@ vi.mock('react-i18next', () => ({
 // eslint-disable-next-line import/first
 import Navigation from './Navigation';
 
+describe('Navigation section dots - order', () => {
+    test('the numbers dot sits between the portfolio and about dots', () => {
+        render(<Navigation active="home" />);
+
+        const hrefs = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+        expect(hrefs).toEqual(['#home', '#work', '#numbers', '#about', '#skills', '#testimonial', '#footer']);
+    });
+
+    test('highlights the numbers dot when it is the active section', () => {
+        render(<Navigation active="numbers" />);
+
+        expect(screen.getByRole('link', { name: /in numbers/i })).toHaveAttribute('aria-current', 'location');
+    });
+});
+
 describe('Navigation section dots - accessibility', () => {
     test('the dot rail is a navigation landmark with an accessible name', () => {
         render(<Navigation active="home" />);
@@ -31,7 +46,7 @@ describe('Navigation section dots - accessibility', () => {
         render(<Navigation active="home" />);
 
         const links = screen.getAllByRole('link');
-        expect(links).toHaveLength(6);
+        expect(links).toHaveLength(7);
         links.forEach((link) => {
             expect(link).toHaveAccessibleName();
         });
@@ -44,6 +59,7 @@ describe('Navigation section dots - accessibility', () => {
         render(<Navigation active="home" />);
 
         expect(screen.getByRole('link', { name: /portfolio/i })).toHaveAttribute('href', '#work');
+        expect(screen.getByRole('link', { name: /in numbers/i })).toHaveAttribute('href', '#numbers');
         expect(screen.getByRole('link', { name: /contacts/i })).toHaveAttribute('href', '#footer');
     });
 

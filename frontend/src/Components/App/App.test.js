@@ -61,6 +61,7 @@ const { mockSection } = vi.hoisted(() => ({
 
 vi.mock('../../Container/Header', mockSection('Header', 'home', { hasLink: true }));
 vi.mock('../../Container/Work', mockSection('Work', 'work', { loadDelayMs: 30 }));
+vi.mock('../../Container/Numbers', mockSection('Numbers', 'numbers', { loadDelayMs: 30 }));
 vi.mock('../../Container/About', mockSection('About', 'about', { loadDelayMs: 30 }));
 vi.mock('../../Container/Skills', mockSection('Skills', 'skills', { loadDelayMs: 30 }));
 vi.mock('../../Container/Testimonial', mockSection('Testimonial', 'testimonial', { loadDelayMs: 30 }));
@@ -74,7 +75,7 @@ vi.mock('../Navigation', () => ({
     Navigation: () => <nav aria-label="Section navigation"><a href="#home">home</a></nav>,
 }));
 
-const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
+const SECTION_IDS = ['home', 'work', 'numbers', 'about', 'skills', 'testimonial', 'footer'];
 
 let observedElements;
 let App;
@@ -190,7 +191,7 @@ describe('App lazy-loaded sections', () => {
         render(<App />);
 
         expect(screen.getByRole('heading', { name: 'Header heading' })).toBeInTheDocument();
-        for (const name of ['Work', 'About', 'Skills', 'Testimonial', 'Footer']) {
+        for (const name of ['Work', 'Numbers', 'About', 'Skills', 'Testimonial', 'Footer']) {
             // eslint-disable-next-line no-await-in-loop
             expect(await screen.findByRole('heading', { name: `${name} heading` })).toBeInTheDocument();
         }

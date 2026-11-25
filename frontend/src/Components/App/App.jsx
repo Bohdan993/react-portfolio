@@ -11,11 +11,11 @@ import { SiteFooter } from '../SiteFooter';
 import { MotionConfig } from 'framer-motion';
 
 // Must match the idName passed to each Container's withAppWrap(...) call, AND
-// the actual JSX render order below (Header -> Work -> About -> Skills ->
+// the actual JSX render order below (Header -> Work -> Numbers -> About -> Skills ->
 // Testimonial -> Footer). Round 4b fix: this previously read
 // 'home, about, work, ...', out of step with the real render order, which fed
 // Navigation.jsx's scroll-spy dots a non-monotonic sequence.
-const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
+const SECTION_IDS = ['home', 'work', 'numbers', 'about', 'skills', 'testimonial', 'footer'];
 
 // Below-the-fold sections are code-split out of the initial bundle (the hero,
 // Header, stays eager): they - and the Sanity client only they use - load
@@ -23,6 +23,7 @@ const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer']
 // named component, so map it onto the `default` React.lazy expects.
 const lazySection = (load, exportName) => lazy(() => load().then((module) => ({ default: module[exportName] })));
 const Work = lazySection(() => import('../../Container/Work'), 'Work');
+const Numbers = lazySection(() => import('../../Container/Numbers'), 'Numbers');
 const About = lazySection(() => import('../../Container/About'), 'About');
 const Skills = lazySection(() => import('../../Container/Skills'), 'Skills');
 const Testimonial = lazySection(() => import('../../Container/Testimonial'), 'Testimonial');
@@ -127,6 +128,7 @@ function App() {
             <Header></Header>
             <Suspense fallback={<div className="min-h-screen"/>}>
               <Work></Work>
+              <Numbers></Numbers>
               <About></About>
               <Skills></Skills>
               <Testimonial></Testimonial>

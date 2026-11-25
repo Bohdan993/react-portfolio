@@ -2,12 +2,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import './Navigation.scss';
 
-// Must match App.jsx's actual render order (Header -> Work -> About -> Skills
+// Must match App.jsx's actual render order (Header -> Work -> Numbers -> About -> Skills
 // -> Testimonial -> Footer) and its SECTION_IDS constant, so scrolling down
 // lights dots in a strictly increasing sequence (Round 4b fix - this list
 // previously read 'home, about, work, ...', out of step with the real DOM
 // order, causing the active dot to jump backward mid-scroll).
-const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer'];
+const SECTION_IDS = ['home', 'work', 'numbers', 'about', 'skills', 'testimonial', 'footer'];
 
 // Readable section names for the dots' accessible names (WCAG 2.4.4/4.1.2),
 // reusing the Navbar's own translated labels for the same section ids;
@@ -15,6 +15,7 @@ const SECTION_IDS = ['home', 'work', 'about', 'skills', 'testimonial', 'footer']
 const getSectionName = (t, id) => ({
     home: t('home'),
     work: t('portfolio'),
+    numbers: t('numbers.eyebrow', 'In numbers'),
     about: t('about'),
     skills: t('skills'),
     testimonial: t('a11y.section_testimonials', 'Testimonials'),

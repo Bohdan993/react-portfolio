@@ -1,6 +1,6 @@
 import React from 'react';
 import '@testing-library/jest-dom';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 let mockTranslations = {};
@@ -354,6 +354,111 @@ describe('Navbar language switcher in the mobile drawer', () => {
     });
 });
 
+describe('Navbar desktop links scroller', () => {
+    const getDesktopList = (container) => container.querySelector('ul.app__navbar-links');
+
+    test('the list is a shrinkable, width-limited, centered region that never pushes the logo or language select out', () => {
+        const { container } = render(<Navbar />);
+
+        const list = getDesktopList(container);
+        expect(list).toHaveClass('min-w-0', 'flex-1', 'mx-auto');
+        expect(list.className).toMatch(/(^|\s)max-w-\[[^\]]+\]/);
+    });
+
+    test('the list scrolls horizontally with the scrollbar hidden in every engine', () => {
+        const { container } = render(<Navbar />);
+
+        const list = getDesktopList(container);
+        expect(list).toHaveClass(
+            'overflow-x-auto',
+            'overflow-y-hidden',
+            '[scrollbar-width:none]',
+            '[&::-webkit-scrollbar]:hidden',
+        );
+    });
+
+    test('overflowing content keeps its first and last link reachable (auto margins, not justify-center)', () => {
+        const { container } = render(<Navbar />);
+
+        const list = getDesktopList(container);
+        expect(list).not.toHaveClass('justify-center');
+        expect(list).toHaveClass('[&>:first-child]:ml-auto', '[&>:last-child]:mr-auto');
+    });
+
+    test('items never wrap or shrink', () => {
+        const { container } = render(<Navbar />);
+
+        const items = Array.from(getDesktopList(container).children);
+        expect(items).toHaveLength(7);
+        items.forEach((item) => {
+            expect(item).toHaveClass('shrink-0');
+            expect(item.querySelector('a')).toHaveClass('whitespace-nowrap');
+        });
+    });
+
+    // Chrome does not scroll a nested scroller to a partly clipped focused
+    // child (verified in a real browser), so the list reveals it itself.
+    const mockRects = (list, link, listRect, linkRect) => {
+        list.getBoundingClientRect = () => listRect;
+        link.getBoundingClientRect = () => linkRect;
+        list.scrollBy = vi.fn();
+    };
+
+    test('focusing a link clipped on the right scrolls the list just enough to reveal it', () => {
+        const { container } = render(<Navbar />);
+        const list = getDesktopList(container);
+        const link = list.querySelector('a[href="#footer"]');
+        mockRects(list, link, { left: 100, right: 500 }, { left: 450, right: 540 });
+
+        fireEvent.focus(link);
+
+        expect(list.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 44 }));
+    });
+
+    test('focusing a link clipped on the left scrolls the list back by the hidden amount', () => {
+        const { container } = render(<Navbar />);
+        const list = getDesktopList(container);
+        const link = list.querySelector('a[href="#home"]');
+        mockRects(list, link, { left: 100, right: 500 }, { left: 60, right: 150 });
+
+        fireEvent.focus(link);
+
+        expect(list.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: -44 }));
+    });
+
+    test('focusing a fully visible link does not scroll the list', () => {
+        const { container } = render(<Navbar />);
+        const list = getDesktopList(container);
+        const link = list.querySelector('a[href="#about"]');
+        mockRects(list, link, { left: 100, right: 500 }, { left: 200, right: 300 });
+
+        fireEvent.focus(link);
+
+        expect(list.scrollBy).not.toHaveBeenCalled();
+    });
+
+    test('when the active section changes, its clipped link is scrolled into view', () => {
+        const { container, rerender } = render(<Navbar active="home" />);
+        const list = getDesktopList(container);
+        const link = list.querySelector('a[href="#footer"]');
+        mockRects(list, link, { left: 100, right: 500 }, { left: 450, right: 540 });
+
+        rerender(<Navbar active="footer" />);
+
+        expect(list.scrollBy).toHaveBeenCalledWith(expect.objectContaining({ left: 44 }));
+    });
+
+    test('the list stays desktop-only and keeps the seven links in order', () => {
+        const { container } = render(<Navbar />);
+
+        const list = getDesktopList(container);
+        expect(list).toHaveClass('max-lg:hidden');
+        expect(Array.from(list.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual([
+            '#home', '#work', '#numbers', '#about', '#skills', '#testimonial', '#footer',
+        ]);
+    });
+});
+
 describe('Navbar active-section nav pill', () => {
     // Primary desktop nav links live directly under `.app__navbar-links > li`;
     // the mobile-menu duplicate list (rendered only while toggled open) does
@@ -365,10 +470,11 @@ describe('Navbar active-section nav pill', () => {
     test.each([
         ['home', 0],
         ['work', 1],
-        ['about', 2],
-        ['skills', 3],
-        ['testimonial', 4],
-        ['footer', 5],
+        ['numbers', 2],
+        ['about', 3],
+        ['skills', 4],
+        ['testimonial', 5],
+        ['footer', 6],
     ])('marks exactly the %s link as aria-current="location" when active="%s"', (activeId, expectedIndex) => {
         const { container } = render(<Navbar active={activeId} />);
 
@@ -386,7 +492,7 @@ describe('Navbar active-section nav pill', () => {
         const dotHrefs = Array.from(container.querySelectorAll('.app__navigation a'))
             .map((link) => link.getAttribute('href'));
 
-        expect(navbarHrefs).toEqual(['#home', '#work', '#about', '#skills', '#testimonial', '#footer']);
+        expect(navbarHrefs).toEqual(['#home', '#work', '#numbers', '#about', '#skills', '#testimonial', '#footer']);
         expect(navbarHrefs).toEqual(dotHrefs);
     });
 
@@ -403,7 +509,7 @@ describe('Navbar active-section nav pill', () => {
 
         const hrefs = Array.from(dialog.querySelectorAll('a')).map((link) => link.getAttribute('href'));
 
-        expect(hrefs).toEqual(['#home', '#work', '#about', '#skills', '#testimonial', '#footer']);
+        expect(hrefs).toEqual(['#home', '#work', '#numbers', '#about', '#skills', '#testimonial', '#footer']);
     });
 
     test('both locale files define the Testimonials nav label', () => {

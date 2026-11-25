@@ -21,6 +21,20 @@ const variants = {
   }),
 };
 
+// Scrolls the desktop links list horizontally by the amount `link` is clipped.
+// Chrome does not do this itself for a partly clipped focused child, and the
+// manual scrollBy (unlike scrollIntoView) can never scroll the page.
+const REVEAL_MARGIN_PX = 4; // room for the focus ring, which the scroller would clip
+const revealLinkInList = (list, link, behavior) => {
+  const listRect = list.getBoundingClientRect();
+  const linkRect = link.getBoundingClientRect();
+  if (linkRect.left < listRect.left) {
+    list.scrollBy({ left: linkRect.left - listRect.left - REVEAL_MARGIN_PX, behavior });
+  } else if (linkRect.right > listRect.right) {
+    list.scrollBy({ left: linkRect.right - listRect.right + REVEAL_MARGIN_PX, behavior });
+  }
+};
+
 const MOBILE_MENU_ID = "mobile-menu-drawer";
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -40,6 +54,7 @@ const Navbar = ({ active }) => {
     () => [
       { name: t("home"), id: "home" },
       { name: t("portfolio"), id: "work" },
+      { name: t("numbers.eyebrow", "In numbers"), id: "numbers" },
       { name: t("about"), id: "about" },
       { name: t("skills"), id: "skills" },
       { name: t("testimonials", "Testimonials"), id: "testimonial" },
@@ -50,6 +65,18 @@ const Navbar = ({ active }) => {
   const toggleRef = useRef(null);
   const drawerRef = useRef(null);
   const closeRef = useRef(null);
+  const linksRef = useRef(null);
+
+  // Keep the active section's link visible in the scrollable desktop list.
+  useEffect(() => {
+    const list = linksRef.current;
+    const activeLink = list && list.querySelector("li.active > a");
+    if (!activeLink) return;
+    const prefersReducedMotion =
+      window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    revealLinkInList(list, activeLink, prefersReducedMotion ? "auto" : "smooth");
+  }, [active]);
 
   // Modal-dialog behavior for the mobile drawer (WCAG 2.1.2 / 2.4.3). The
   // drawer is portaled to <body>, outside the app's #root, so making #root
@@ -122,7 +149,10 @@ const Navbar = ({ active }) => {
           alt={t("a11y.logo_alt", "Bohdan Trush")}
         ></img>
       </div>
-      <ul className="app__navbar-links flex-1 flex justify-center items-center list-none max-lg:hidden">
+      <ul
+        ref={linksRef}
+        onFocus={(event) => revealLinkInList(event.currentTarget, event.target, "auto")}
+        className="app__navbar-links min-w-0 flex-1 max-w-[64rem] xxxl:max-w-[90rem] mx-auto flex items-center px-1 py-1 list-none overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto max-lg:hidden">
         {menuItems.map((item) => {
           const isActive = item.id === active;
           // Underline-slide indicator (stellarnav-style, see PR
@@ -139,7 +169,7 @@ const Navbar = ({ active }) => {
           return (
             <li
               key={item.id}
-              className={`app__flex p-text mx-2 xl:mx-4 cursor-pointer${isActive ? " active" : ""}`}
+              className={`app__flex p-text shrink-0 mx-2 xl:mx-4 cursor-pointer${isActive ? " active" : ""}`}
             >
               <a
                 className="app__navbar-link relative inline-block whitespace-nowrap py-2 px-4 no-underline uppercase font-semibold text-black xxxl:py-4 xxxl:px-8"
