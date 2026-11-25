@@ -7,14 +7,19 @@ import {
 } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import DraggableTrack from "./DraggableTrack";
+import { HiUser } from "react-icons/hi";
+import Picture from "../Picture/Picture";
 
+// Avatar (below): testimonials without a photo get a default HiUser glyph in a
+// pale-accent circle instead of no avatar at all.
 // Adapted from a Next.js/TSX reference (a shadcn/motion-style
 // "Testimonial3" demo) into this project's plain-JS convention - same
 // category of adaptation as Masonry.jsx/FlipCards.jsx's own header
 // comments. Concretely:
 //   - No "use client" (meaningless outside Next.js App Router).
-//   - No next/image - a plain <img loading="lazy" width/height> instead
-//     (this project has no Next.js image optimizer).
+//   - No next/image - the shared <Picture /> component instead (a WebP
+//     <source> + <img loading="lazy" width/height> fallback, built from the
+//     Sanity image object; this project has no Next.js image optimizer).
 //   - framer-motion imported from 'framer-motion' (the dependency this repo
 //     actually has, pinned to v6.5.1), NOT the reference's 'motion/react'
 //     (a different, newer package this project doesn't - and shouldn't -
@@ -193,6 +198,34 @@ import DraggableTrack from "./DraggableTrack";
 // tween through it - matching `prefers-reduced-motion` handling everywhere
 // else `useReducedMotion()` is already read in this file (see
 // `TestimonialCard` above).
+// Author avatar shared by the desktop and mobile cards: the Sanity photo when
+// there is one, else a same-size default user glyph so the card header stays
+// balanced (several testimonials have no photo). The glyph is decorative -
+// the author's name is already rendered as text next to it.
+const Avatar = ({ item, borderClass }) =>
+  item.image ? (
+    <Picture
+      image={item.image}
+      alt={item.name}
+      widths={[96, 144]}
+      sizes="48px"
+      width={48}
+      height={48}
+      loading="lazy"
+      // Not the default `contents`: that promotes <picture>'s <source> to a
+      // flex item of the gap-4 author row, adding a 16px phantom gap before the
+      // photo. As one shrink-0 flex item it lines up with the default circle.
+      pictureClassName="shrink-0"
+      className={`w-12 h-12 rounded-full object-cover object-top border-2 ${borderClass}`}
+    />
+  ) : (
+    <div
+      className={`w-12 h-12 shrink-0 rounded-full border-2 flex items-center justify-center bg-secondary-light text-secondary-dark ${borderClass}`}
+    >
+      <HiUser aria-hidden="true" className="w-6 h-6" />
+    </div>
+  );
+
 const testimonialSlideVariants = {
   enter: ({ direction, shouldReduceMotion }) =>
     shouldReduceMotion
@@ -249,16 +282,7 @@ const TestimonialCardMobile = ({
       {item.quote}
     </p>
     <div className="flex items-center gap-4 mt-auto">
-      {item.imageUrl && (
-        <img
-          src={item.imageUrl}
-          alt={item.name}
-          width={48}
-          height={48}
-          loading="lazy"
-          className="w-12 h-12 rounded-full object-cover object-top border-2 border-black"
-        />
-      )}
+      <Avatar item={item} borderClass="border-black" />
       <div className="flex flex-col text-left">
         <span className="font-bold text-lg text-text-on-accent">
           {item.name}
@@ -408,18 +432,10 @@ const TestimonialCard = ({
         {item.quote}
       </p>
       <div className="flex items-center gap-4 mt-auto">
-        {item.imageUrl && (
-          <img
-            src={item.imageUrl}
-            alt={item.name}
-            width={48}
-            height={48}
-            loading="lazy"
-            className={`w-12 h-12 rounded-full object-cover object-top border-2 ${
-              isCenter ? "border-black" : "border-secondary"
-            }`}
-          />
-        )}
+        <Avatar
+          item={item}
+          borderClass={isCenter ? "border-black" : "border-secondary"}
+        />
         <div className="flex flex-col text-left">
           <span
             className={`font-bold text-lg ${
@@ -576,7 +592,7 @@ const TestimonialCarousel = ({
                 comment) guarantees only one card is ever mounted at a time,
                 so there's no sibling to squeeze/overlap regardless of how
                 differently-sized two consecutive quotes are. */}
-      <div className="w-full md:hidden px-4 overflow-hidden">
+      <div className="w-full md:hidden md:px-4 overflow-hidden">
         <DraggableTrack enabled={isDraggable} onNext={onNext} onPrev={onPrev}>
           <AnimatePresence
             custom={{ direction, shouldReduceMotion }}

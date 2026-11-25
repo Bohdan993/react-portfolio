@@ -1,19 +1,23 @@
-import React, {useState, useEffect, useMemo, useRef} from 'react';
-import { motion } from 'framer-motion';
-import { useTranslation } from 'react-i18next';
-import { localize } from '../../Utils/localize';
-import { withMotionWrap, withAppWrap } from '../../HOC';
-import { urlFor, client } from '../../Api/sanity';
-import { TestimonialCarousel, TestimonialNavButtons, useTestimonialCarousel } from '../../Components/TestimonialCarousel';
-import { SectionTitle } from '../../Components/SectionTitle';
-import './Testimonial.scss';
+import React, { useState, useEffect, useMemo, useRef } from "react";
+// import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+import { localize } from "../../Utils/localize";
+import { withMotionWrap, withAppWrap } from "../../HOC";
+import { client } from "../../Api/sanity";
+import {
+  TestimonialCarousel,
+  TestimonialNavButtons,
+  useTestimonialCarousel,
+} from "../../Components/TestimonialCarousel";
+import { SectionTitle } from "../../Components/SectionTitle";
+import "./Testimonial.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
-const HEADING_ID = 'testimonial-heading';
+const HEADING_ID = "testimonial-heading";
 
 // The carousel region's id, referenced by the prev/next buttons' aria-controls.
-const CAROUSEL_ID = 'testimonial-carousel';
+const CAROUSEL_ID = "testimonial-carousel";
 
 // Space reserved while the testimonials load, so the section doesn't grow
 // (and push the footer down) when the data arrives. Heights measured on the
@@ -26,8 +30,10 @@ const CAROUSEL_ID = 'testimonial-carousel';
 // + 2 x 16px margin) and side by side from sm up (the buttons lose their
 // vertical margin there: 56px below md, 72px = the h2's line box from md, and
 // 100px at xxxl where the buttons are taller than the h2).
-const PLACEHOLDER_CLASSES = 'w-full h-[403px] min-[335px]:h-[375px] min-[341px]:h-[345px] min-[377px]:h-[317px] min-[421px]:h-[289px] min-[472px]:h-[261px] min-[584px]:h-[233px] md:h-[449px]';
-const LOADING_HEADING_ROW_CLASSES = 'min-h-[124px] sm:min-h-[56px] md:min-h-[72px] xxxl:min-h-[100px]';
+const PLACEHOLDER_CLASSES =
+  "w-full h-[403px] min-[335px]:h-[375px] min-[341px]:h-[345px] min-[377px]:h-[317px] min-[421px]:h-[289px] min-[472px]:h-[261px] min-[584px]:h-[233px] md:h-[449px]";
+const LOADING_HEADING_ROW_CLASSES =
+  "min-h-[124px] sm:min-h-[56px] md:min-h-[72px] xxxl:min-h-[100px]";
 
 // Tailwind migration (step 6) - see Testimonial.scss's own header comment for
 // what's left in that file and why (only the prev/next nav buttons'
@@ -45,7 +51,7 @@ const LOADING_HEADING_ROW_CLASSES = 'min-h-[124px] sm:min-h-[56px] md:min-h-[72p
 // is a presentation-only component (like FlipCards): this file stays
 // responsible for the real Sanity data + field names (`_id`/`name`/
 // `company`/`image`/`feedback`) and maps them to the carousel's generic
-// `{id, name, role, imageUrl, quote}` item shape, exactly like About.jsx
+// `{id, name, role, image, quote}` item shape, exactly like About.jsx
 // already does for FlipCards' `{id, title, description, imageUrl}`. The
 // section heading above and the brands strip below are untouched - this
 // reference only supplies a new visual mechanism for the cards/carousel
@@ -59,75 +65,77 @@ const LOADING_HEADING_ROW_CLASSES = 'min-h-[124px] sm:min-h-[56px] md:min-h-[72p
 // Testimonial's own 3-circle, 625px-tall mobile box, which previously left a
 // large empty band across its entire upper-middle on mobile.
 const classNames = [
-    ['circle-1', 'circle-position-8-testimonial', 'circle-type-5'],
-    ['circle-3', 'circle-position-6-testimonial', 'circle-type-3'],
-    ['circle-4', 'circle-position-10', 'circle-type-2'],
-]
+  ["circle-1", "circle-position-8-testimonial", "circle-type-5"],
+  ["circle-3", "circle-position-6-testimonial", "circle-type-3"],
+  ["circle-4", "circle-position-10", "circle-type-2"],
+];
 
 const Testimonial = () => {
-    const { t, i18n } = useTranslation();
-    const { language } = i18n;
-    // const [brands, setBrands] = useState([]);
-    // `null` until the fetch settles, so "still loading" and "loaded, but
-    // empty" stay distinguishable (the placeholder below shows only for the first).
-    const [testimonials, setTestimonials] = useState(null);
-    const [error, setError] = useState(false);
-    const isLoading = testimonials === null && !error;
+  const { t, i18n } = useTranslation();
+  const { language } = i18n;
+  // const [brands, setBrands] = useState([]);
+  // `null` until the fetch settles, so "still loading" and "loaded, but
+  // empty" stay distinguishable (the placeholder below shows only for the first).
+  const [testimonials, setTestimonials] = useState(null);
+  const [error, setError] = useState(false);
+  const isLoading = testimonials === null && !error;
 
-    // Holds both the heading row's nav buttons and the carousel - the scope
-    // in which the arrow keys change the slide (see useTestimonialCarousel.js).
-    const keyboardScopeRef = useRef(null);
+  // Holds both the heading row's nav buttons and the carousel - the scope
+  // in which the arrow keys change the slide (see useTestimonialCarousel.js).
+  const keyboardScopeRef = useRef(null);
 
-    // Mapped once per `testimonials` change (rather than inline in JSX) so
-    // `useTestimonialCarousel` below receives a stable array reference across
-    // re-renders that don't actually change the underlying data - avoids
-    // needlessly recomputing its `visibleItems` memo every render.
-    const carouselItems = useMemo(
-        () =>
-            (testimonials ?? []).map((t) => ({
-                id: t._id,
-                name: t.name,
-                role: localize(t, 'company', language),
-                // 2x the carousel's 48px avatar. Width only, no server-side
-                // crop: the <img>'s object-cover object-top does the framing.
-                imageUrl: t.image ? urlFor(t.image).width(96).url() : undefined,
-                quote: localize(t, 'feedback', language),
-            })),
-        [testimonials, language]
-    );
+  // Mapped once per `testimonials` change (rather than inline in JSX) so
+  // `useTestimonialCarousel` below receives a stable array reference across
+  // re-renders that don't actually change the underlying data - avoids
+  // needlessly recomputing its `visibleItems` memo every render.
+  const carouselItems = useMemo(
+    () =>
+      (testimonials ?? []).map((t) => ({
+        id: t._id,
+        name: t.name,
+        role: localize(t, "company", language),
+        // The raw Sanity image: the carousel's <Picture /> builds the 2x
+        // (96/144px) WebP + fallback URLs from it.
+        image: t.image,
+        quote: localize(t, "feedback", language),
+      })),
+    [testimonials, language],
+  );
 
-    // Lifted state: this hook used to live inside TestimonialCarousel itself.
-    // Calling it here lets the nav buttons (rendered next to the heading,
-    // below) and the sliding card row (rendered further down) share the same
-    // `currentIndex` - see useTestimonialCarousel.js's own header comment.
-    const { visibleItems, total, handlePrev, handleNext, direction } = useTestimonialCarousel(carouselItems, keyboardScopeRef);
+  // Lifted state: this hook used to live inside TestimonialCarousel itself.
+  // Calling it here lets the nav buttons (rendered next to the heading,
+  // below) and the sliding card row (rendered further down) share the same
+  // `currentIndex` - see useTestimonialCarousel.js's own header comment.
+  const { visibleItems, total, handlePrev, handleNext, direction } =
+    useTestimonialCarousel(carouselItems, keyboardScopeRef);
 
-    useEffect(()=>{
-        const query = '*[_type == "testimonials"]';
-        // const brandsnceQuery = '*[_type == "brands"]';
+  useEffect(() => {
+    const query = '*[_type == "testimonials"]';
+    // const brandsnceQuery = '*[_type == "brands"]';
 
-        client.fetch(query)
-            .then((data)=> {
-                setTestimonials(data);
-            })
-            .catch(() => {
-                setError(true);
-            })
+    client
+      .fetch(query)
+      .then((data) => {
+        setTestimonials(data);
+      })
+      .catch(() => {
+        setError(true);
+      });
 
-        // client.fetch(brandsnceQuery)
-        //     .then((data)=> {
-        //         setBrands(data);
-        //     })
-    }, []);
+    // client.fetch(brandsnceQuery)
+    //     .then((data)=> {
+    //         setBrands(data);
+    //     })
+  }, []);
 
-    return (
-        <>
-            {/* Keyboard scope: holds both the nav buttons and the carousel.
+  return (
+    <>
+      {/* Keyboard scope: holds both the nav buttons and the carousel.
                 `contents` gives it no box of its own, so the heading row and
                 carousel stay direct flex items of withMotionWrap's column
                 exactly as before. */}
-            <div ref={keyboardScopeRef} className="contents">
-                {/* Heading + nav buttons share one fixed-position row at the top of
+      <div ref={keyboardScopeRef} className="contents">
+        {/* Heading + nav buttons share one fixed-position row at the top of
                     the section (per the reference screenshot's layout idea only -
                     NOT its serif heading styling, which this site doesn't use).
                     The buttons no longer live below the card row, so they can't
@@ -135,32 +143,62 @@ const Testimonial = () => {
                     the center card below - the whole point of this move. Guarded
                     by the same `total > 1` condition TestimonialCarousel's nav
                     buttons used to check internally. */}
-                <div className={`w-full mb-[calc(var(--title-gap)-1rem)] sm:mb-[var(--title-gap)] flex flex-col sm:flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ''}`}>
-                    <SectionTitle id={HEADING_ID} lead={t('testimonial.heading', 'Testimonial')} />
-                    {total > 1 && <TestimonialNavButtons handlePrev={handlePrev} handleNext={handleNext} controls={CAROUSEL_ID} />}
-                </div>
-                {error ? (
-                    // Reuses Footer.jsx's established error-message convention
-                    // (bg-white + text-danger + font-bold text-lg chip, verified
-                    // there against index.css's --color-danger token) rather
-                    // than inventing a new error style - see the fetch
-                    // .catch() above. The heading row above stays visible;
-                    // only the data-dependent carousel is swapped out.
-                    <p role="alert" className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8">
-                        {t('testimonial.load_error', 'Something went wrong loading testimonials. Please try again later.')}
-                    </p>
-                ) : isLoading ? (
-                    <>
-                        <div role="status" className="sr-only">{t('a11y.loading_testimonials', 'Loading testimonials')}</div>
-                        <div aria-hidden="true" data-testid="testimonial-placeholder" className={PLACEHOLDER_CLASSES} />
-                    </>
-                ) : (
-                    testimonials.length > 0 && (
-                        <TestimonialCarousel id={CAROUSEL_ID} visibleItems={visibleItems} total={total} direction={direction} onNext={handleNext} onPrev={handlePrev} />
-                    )
-                )}
+        <div
+          className={`w-full mb-[calc(var(--title-gap)-1rem)] sm:mb-[var(--title-gap)] flex flex-col sm:flex-row items-center justify-between ${isLoading ? LOADING_HEADING_ROW_CLASSES : ""}`}
+        >
+          <SectionTitle
+            id={HEADING_ID}
+            lead={t("testimonial.heading", "Testimonials")}
+          />
+          {total > 1 && (
+            <TestimonialNavButtons
+              handlePrev={handlePrev}
+              handleNext={handleNext}
+              controls={CAROUSEL_ID}
+            />
+          )}
+        </div>
+        {error ? (
+          // Reuses Footer.jsx's established error-message convention
+          // (bg-white + text-danger + font-bold text-lg chip, verified
+          // there against index.css's --color-danger token) rather
+          // than inventing a new error style - see the fetch
+          // .catch() above. The heading row above stays visible;
+          // only the data-dependent carousel is swapped out.
+          <p
+            role="alert"
+            className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-8"
+          >
+            {t(
+              "testimonial.load_error",
+              "Something went wrong loading testimonials. Please try again later.",
+            )}
+          </p>
+        ) : isLoading ? (
+          <>
+            <div role="status" className="sr-only">
+              {t("a11y.loading_testimonials", "Loading testimonials")}
             </div>
-            {/* <div
+            <div
+              aria-hidden="true"
+              data-testid="testimonial-placeholder"
+              className={PLACEHOLDER_CLASSES}
+            />
+          </>
+        ) : (
+          testimonials.length > 0 && (
+            <TestimonialCarousel
+              id={CAROUSEL_ID}
+              visibleItems={visibleItems}
+              total={total}
+              direction={direction}
+              onNext={handleNext}
+              onPrev={handlePrev}
+            />
+          )
+        )}
+      </div>
+      {/* <div
                 className="app__flex flex-wrap w-full mt-8"
             >
                 {brands.map(brand => {
@@ -177,8 +215,14 @@ const Testimonial = () => {
                     )
                 })}
             </div> */}
-        </>
-    );
+    </>
+  );
 };
 
-export default withAppWrap(withMotionWrap(Testimonial, 'flex-1 w-full flex-col'), 'testimonial', 'testimonial-container', classNames, HEADING_ID);
+export default withAppWrap(
+  withMotionWrap(Testimonial, "flex-1 w-full flex-col"),
+  "testimonial",
+  "testimonial-container",
+  classNames,
+  HEADING_ID,
+);

@@ -17,6 +17,14 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
+// Picture builds its srcsets through urlFor; re-armed in beforeEach below (the
+// repo's Vitest config resets mocks between tests).
+vi.mock('../../Api/sanity', () => ({
+    urlFor: vi.fn(),
+}));
+
+// eslint-disable-next-line import/first
+import { urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
 import TestimonialCarousel from './TestimonialCarousel';
 // eslint-disable-next-line import/first
@@ -54,6 +62,12 @@ const getSideCardLabels = () => getSideCards().map((card) => card.getAttribute('
 
 beforeEach(() => {
     mockTranslations = {};
+    urlFor.mockImplementation((source) => (source ? {
+        width: (w) => ({
+            url: () => `https://cdn.test/avatar?w=${w}`,
+            format: (f) => ({ url: () => `https://cdn.test/avatar.${f}?w=${w}` }),
+        }),
+    } : null));
 });
 
 describe('TestimonialCarousel - carousel semantics', () => {
@@ -204,5 +218,131 @@ describe('TestimonialCarousel - drag', () => {
         render(<TestimonialCarousel visibleItems={[{ ...items[0], position: 'center', index: 0 }, { ...items[1], position: 'right', index: 1 }]} total={2} />);
 
         expect(screen.queryByTestId('testimonial-drag-track')).not.toBeInTheDocument();
+    });
+});
+
+describe('TestimonialCarousel - avatars', () => {
+    const avatar = { asset: { _ref: 'image-abc-96x96-jpg' } };
+    const itemsWithImages = items.map((item) => ({ ...item, image: avatar }));
+    const getMobileCenter = () => screen.getByTestId('testimonial-card-center-mobile');
+
+    test('the desktop center card renders a picture with the webp source first, then the avatar img as fallback', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        // <source> has no role, so the markup order is asserted on the card's HTML:
+        // the webp <source> must be the <picture>'s first child, directly before the <img>.
+        expect(getDesktopCenter().innerHTML).toContain(
+            '<picture class="shrink-0">'
+            + '<source type="image/webp" srcset="https://cdn.test/avatar.webp?w=96 96w, https://cdn.test/avatar.webp?w=144 144w" sizes="48px">'
+            + '<img src="https://cdn.test/avatar?w=144"',
+        );
+        const img = within(getDesktopCenter()).getByRole('img', { name: 'Name One' });
+        expect(img).toHaveAttribute('srcset', 'https://cdn.test/avatar?w=96 96w, https://cdn.test/avatar?w=144 144w');
+        expect(img).toHaveAttribute('sizes', '48px');
+        expect(img).toHaveAttribute('width', '48');
+        expect(img).toHaveAttribute('height', '48');
+        expect(img).toHaveAttribute('loading', 'lazy');
+    });
+
+    test('the center card avatar keeps its rounded, cropped, black-bordered classes', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        expect(within(getDesktopCenter()).getByRole('img', { name: 'Name One' })).toHaveClass(
+            'w-12', 'h-12', 'rounded-full', 'object-cover', 'object-top', 'border-2', 'border-black',
+        );
+    });
+
+    test('a side card avatar uses the secondary border instead of the black one', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        const sideCards = getSideCards();
+
+        expect(sideCards).toHaveLength(2);
+        sideCards.forEach((card) => {
+            const img = within(card).getByRole('img', { hidden: true });
+            expect(img).toHaveClass('rounded-full', 'border-2', 'border-secondary');
+            expect(img).not.toHaveClass('border-black');
+        });
+    });
+
+    test('the mobile center card renders the same picture markup', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        expect(getMobileCenter().innerHTML).toContain(
+            '<picture class="shrink-0"><source type="image/webp" srcset="https://cdn.test/avatar.webp?w=96 96w',
+        );
+        const img = within(getMobileCenter()).getByRole('img', { name: 'Name One' });
+        expect(img).toHaveAttribute('width', '48');
+        expect(img).toHaveAttribute('height', '48');
+        expect(img).toHaveAttribute('loading', 'lazy');
+        expect(img).toHaveClass('rounded-full', 'border-2', 'border-black');
+    });
+
+    // The default avatar is a decorative circle (the name is already text beside it).
+    const getDefaultAvatar = (card) => card.querySelector('svg[aria-hidden="true"]').parentElement;
+
+    test('renders a default avatar instead of a picture or img for an item without an image', () => {
+        render(<Harness />);
+
+        [getDesktopCenter(), getMobileCenter()].forEach((card) => {
+            expect(within(card).queryByRole('img')).not.toBeInTheDocument();
+            expect(card.querySelector('img')).toBeNull();
+            expect(card.innerHTML).not.toContain('<picture');
+            expect(card.querySelector('svg[aria-hidden="true"]')).toBeInTheDocument();
+        });
+    });
+
+    test('the default avatar is a 48px rounded circle with the black border on the center cards', () => {
+        render(<Harness />);
+
+        [getDesktopCenter(), getMobileCenter()].forEach((card) => {
+            expect(getDefaultAvatar(card)).toHaveClass('w-12', 'h-12', 'rounded-full', 'border-2', 'border-black');
+        });
+    });
+
+    test('a side card default avatar uses the secondary border instead of the black one', () => {
+        render(<Harness />);
+
+        getSideCards().forEach((card) => {
+            const circle = getDefaultAvatar(card);
+            expect(circle).toHaveClass('w-12', 'h-12', 'rounded-full', 'border-2', 'border-secondary');
+            expect(circle).not.toHaveClass('border-black');
+        });
+    });
+
+    // Regression: the <picture> used to be `display: contents`, which promoted its
+    // (zero-width, display-reset) <source> to a flex item of the `gap-4` author row, so the
+    // photo avatar sat 16px further right than the default circle. The <picture> is now the
+    // single flex item (shrink-0, like the default circle) and the <img> fills it.
+    test('the photo avatar is wrapped in a non-contents, shrink-0 picture so it is one flex item like the default circle', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        [getDesktopCenter(), getMobileCenter(), ...getSideCards()].forEach((card) => {
+            const picture = card.querySelector('picture');
+            expect(picture).toHaveClass('shrink-0');
+            expect(picture).not.toHaveClass('contents');
+            expect(picture.closest('div.mt-auto')).toBe(picture.parentElement);
+        });
+    });
+
+    test('the photo avatar and the default avatar share the same size, shrink and border classes', () => {
+        const classesOf = (element) => ['w-12', 'h-12', 'rounded-full', 'border-2'].filter((c) => element.classList.contains(c));
+        const { unmount } = render(<Harness list={itemsWithImages} />);
+        const photo = within(getDesktopCenter()).getByRole('img', { name: 'Name One' });
+        const photoItemClasses = [photo.parentElement, photo].flatMap((e) => [...e.classList]);
+        unmount();
+
+        render(<Harness />);
+        const circle = getDefaultAvatar(getDesktopCenter());
+
+        expect(classesOf(photo)).toEqual(classesOf(circle));
+        expect(photoItemClasses).toContain('shrink-0');
+        expect(circle).toHaveClass('shrink-0');
+    });
+
+    test('an item with an image does not render the default avatar', () => {
+        render(<Harness list={itemsWithImages} />);
+
+        expect(getDesktopCenter().querySelector('svg')).toBeNull();
     });
 });

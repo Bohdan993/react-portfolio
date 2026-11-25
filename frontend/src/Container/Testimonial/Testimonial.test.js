@@ -31,10 +31,15 @@ vi.mock('../../Api/sanity', () => ({
 }));
 
 // Chainable stand-in for the @sanity/image-url builder urlFor() returns: the
-// requested width (if any) ends up as a `w` query param on the final URL.
-const fakeImageBuilder = (width) => ({
-    width: (w) => fakeImageBuilder(w),
-    url: () => (width ? `mock-url?w=${width}` : 'mock-url'),
+// requested width (if any) ends up as a `w` query param on the final URL, and a
+// forced format (Picture's WebP <source>) as an extension on the host.
+const fakeImageBuilder = (width, format) => ({
+    width: (w) => fakeImageBuilder(w, format),
+    format: (f) => fakeImageBuilder(width, f),
+    url: () => {
+        const host = format ? `mock-url.${format}` : 'mock-url';
+        return width ? `${host}?w=${width}` : host;
+    },
 });
 
 // eslint-disable-next-line import/first
@@ -522,14 +527,20 @@ describe('Testimonial carousel - AnimatePresence crossfade regression guard', ()
 });
 
 describe('Testimonial avatars', () => {
-    test('requests each avatar at 96px wide (2x its 48px display size)', async () => {
+    test('requests each avatar at 96px and 144px wide (2x and 3x its 48px display size), WebP first', async () => {
         await renderTestimonialAndWaitForData();
 
         const avatars = screen.getAllByRole('img', { name: 'Name One' });
         expect(avatars.length).toBeGreaterThan(0);
         avatars.forEach((avatar) => {
-            expect(avatar).toHaveAttribute('src', 'mock-url?w=96');
+            expect(avatar).toHaveAttribute('src', 'mock-url?w=144');
+            expect(avatar).toHaveAttribute('srcset', 'mock-url?w=96 96w, mock-url?w=144 144w');
         });
+        // <source> has no role: assert on the center card's HTML that the webp
+        // <source> comes first in the <picture>, directly before the <img>.
+        expect(getCenterCard().innerHTML).toContain(
+            '<source type="image/webp" srcset="mock-url.webp?w=96 96w, mock-url.webp?w=144 144w" sizes="48px"><img src="mock-url?w=144"',
+        );
     });
 });
 
