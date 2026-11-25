@@ -90,6 +90,19 @@ describe('SiteCheckDialog', () => {
         expect(global.fetch).not.toHaveBeenCalled();
     });
 
+    test('flags every empty field, and clears a flag once that field is edited', () => {
+        openDialog();
+        send();
+
+        expect(screen.getByLabelText('Your site')).toHaveAttribute('aria-invalid', 'true');
+        expect(screen.getByLabelText('How can I reach you?')).toHaveAttribute('aria-invalid', 'true');
+
+        fireEvent.change(screen.getByLabelText('Your site'), { target: { value: 'myshop.com' } });
+
+        expect(screen.getByLabelText('Your site')).not.toHaveAttribute('aria-invalid');
+        expect(screen.getByLabelText('How can I reach you?')).toHaveAttribute('aria-invalid', 'true');
+    });
+
     test('keeps the form and shows an error when the request is not delivered', async () => {
         global.fetch.mockResolvedValue({ ok: false, json: () => Promise.resolve({ success: false }) });
         openDialog();

@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from "react";
-import { HiArrowRight } from "react-icons/hi";
 import { HiMail, HiPhone } from "react-icons/hi";
 import { FaTelegramPlane, FaViber } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
 import { SectionTitle } from "../../Components/SectionTitle";
-import { RollText } from "../../Components/RollText";
+import { SplitButton } from "../../Components/SplitButton";
+import { ERROR_CLASS, FIELD_CLASS, FIELD_GROUP_CLASS, LABEL_CLASS } from "../../Components/Form";
 import "./Footer.scss";
 
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
@@ -446,7 +446,7 @@ const Footer = () => {
         <div className="flex-1 w-full">
           {!isFormSubmitted ? (
             <form noValidate onSubmit={handleFormSubmit}>
-              <div className="app__flex flex-col w-full">
+              <div className="flex flex-col items-start w-full">
                 {/* Visible-at-rest field borders (live user feedback fix):
                                 this section's background went from a solid green fill to
                                 transparent/`bg-primary` in an earlier pass (see the
@@ -463,14 +463,14 @@ const Footer = () => {
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
                 <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-sm:flex-col">
-                  <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
-                    <label htmlFor="footer-contact-name" className="sr-only">
+                  <div className={`app__footer-field ${FIELD_GROUP_CLASS} flex-1 rounded-md`}>
+                    <label htmlFor="footer-contact-name" className={LABEL_CLASS}>
                       {t("a11y.contact_name", "Your name")}
                     </label>
                     <input
-                      className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                      className={FIELD_CLASS}
                       type="text"
-                      placeholder={t("contact.placeholder_name", "Your Name")}
+                      placeholder={t("contact.placeholder_name", "John Smith")}
                       name="name"
                       value={name}
                       onChange={handleChangeInput}
@@ -481,14 +481,14 @@ const Footer = () => {
                       autoComplete="name"
                     />
                   </div>
-                  <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
-                    <label htmlFor="footer-contact-email" className="sr-only">
+                  <div className={`app__footer-field ${FIELD_GROUP_CLASS} flex-1 rounded-md`}>
+                    <label htmlFor="footer-contact-email" className={LABEL_CLASS}>
                       {t("a11y.contact_email", "Your email")}
                     </label>
                     <input
-                      className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                      className={FIELD_CLASS}
                       type="email"
-                      placeholder={t("contact.placeholder_email", "Your Email")}
+                      placeholder={t("contact.placeholder_email", "you@company.com")}
                       name="email"
                       value={email}
                       onChange={handleChangeInput}
@@ -500,15 +500,15 @@ const Footer = () => {
                     />
                   </div>
                 </div>
-                <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
-                  <label htmlFor="footer-contact-message" className="sr-only">
+                <div className={`app__footer-field ${FIELD_GROUP_CLASS} w-full max-w-[720px] my-3 rounded-md`}>
+                  <label htmlFor="footer-contact-message" className={LABEL_CLASS}>
                     {t("a11y.contact_message", "Your message")}
                   </label>
                   <textarea
-                    className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                    className={`${FIELD_CLASS} h-[170px]`}
                     placeholder={t(
                       "contact.placeholder_message",
-                      "Your Message",
+                      "A few lines about your project: goals, deadline, budget",
                     )}
                     value={message}
                     name="message"
@@ -542,7 +542,7 @@ const Footer = () => {
                   {error && (
                     <p
                       id={ERROR_MESSAGE_ID}
-                      className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]"
+                      className={`${ERROR_CLASS} mt-2 max-w-[720px]`}
                     >
                       {error}
                     </p>
@@ -551,54 +551,17 @@ const Footer = () => {
                 <span className="sr-only" role="status">
                   {loading ? t("contact.sending", "Sending...") : ""}
                 </span>
-                {/* Split two-tone button (theme unification, live user
-                                feedback): rebuilt to genuinely match Header.jsx's
-                                "Let's talk" CTA structure - not just its color
-                                tokens - since these are the app's only two real
-                                rectangular/text-labeled action buttons (a
-                                just-completed button-theme audit confirmed every
-                                other clickable control is a selection/toggle/
-                                icon-button, a different UI category left alone on
-                                purpose). Same division of responsibility as
-                                Header's outer `<a>` vs its two inner `<span>`s:
-                                this outer `<button>` carries the shared
-                                `transition-[transform,box-shadow]
-                                duration-base ease-standard hover:shadow-hover
-                                active:translate-y-px` shadow/press treatment
-                                (no hover lift; plus `aria-disabled`
-                                neutralization of both during loading),
-                                while the two inner spans carry the static
-                                two-tone fill + one-sided corner rounding
-                                (`bg-secondary`/`text-text-on-accent` label span,
-                                `bg-secondary-dark`/`text-white` icon span) - the
-                                exact same `HiArrowRight` icon Header's CTA uses,
-                                so the two buttons read as one shared design
-                                token rather than a similar-but-different pair.
-                                No hover color-swap here (Header's CTA never had
-                                one either - a genuine two-segment split already
-                                reads as two-tone without needing one). The icon
-                                span stays `aria-hidden="true"`, so the button's
-                                accessible name still comes from the visible
-                                label text inside the first span. */}
-                <button
+                {/* The site's split CTA (Components/SplitButton), same as the
+                    audit dialog's submit; aria-disabled while sending. */}
+                <SplitButton
                   type="submit"
                   aria-disabled={loading}
-                  className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:active:translate-y-0"
+                  className="app__footer-submit-btn mt-6"
                 >
-                  <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-                    <RollText>
-                      {loading
-                        ? t("contact.sending", "Sending...")
-                        : t("contact.submit", "Send Message")}
-                    </RollText>
-                  </span>
-                  <span
-                    className="btn-roll__icon inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
-                    aria-hidden="true"
-                  >
-                    <HiArrowRight />
-                  </span>
-                </button>
+                  {loading
+                    ? t("contact.sending", "Sending...")
+                    : t("contact.submit", "Send Message")}
+                </SplitButton>
               </div>
             </form>
           ) : (

@@ -18,18 +18,18 @@ beforeAll(() => {
 });
 
 describe('FreeCheckOffer', () => {
-    test('shows the offer as a labelled complementary banner', () => {
+    test('shows the offer as a complementary banner named by its heading', () => {
         render(<FreeCheckOffer />);
 
         expect(screen.getByRole('complementary')).toHaveAccessibleName(
-            "Free 15-minute site check: I'll tell you exactly what's slowing your site down.",
+            'Is your site holding your business back?',
         );
     });
 
-    test('"Book it" opens the shared site audit dialog', () => {
+    test('"Get a free audit" opens the shared site audit dialog', () => {
         render(<SiteCheckProvider><FreeCheckOffer /></SiteCheckProvider>);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Book it' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Get a free audit' }));
 
         expect(document.querySelector('dialog')).toHaveAttribute('open');
     });

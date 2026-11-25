@@ -22,9 +22,9 @@ vi.mock('react-i18next', () => ({
 }));
 
 function fillValidForm() {
-    userEvent.type(screen.getByPlaceholderText('Your Name'), 'Jane Doe');
-    userEvent.type(screen.getByPlaceholderText('Your Email'), 'jane@example.com');
-    userEvent.type(screen.getByPlaceholderText('Your Message'), 'Hello, I would like to get in touch.');
+    userEvent.type(screen.getByLabelText('Your name'), 'Jane Doe');
+    userEvent.type(screen.getByLabelText('Your email'), 'jane@example.com');
+    userEvent.type(screen.getByLabelText('Your message'), 'Hello, I would like to get in touch.');
 }
 
 function getSubmitButton() {
@@ -53,9 +53,9 @@ describe('Footer contact form', () => {
     test('submitting with a malformed email shows a validation error and never calls fetch', () => {
         render(<Footer />);
 
-        userEvent.type(screen.getByPlaceholderText('Your Name'), 'Jane Doe');
-        userEvent.type(screen.getByPlaceholderText('Your Email'), 'not-an-email');
-        userEvent.type(screen.getByPlaceholderText('Your Message'), 'Hello there');
+        userEvent.type(screen.getByLabelText('Your name'), 'Jane Doe');
+        userEvent.type(screen.getByLabelText('Your email'), 'not-an-email');
+        userEvent.type(screen.getByLabelText('Your message'), 'Hello there');
         userEvent.click(getSubmitButton());
 
         expect(screen.getByText('Please provide a valid email address.')).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe('Footer contact form', () => {
                 }),
             })
         );
-        expect(screen.queryByPlaceholderText('Your Name')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Your name')).not.toBeInTheDocument();
     });
 
     test('a network error shows an error message and resets loading instead of leaving the button stuck', async () => {
@@ -183,14 +183,14 @@ describe('Footer contact form field accessibility', () => {
         ['Your name', 'name'],
         ['Your email', 'email'],
         ['Your message', 'message'],
-    ])('the %s field is findable by its label, and the label is visually hidden (sr-only)', (labelText, fieldName) => {
+    ])('the %s field is findable by its label, and the label is shown above it', (labelText, fieldName) => {
         render(<Footer />);
 
         const field = screen.getByLabelText(labelText);
 
         expect(field).toHaveAttribute('name', fieldName);
         expect(screen.getByText(labelText).tagName).toBe('LABEL');
-        expect(screen.getByText(labelText)).toHaveClass('sr-only');
+        expect(screen.getByText(labelText)).not.toHaveClass('sr-only');
     });
 
     test('the fields and the submit button live inside a form, and the button is type="submit"', () => {
@@ -484,9 +484,10 @@ describe('Footer contact form translations', () => {
             )
         ).toBeInTheDocument();
         expect(screen.getByText('Email')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('Your Name')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('Your Email')).toBeInTheDocument();
-        expect(screen.getByPlaceholderText('Your Message')).toBeInTheDocument();
+        expect(screen.getByLabelText('Your name')).toBeInTheDocument();
+        expect(screen.getByLabelText('Your email')).toBeInTheDocument();
+        expect(screen.getByLabelText('Your message')).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('John Smith')).toBeInTheDocument();
         expect(getSubmitButton()).toHaveTextContent('Send Message');
     });
 
@@ -506,9 +507,9 @@ describe('Footer contact form translations', () => {
             "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can.",
         ],
         ['contact.email_label', 'Email'],
-        ['contact.placeholder_name', 'Your Name'],
-        ['contact.placeholder_email', 'Your Email'],
-        ['contact.placeholder_message', 'Your Message'],
+        ['contact.placeholder_name', 'John Smith'],
+        ['contact.placeholder_email', 'you@company.com'],
+        ['contact.placeholder_message', 'A few lines about your project: goals, deadline, budget'],
         ['contact.submit', 'Send Message'],
     ])('looks up %s with its English default', (key, english) => {
         render(<Footer />);

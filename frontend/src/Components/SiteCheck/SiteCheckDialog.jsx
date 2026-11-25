@@ -1,12 +1,13 @@
 import React, { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FaTelegramPlane, FaViber } from "react-icons/fa";
-import { HiArrowRight, HiCheck, HiMail, HiPhone, HiX } from "react-icons/hi";
+import { HiCheck, HiMail, HiPhone, HiX } from "react-icons/hi";
 
 import { CONTACT_CHANNELS } from "../../Constants/contacts";
-import { RollText } from "../RollText";
+import { ERROR_CLASS, FIELD_CLASS, FIELD_GROUP_CLASS, LABEL_CLASS } from "../Form";
 import RoundIconButton from "../RoundIconButton/RoundIconButton";
 import { SectionTitle } from "../SectionTitle";
+import { SplitButton } from "../SplitButton";
 
 // "Order a site audit" request dialog, opened from the hero button and the
 // free-check banner (see SiteCheckContext.jsx). The request goes to
@@ -16,7 +17,8 @@ import { SectionTitle } from "../SectionTitle";
 // A native <dialog> opened with showModal(): the browser traps focus inside
 // it, closes it on Esc, makes the page behind it inert and returns focus to
 // the button that opened it. Styled like the rest of the site: page
-// background, section-title heading, Footer-style fields, split CTA.
+// background, section-title heading, and the shared form look
+// (Components/Form, Components/SplitButton) the contact form uses too.
 
 // Same rules as frontend/api/contact.js validateAudit(), so the visitor gets a
 // translated message before the request is sent.
@@ -36,21 +38,22 @@ const isValidSiteUrl = (raw) => {
 const isReachableContact = (contact) =>
   EMAIL_REGEX.test(contact) || PHONE_REGEX.test(contact) || TELEGRAM_HANDLE_REGEX.test(contact);
 
-// Returns { field, key, fallback } for the first problem, or null.
+// Returns { fields, key, fallback } for the first problem (every field it
+// concerns, like the contact form), or null.
 const findProblem = ({ siteUrl, contact }) => {
   if (!siteUrl || !contact) {
     return {
-      field: siteUrl ? "contact" : "siteUrl",
+      fields: [!siteUrl && "siteUrl", !contact && "contact"].filter(Boolean),
       key: "free_check.error_required",
       fallback: "Please enter your site address and how to reach you.",
     };
   }
   if (!isValidSiteUrl(siteUrl)) {
-    return { field: "siteUrl", key: "free_check.error_site", fallback: "Please enter a valid site address." };
+    return { fields: ["siteUrl"], key: "free_check.error_site", fallback: "Please enter a valid site address." };
   }
   if (!isReachableContact(contact)) {
     return {
-      field: "contact",
+      fields: ["contact"],
       key: "free_check.error_contact",
       fallback: "Please enter a phone number, email or Telegram username.",
     };
@@ -79,9 +82,6 @@ const MESSENGERS = [
 
 const FOCUS_RING =
   "focus-visible:outline-(length:--focus-ring-width) focus-visible:outline-focus-ring focus-visible:outline-offset-(--focus-ring-offset)";
-// The contact form's field look (Footer.jsx).
-const FIELD =
-  "p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray aria-invalid:border-danger";
 
 const SiteCheckDialog = forwardRef((_props, ref) => {
   const { t } = useTranslation();
@@ -123,7 +123,12 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
   const handleChange = (event) => {
     const { name, value } = event.target;
     setForm((current) => ({ ...current, [name]: value }));
-    if (problem?.field === name) setProblem(null);
+    // Editing a flagged field clears its flag; the message goes with the last one.
+    setProblem((current) => {
+      if (!current?.fields.includes(name)) return current;
+      const fields = current.fields.filter((field) => field !== name);
+      return fields.length ? { ...current, fields } : null;
+    });
   };
 
   const handleSubmit = async (event) => {
@@ -155,7 +160,7 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
 
   const errorText = problem ? t(problem.key, problem.fallback) : submitError;
   const fieldErrorProps = (field) =>
-    problem?.field === field ? { "aria-invalid": "true", "aria-describedby": ERROR_ID } : {};
+    problem?.fields.includes(field) ? { "aria-invalid": "true", "aria-describedby": ERROR_ID } : {};
   const isSending = status === "sending";
 
   return (
@@ -211,8 +216,8 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
             </div>
 
             <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
-                <label htmlFor={SITE_FIELD_ID} className="text-base font-bold text-black">
+              <div className={FIELD_GROUP_CLASS}>
+                <label htmlFor={SITE_FIELD_ID} className={LABEL_CLASS}>
                   {t("free_check.site_label", "Your site")}
                 </label>
                 <input
@@ -226,12 +231,12 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
                   value={form.siteUrl}
                   onChange={handleChange}
                   aria-required="true"
-                  className={FIELD}
+                  className={FIELD_CLASS}
                   {...fieldErrorProps("siteUrl")}
                 />
               </div>
-              <div className="flex flex-col gap-2">
-                <label htmlFor={CONTACT_FIELD_ID} className="text-base font-bold text-black">
+              <div className={FIELD_GROUP_CLASS}>
+                <label htmlFor={CONTACT_FIELD_ID} className={LABEL_CLASS}>
                   {t("free_check.contact_label", "How can I reach you?")}
                 </label>
                 <input
@@ -242,35 +247,21 @@ const SiteCheckDialog = forwardRef((_props, ref) => {
                   value={form.contact}
                   onChange={handleChange}
                   aria-required="true"
-                  className={FIELD}
+                  className={FIELD_CLASS}
                   {...fieldErrorProps("contact")}
                 />
               </div>
               <div aria-live="assertive" aria-atomic="true">
                 {errorText && (
-                  <p id={ERROR_ID} className="text-base font-bold text-danger">
+                  <p id={ERROR_ID} className={ERROR_CLASS}>
                     {errorText}
                   </p>
                 )}
               </div>
-              {/* The site's split CTA (Header/Footer), full width. */}
-              <button
-                type="submit"
-                aria-disabled={isSending}
-                className={`btn-roll flex w-full cursor-pointer font-bold transition-shadow duration-base ease-standard hover:shadow-hover active:translate-y-px aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:shadow-none ${FOCUS_RING}`}
-              >
-                <span className="inline-flex flex-1 items-center justify-center rounded-l-md bg-secondary px-7 py-[0.9rem] text-base text-text-on-accent">
-                  <RollText>
-                    {isSending ? t("free_check.sending", "Sending...") : t("free_check.submit", "Get My Free Audit")}
-                  </RollText>
-                </span>
-                <span
-                  className="btn-roll__icon inline-flex items-center justify-center rounded-r-md bg-secondary-dark px-4 py-[0.9rem] text-base text-white [&>svg]:h-[1em] [&>svg]:w-[1em]"
-                  aria-hidden="true"
-                >
-                  <HiArrowRight />
-                </span>
-              </button>
+              {/* Same split CTA as the contact form's submit. */}
+              <SplitButton type="submit" aria-disabled={isSending} className="self-start">
+                {isSending ? t("free_check.sending", "Sending...") : t("free_check.submit", "Get My Free Audit")}
+              </SplitButton>
             </form>
           </>
         )}
