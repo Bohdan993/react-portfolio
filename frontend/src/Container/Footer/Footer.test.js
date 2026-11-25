@@ -552,3 +552,118 @@ describe('Footer contact form translations', () => {
         expect(mockT).toHaveBeenCalledWith('contact.success', 'Thank you for getting in touch!');
     });
 });
+
+describe('Footer extra contact links', () => {
+    test.each([
+        ['Chat on Telegram @bohdan193', 'https://t.me/bohdan193', 'Telegram', '@bohdan193'],
+        ['Chat on Viber +380 97 414 0212', 'viber://chat?number=%2B380974140212', 'Viber', '+380 97 414 0212'],
+        ['Phone: call +380 97 414 0212', 'tel:+380974140212', 'Phone', '+380 97 414 0212'],
+    ])('"%s" is a real link to %s showing "%s" and "%s"', (accessibleName, href, label, value) => {
+        render(<Footer />);
+
+        const link = screen.getByRole('link', { name: accessibleName });
+
+        expect(link).toHaveAttribute('href', href);
+        expect(link).toHaveTextContent(label);
+        expect(link).toHaveTextContent(value);
+        expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    });
+
+    test('only the Telegram link opens in a new tab, with noopener noreferrer', () => {
+        render(<Footer />);
+
+        const telegram = screen.getByRole('link', { name: /Telegram/ });
+        expect(telegram).toHaveAttribute('target', '_blank');
+        expect(telegram).toHaveAttribute('rel', 'noopener noreferrer');
+
+        expect(screen.getByRole('link', { name: /Viber/ })).not.toHaveAttribute('target');
+        expect(screen.getByRole('link', { name: /Phone/ })).not.toHaveAttribute('target');
+    });
+
+    test('the new contact labels go through translation keys with English defaults', () => {
+        render(<Footer />);
+
+        expect(mockT).toHaveBeenCalledWith('contact.telegram_aria', 'Chat on Telegram');
+        expect(mockT).toHaveBeenCalledWith('contact.viber_aria', 'Chat on Viber');
+        expect(mockT).toHaveBeenCalledWith('contact.phone_label', 'Phone');
+        expect(mockT).toHaveBeenCalledWith('contact.phone_aria', 'Phone: call');
+    });
+});
+
+describe('Footer contact item hover and focus feedback', () => {
+    const LINK_NAMES = [/Email/, /Telegram/, /Viber/, /Phone/];
+
+    test.each(LINK_NAMES.map((name) => [String(name), name]))('%s item: badge tint, icon scale and value colour respond to hover and keyboard focus', (_label, name) => {
+        render(<Footer />);
+
+        const link = screen.getByRole('link', { name });
+        const badge = link.querySelector('span[aria-hidden="true"]');
+        const icon = badge.querySelector('svg');
+        const value = link.querySelector('.text-gray');
+
+        expect(link).toHaveClass('group', 'app__footer-link');
+        expect(badge).toHaveClass('transition-colors', 'duration-base', 'ease-standard', 'group-hover:bg-accent-200', 'group-focus-visible:bg-accent-200');
+        expect(icon).toHaveClass('transition-transform', 'duration-base', 'ease-standard', 'group-hover:scale-110', 'group-focus-visible:scale-110');
+        expect(value).toHaveClass('transition-colors', 'group-hover:text-secondary-dark', 'group-focus-visible:text-secondary-dark');
+    });
+
+    test.each(LINK_NAMES.map((name) => [String(name), name]))('%s item: no vertical lift, shadow pop or transition-all', (_label, name) => {
+        render(<Footer />);
+
+        const link = screen.getByRole('link', { name });
+        const classes = [link, ...link.querySelectorAll('*')].map((element) => element.getAttribute('class') || '').join(' ');
+
+        expect(classes).not.toMatch(/translate/);
+        expect(classes).not.toMatch(/shadow/);
+        expect(classes).not.toMatch(/transition-all/);
+    });
+});
+
+describe('Footer contact grid layout', () => {
+    const LINK_NAMES = [/Email/, /Telegram/, /Viber/, /Phone/];
+
+    function getContactLinks() {
+        return LINK_NAMES.map((name) => screen.getByRole('link', { name }));
+    }
+
+    test('all four contact links share one grid container: one column on phones, two from 620px', () => {
+        render(<Footer />);
+
+        const links = getContactLinks();
+        const grid = links[0].parentElement;
+
+        expect(grid).toHaveClass('grid', 'grid-cols-1', 'min-[620px]:grid-cols-2');
+        links.forEach((link) => expect(link.parentElement).toBe(grid));
+    });
+
+    test('contact links are in DOM order Email, Telegram, Viber, Phone', () => {
+        render(<Footer />);
+
+        const links = getContactLinks();
+
+        links.slice(1).forEach((link, index) => {
+            const previous = links[index];
+            expect(previous.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        });
+    });
+
+    test('every link badge is 75px and every title uses the reduced size', () => {
+        render(<Footer />);
+
+        getContactLinks().forEach((link) => {
+            const badge = link.querySelector('span[aria-hidden="true"]');
+            const title = link.querySelector('span.font-medium');
+
+            expect(badge).toHaveClass('w-[75px]', 'h-[75px]');
+            expect(badge).not.toHaveClass('w-[90px]', 'h-[90px]');
+            expect(title).toHaveClass('text-xl', 'max-sm:text-lg');
+            expect(title).not.toHaveClass('text-2xl', 'max-sm:text-xl');
+        });
+    });
+
+    test('links can shrink inside their grid cell so long values wrap instead of overflowing', () => {
+        render(<Footer />);
+
+        getContactLinks().forEach((link) => expect(link).toHaveClass('min-w-0'));
+    });
+});

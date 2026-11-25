@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaArrowRight } from "react-icons/fa";
-import { IoIosMail } from "react-icons/io";
+import { HiArrowRight } from "react-icons/hi";
+import { HiMail, HiPhone } from "react-icons/hi";
+import { FaTelegramPlane, FaViber } from "react-icons/fa";
 import { useTranslation } from "react-i18next";
 
 import { withAppWrap, withMotionWrap } from "../../HOC";
@@ -11,7 +12,6 @@ import "./Footer.scss";
 // Put on the section <h2> and used by withAppWrap (bottom of this file) as the
 // section's aria-labelledby target.
 const HEADING_ID = "contact-heading";
-
 
 // Decorative background circles (withAppWrap's 4th arg - see Header.jsx/
 // Work.jsx for the same convention). This section previously passed none at
@@ -125,6 +125,54 @@ const classNames = [
   ["circle-4", "circle-position-6-footer", "circle-type-3"],
   ["circle-3", "circle-position-8-footer", "circle-type-4"],
   ["circle-5", "circle-position-9", "circle-type-5"],
+];
+
+// Shared hover/keyboard-focus feedback for all four contact items (transforms
+// and colours only, so nothing shifts layout; the global reduced-motion rule in
+// index.css collapses the durations).
+const CONTACT_BADGE_CLASS =
+  "shrink-0 w-[75px] h-[75px] rounded-full bg-secondary-light flex justify-center items-center transition-colors duration-base ease-standard group-hover:bg-accent-200 group-focus-visible:bg-accent-200";
+const CONTACT_ICON_CLASS =
+  "w-8 h-8 text-secondary-dark transition-transform duration-base ease-standard group-hover:scale-110 group-focus-visible:scale-110";
+const CONTACT_VALUE_CLASS =
+  "text-base font-normal text-gray [overflow-wrap:anywhere] transition-colors duration-base ease-standard group-hover:text-secondary-dark group-focus-visible:text-secondary-dark";
+
+// Extra contact channels shown under the email link, same badge pattern.
+// `isExternal` links open in a new tab (web URL); viber:/tel: hand off to the
+// installed app, so they stay in the same tab. The aria-label always contains
+// the visible label and value so the accessible name matches what is seen.
+const CONTACT_LINKS = [
+  {
+    key: "telegram",
+    href: "https://t.me/bohdan193",
+    isExternal: true,
+    Icon: FaTelegramPlane,
+    label: "Telegram",
+    value: "@bohdan193",
+    ariaKey: "contact.telegram_aria",
+    ariaDefault: "Chat on Telegram",
+  },
+  {
+    key: "viber",
+    href: "viber://chat?number=%2B380974140212",
+    isExternal: false,
+    Icon: FaViber,
+    label: "Viber",
+    value: "+380 97 414 0212",
+    ariaKey: "contact.viber_aria",
+    ariaDefault: "Chat on Viber",
+  },
+  {
+    key: "phone",
+    href: "tel:+380974140212",
+    isExternal: false,
+    Icon: HiPhone,
+    labelKey: "contact.phone_label",
+    labelDefault: "Phone",
+    value: "+380 97 414 0212",
+    ariaKey: "contact.phone_aria",
+    ariaDefault: "Phone: call",
+  },
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -267,7 +315,7 @@ const Footer = () => {
                 fixed/guessed pixel height on either side. */}
       <div className="flex flex-row items-stretch justify-between gap-10 w-full max-xl:flex-col">
         {/* LEFT: heading + description + email, left-aligned. */}
-        <div className="flex flex-col justify-between gap-10 w-full max-w-[420px] max-xl:max-w-full">
+        <div className="flex flex-col justify-between gap-10 w-full max-w-[600px] max-xl:max-w-full">
           <div className="text-left">
             <SectionTitle
               id={HEADING_ID}
@@ -278,7 +326,7 @@ const Footer = () => {
             />
             {/* Kept text-black (not the body gray): a decorative circle sits
                 behind this paragraph on mobile, where gray drops to ~2.5:1. */}
-            <p className="text-base leading-body text-black mt-4">
+            <p className="text-base leading-body text-black mt-4 max-w-125">
               {t(
                 "contact.intro",
                 "Need a custom WordPress site, a Figma design brought to life, or an API integration? Tell me a little about your project and I'll get back to you as soon as I can.",
@@ -286,7 +334,8 @@ const Footer = () => {
             </p>
           </div>
 
-          {/* Email link: simplified from the old two-tile info-list
+          <div className="grid grid-cols-1 min-[620px]:grid-cols-2 gap-x-6 gap-y-6">
+            {/* Email link: simplified from the old two-tile info-list
                         (that treatment made sense for a *list* of two rows;
                         here it's the column's one remaining contact detail,
                         folded into the text flow instead of a standalone
@@ -294,14 +343,14 @@ const Footer = () => {
                         Skills.jsx's icon-trigger circles already establish
                         elsewhere in this app, and the same "single real <a>
                         as one full hit area" pattern the old tiles used. */}
-          <a
-            href="mailto:bohdan1trush@gmail.com"
-            className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit group"
-          >
-            {/* Restyled to match the DizMe reference's own email contact-info
+            <a
+              href="mailto:bohdan1trush@gmail.com"
+              className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit min-w-0 group"
+            >
+              {/* Restyled to match the DizMe reference's own email contact-info
                         item (proportions/hierarchy adapted, not its raw pixel
                         values): a much bigger circular badge - reusing
-                        Skills.jsx's own `w-[90px] h-[90px]`/`w-1/2 h-1/2` icon
+                        Skills.jsx's own `w-[75px] h-[75px]`/`w-1/2 h-1/2` icon
                         icon-trigger-circle convention verbatim rather than
                         inventing a new size - under a bigger, medium-weight
                         label (`text-2xl`/31.25px, this project's closest type-
@@ -312,11 +361,11 @@ const Footer = () => {
                         establishes elsewhere) below it - the reference's
                         "big label, small gray value" hierarchy, this project's
                         own tokens. */}
-            <span
-              className="shrink-0 w-[90px] h-[90px] rounded-full bg-secondary-light flex justify-center items-center"
-              aria-hidden="true"
-            >
-              {/* Swapped the old colorful chat-bubble-with-heart raster
+              <span
+                className={CONTACT_BADGE_CLASS}
+                aria-hidden="true"
+              >
+                {/* Swapped the old colorful chat-bubble-with-heart raster
                             (Assets/email.png) for a plain outline envelope -
                             react-icons' Feather set (`FiMail`) is the closest
                             match to the DizMe reference's thin-stroke,
@@ -330,25 +379,75 @@ const Footer = () => {
                             verified against this same token
                             (rgb(0,127,37)/rgb(209,250,229) = 4.549:1, clears
                             AA) rather than introducing an unverified color. */}
-              <IoIosMail className="w-8 h-8 text-secondary-dark" />
-            </span>
-            <span className="flex flex-col items-start gap-1">
-              <span className="text-2xl max-sm:text-xl font-medium text-black">
-                {t("contact.email_label", "Email")}
+                <HiMail className={CONTACT_ICON_CLASS} />
               </span>
-              <span className="text-base font-normal text-gray group-hover:text-secondary-dark">
-                bohdan1trush@gmail.com
+              <span className="flex flex-col items-start gap-1 min-w-0">
+                <span className="text-xl max-sm:text-lg font-medium text-black">
+                  {t("contact.email_label", "Email")}
+                </span>
+                <span className={CONTACT_VALUE_CLASS}>
+                  bohdan1trush@gmail.com
+                </span>
               </span>
-            </span>
-          </a>
+            </a>
+            {CONTACT_LINKS.map(
+              ({
+                key,
+                href,
+                isExternal,
+                Icon,
+                label,
+                labelKey,
+                labelDefault,
+                value,
+                ariaKey,
+                ariaDefault,
+              }) => {
+                const visibleLabel = labelKey
+                  ? t(labelKey, labelDefault)
+                  : label;
+
+                return (
+                  <a
+                    key={key}
+                    href={href}
+                    {...(isExternal && {
+                      target: "_blank",
+                      rel: "noopener noreferrer",
+                    })}
+                    aria-label={`${t(ariaKey, ariaDefault)} ${value}`}
+                    className="app__footer-link inline-flex flex-row items-center gap-3 no-underline cursor-pointer w-fit min-w-0 group"
+                  >
+                    <span
+                      className={CONTACT_BADGE_CLASS}
+                      aria-hidden="true"
+                    >
+                      <Icon
+                        className={CONTACT_ICON_CLASS}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="flex flex-col items-start gap-1 min-w-0">
+                      <span className="text-xl max-sm:text-lg font-medium text-black">
+                        {visibleLabel}
+                      </span>
+                      <span className={CONTACT_VALUE_CLASS}>
+                        {value}
+                      </span>
+                    </span>
+                  </a>
+                );
+              },
+            )}
+          </div>
         </div>
 
         {/* RIGHT: the real contact form. */}
         <div className="flex-1 w-full">
           {!isFormSubmitted ? (
             <form noValidate onSubmit={handleFormSubmit}>
-            <div className="app__flex flex-col w-full">
-              {/* Visible-at-rest field borders (live user feedback fix):
+              <div className="app__flex flex-col w-full">
+                {/* Visible-at-rest field borders (live user feedback fix):
                                 this section's background went from a solid green fill to
                                 transparent/`bg-primary` in an earlier pass (see the
                                 withAppWrap-call comment at the bottom of this file), but
@@ -363,61 +462,64 @@ const Footer = () => {
                                 so the shared focus-ring wraps the whole bordered field
                                 instead of sitting flush against the wrapper's own border -
                                 see that file for the full investigation. */}
-              <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-sm:flex-col">
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
-                  <label htmlFor="footer-contact-name" className="sr-only">
-                    {t("a11y.contact_name", "Your name")}
+                <div className="flex flex-row gap-4 w-full max-w-[720px] my-3 max-sm:flex-col">
+                  <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
+                    <label htmlFor="footer-contact-name" className="sr-only">
+                      {t("a11y.contact_name", "Your name")}
+                    </label>
+                    <input
+                      className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                      type="text"
+                      placeholder={t("contact.placeholder_name", "Your Name")}
+                      name="name"
+                      value={name}
+                      onChange={handleChangeInput}
+                      id="footer-contact-name"
+                      required
+                      aria-required="true"
+                      {...getFieldErrorProps("name")}
+                      autoComplete="name"
+                    />
+                  </div>
+                  <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
+                    <label htmlFor="footer-contact-email" className="sr-only">
+                      {t("a11y.contact_email", "Your email")}
+                    </label>
+                    <input
+                      className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                      type="email"
+                      placeholder={t("contact.placeholder_email", "Your Email")}
+                      name="email"
+                      value={email}
+                      onChange={handleChangeInput}
+                      id="footer-contact-email"
+                      required
+                      aria-required="true"
+                      {...getFieldErrorProps("email")}
+                      autoComplete="email"
+                    />
+                  </div>
+                </div>
+                <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
+                  <label htmlFor="footer-contact-message" className="sr-only">
+                    {t("a11y.contact_message", "Your message")}
                   </label>
-                  <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
-                    type="text"
-                    placeholder={t("contact.placeholder_name", "Your Name")}
-                    name="name"
-                    value={name}
+                  <textarea
+                    className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
+                    placeholder={t(
+                      "contact.placeholder_message",
+                      "Your Message",
+                    )}
+                    value={message}
+                    name="message"
                     onChange={handleChangeInput}
-                    id="footer-contact-name"
+                    id="footer-contact-message"
                     required
                     aria-required="true"
-                    {...getFieldErrorProps("name")}
-                    autoComplete="name"
-                  />
+                    {...getFieldErrorProps("message")}
+                  ></textarea>
                 </div>
-                <div className="app__footer-field app__flex flex-1 rounded-md cursor-pointer">
-                  <label htmlFor="footer-contact-email" className="sr-only">
-                    {t("a11y.contact_email", "Your email")}
-                  </label>
-                  <input
-                    className="p-text w-full p-[0.95rem] border rounded-md font-base text-black outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
-                    type="email"
-                    placeholder={t("contact.placeholder_email", "Your Email")}
-                    name="email"
-                    value={email}
-                    onChange={handleChangeInput}
-                    id="footer-contact-email"
-                    required
-                    aria-required="true"
-                    {...getFieldErrorProps("email")}
-                    autoComplete="email"
-                  />
-                </div>
-              </div>
-              <div className="app__footer-field w-full max-w-[720px] my-3 rounded-md cursor-pointer  ">
-                <label htmlFor="footer-contact-message" className="sr-only">
-                  {t("a11y.contact_message", "Your message")}
-                </label>
-                <textarea
-                  className="p-text w-full p-[0.95rem]  border rounded-md font-base text-black h-[170px] outline-hidden focus:border-focus-ring focus:ring-2 focus:ring-focus-ring transition-shadow border-secondary-dark bg-white/90 placeholder:text-gray"
-                  placeholder={t("contact.placeholder_message", "Your Message")}
-                  value={message}
-                  name="message"
-                  onChange={handleChangeInput}
-                  id="footer-contact-message"
-                  required
-                  aria-required="true"
-                  {...getFieldErrorProps("message")}
-                ></textarea>
-              </div>
-              {/* Not `p-text text-danger` (the original class
+                {/* Not `p-text text-danger` (the original class
                                 list): both fail here. `.p-text`'s gray
                                 currently wins that cascade tie (see the
                                 head-text/p-text migration comment in
@@ -431,25 +533,25 @@ const Footer = () => {
                                 light chip so the red renders at its intended
                                 color with real contrast (~3.8:1 large-bold on
                                 white). */}
-              {/* Persistent assertive live region (always mounted, empty
+                {/* Persistent assertive live region (always mounted, empty
                                 until an error appears) so every error is
                                 announced reliably; `flex` keeps the <p>
                                 blockified exactly as it was as a direct flex
                                 item, so the visuals are unchanged. */}
-              <div className="flex" aria-live="assertive" aria-atomic="true">
-                {error && (
-                  <p
-                    id={ERROR_MESSAGE_ID}
-                    className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]"
-                  >
-                    {error}
-                  </p>
-                )}
-              </div>
-              <span className="sr-only" role="status">
-                {loading ? t("contact.sending", "Sending...") : ""}
-              </span>
-              {/* Split two-tone button (theme unification, live user
+                <div className="flex" aria-live="assertive" aria-atomic="true">
+                  {error && (
+                    <p
+                      id={ERROR_MESSAGE_ID}
+                      className="inline-block bg-white text-danger font-bold text-lg leading-tight rounded-md px-3 py-2 mt-2 max-w-[720px]"
+                    >
+                      {error}
+                    </p>
+                  )}
+                </div>
+                <span className="sr-only" role="status">
+                  {loading ? t("contact.sending", "Sending...") : ""}
+                </span>
+                {/* Split two-tone button (theme unification, live user
                                 feedback): rebuilt to genuinely match Header.jsx's
                                 "Let's talk" CTA structure - not just its color
                                 tokens - since these are the app's only two real
@@ -469,7 +571,7 @@ const Footer = () => {
                                 two-tone fill + one-sided corner rounding
                                 (`bg-secondary`/`text-text-on-accent` label span,
                                 `bg-secondary-dark`/`text-white` icon span) - the
-                                exact same `FaArrowRight` icon Header's CTA uses,
+                                exact same `HiArrowRight` icon Header's CTA uses,
                                 so the two buttons read as one shared design
                                 token rather than a similar-but-different pair.
                                 No hover color-swap here (Header's CTA never had
@@ -478,26 +580,26 @@ const Footer = () => {
                                 span stays `aria-hidden="true"`, so the button's
                                 accessible name still comes from the visible
                                 label text inside the first span. */}
-              <button
-                type="submit"
-                aria-disabled={loading}
-                className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:active:translate-y-0"
-              >
-                <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
-                  <RollText>
-                    {loading
-                      ? t("contact.sending", "Sending...")
-                      : t("contact.submit", "Send Message")}
-                  </RollText>
-                </span>
-                <span
-                  className="btn-roll__icon inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
-                  aria-hidden="true"
+                <button
+                  type="submit"
+                  aria-disabled={loading}
+                  className="app__footer-submit-btn btn-roll inline-flex justify-center text-center cursor-pointer font-bold mt-8 transition-[transform,box-shadow] duration-base ease-standard hover:shadow-hover active:translate-y-px aria-disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:hover:shadow-none aria-disabled:active:translate-y-0"
                 >
-                  <FaArrowRight />
-                </span>
-              </button>
-            </div>
+                  <span className="inline-flex items-center justify-center text-base py-[0.9rem] px-7 bg-secondary text-text-on-accent rounded-tl-md rounded-bl-md">
+                    <RollText>
+                      {loading
+                        ? t("contact.sending", "Sending...")
+                        : t("contact.submit", "Send Message")}
+                    </RollText>
+                  </span>
+                  <span
+                    className="btn-roll__icon inline-flex items-center justify-center text-base py-[0.9rem] px-4 bg-secondary-dark text-white rounded-tr-md rounded-br-md [&>svg]:w-[1em] [&>svg]:h-[1em]"
+                    aria-hidden="true"
+                  >
+                    <HiArrowRight />
+                  </span>
+                </button>
+              </div>
             </form>
           ) : (
             <div>

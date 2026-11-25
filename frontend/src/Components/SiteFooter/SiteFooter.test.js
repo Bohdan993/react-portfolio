@@ -2,31 +2,52 @@ import React from 'react';
 import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 
-vi.mock('react-i18next', () => ({
-    useTranslation: () => ({
-        t: (key, defaultValueOrOptions, options) => {
-            if (key === 'bohdan') {
-                return 'Bohdan Trush';
-            }
+// Interpolates the REAL locale strings, so the assertions below cover the shipped copy.
+const interpolate = (template, values) =>
+    template.replace(/{{\s*(\w+)\s*}}/g, (_, name) => values[name]);
 
-            if (key === 'footer_copyright') {
-                return `Copyright © ${defaultValueOrOptions.year} ${defaultValueOrOptions.name}. All rights reserved.`;
-            }
+vi.mock('react-i18next', async () => {
+    const { default: enTranslation } = await import('../../locales/en/translation.json');
 
-            // Default-value form: return the English default with {{placeholders}} filled in.
-            if (typeof defaultValueOrOptions === 'string') {
-                return defaultValueOrOptions.replace(/{{\s*(\w+)\s*}}/g, (_, name) => options[name]);
-            }
+    return {
+        useTranslation: () => ({
+            t: (key, defaultValueOrOptions, options) => {
+                if (key === 'bohdan') {
+                    return enTranslation.bohdan;
+                }
 
-            return key;
-        },
-    }),
-}));
+                if (key === 'footer_copyright') {
+                    return interpolate(enTranslation.footer_copyright, defaultValueOrOptions);
+                }
+
+                // Default-value form: return the English default with {{placeholders}} filled in.
+                if (typeof defaultValueOrOptions === 'string') {
+                    return defaultValueOrOptions.replace(/{{\s*(\w+)\s*}}/g, (_, name) => options[name]);
+                }
+
+                return key;
+            },
+        }),
+    };
+});
 
 // eslint-disable-next-line import/first
 import SiteFooter from './SiteFooter';
+// eslint-disable-next-line import/first
+import ukTranslation from '../../locales/uk/translation.json';
+
+const FIXED_YEAR = 2026;
 
 describe('SiteFooter', () => {
+    beforeEach(() => {
+        vi.useFakeTimers({ toFake: ['Date'] });
+        vi.setSystemTime(new Date(`${FIXED_YEAR}-06-15T12:00:00Z`));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     test('renders a real <footer> landmark', () => {
         render(<SiteFooter />);
 
@@ -36,10 +57,18 @@ describe('SiteFooter', () => {
     test('renders the copyright line with the current year and the site owner name', () => {
         render(<SiteFooter />);
 
-        const currentYear = new Date().getFullYear();
         expect(
-            screen.getByText(`Copyright © ${currentYear} Bohdan Trush. All rights reserved.`)
+            screen.getByText('© 2026 Bohdan Trush · WordPress, React, Node.js and API development')
         ).toBeInTheDocument();
+    });
+
+    test('Ukrainian copyright copy mirrors the same pattern with the Ukrainian name', () => {
+        const line = interpolate(ukTranslation.footer_copyright, {
+            year: FIXED_YEAR,
+            name: ukTranslation.bohdan,
+        });
+
+        expect(line).toBe('© 2026 Богдан Труш · розробка на WordPress, React, Node.js та API');
     });
 
     test('GitHub link points to the real profile and opens in a new tab', () => {
