@@ -53,19 +53,6 @@ The Studio lives in `backend/` (Sanity Studio v2). Run `npm start` there to try 
 
 ---
 
-## works (field `title` → `titleUk`, `description` → `descriptionUk`; tags are not translated)
-
-### Modert UI/UX Website (`cbf13aa6-1461-4c18-b113-ee6525f3058b`)
-
-| Field | English | Ukrainian draft |
-|---|---|---|
-| title | Modert UI/UX Website | Сайт із сучасним UI/UX |
-| description | Modert UI/UX Website | Сайт із сучасним UI/UX |
-
-Note: the English title and description are identical in the CMS. "Modert" looks like a typo of "Modern"; the draft translates the intended meaning. Fix the English text too if you agree.
-
----
-
 ## experiences (field `year` → `yearUk`; each role inside `works`: `name` → `nameUk`, `company` → `companyUk`, `description` → `descriptionUk`)
 
 The site currently shows the role name, the year and the bullet list. The company is not displayed, but fill it in anyway in case the layout shows it later.
