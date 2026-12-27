@@ -88,7 +88,7 @@
     },
     "work": {
         "filter_all": "Усі",
-        "filter_emails": "Email-розсилки",
+        "filter_ecommerce": "Електронна комерція",
         "load_error": "Не вдалося завантажити проєкти. Спробуйте пізніше."
     },
     "contact": {

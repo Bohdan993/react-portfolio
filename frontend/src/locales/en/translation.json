@@ -88,7 +88,7 @@
   },
   "work": {
     "filter_all": "All",
-    "filter_emails": "Emails",
+    "filter_ecommerce": "E-commerce",
     "load_error": "Something went wrong loading these projects. Please try again later."
   },
   "contact": {

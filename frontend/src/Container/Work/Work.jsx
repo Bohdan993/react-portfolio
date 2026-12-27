@@ -135,7 +135,7 @@ const WorkCardPlaceholders = () => (
 
 // Filter values: Sanity `tags` strings (plus 'All') that onClickHandler
 // matches on, so they stay untranslated - only the chip labels are.
-const FILTERS = ["HTML/CSS", "Emails", "React JS", "Opencart", "All"];
+const FILTERS = ["React JS", "Node.js", "E-commerce", "JavaScript", "All"];
 
 const Work = () => {
   const { t, i18n } = useTranslation();
@@ -153,7 +153,7 @@ const Work = () => {
   // labels and a clicked label is mapped back to its filter value.
   const filterLabels = {
     All: t("work.filter_all", "All"),
-    Emails: t("work.filter_emails", "Emails"),
+    "E-commerce": t("work.filter_ecommerce", "E-commerce"),
   };
   const getFilterLabel = (filter) => filterLabels[filter] ?? filter;
   const getFilterByLabel = (label) =>
@@ -175,7 +175,7 @@ const Work = () => {
   };
 
   useEffect(() => {
-    const query = '*[_type == "works"]';
+    const query = '*[_type == "works"] | order(_createdAt asc)';
 
     client
       .fetch(query)
@@ -303,26 +303,30 @@ const Work = () => {
                                         whileHover: framer left an inline `opacity: 0` behind on
                                         pointer-leave, which beat both max-lg:opacity-100 and
                                         group-focus-within:opacity-100. */}
-                      <div className="app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent transition duration-base ease-standard group-hover:scale-105">
-                        <RoundIconButton
-                          as={motion.a}
-                          size="lg"
-                          href={work.projectLink}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="app__work-hover-link m-4"
-                          label={t(
-                            "a11y.work_live_demo",
-                            "{{title}} – live demo (opens in a new tab)",
-                            { title: localize(work, "title", i18n.language) },
-                          )}
-                          whileInView={{ scale: [0, 1] }}
-                          viewport={{ once: true }}
-                          whileHover={{ scale: [1, 0.9] }}
-                          transition={{ duration: 0.25 }}
-                        >
-                          <HiEye aria-hidden="true" />
-                        </RoundIconButton>
+                      <div
+                        className={`app__flex absolute inset-0 w-full h-full bg-black-500 rounded-md opacity-0 ${work.projectLink ? "hover:opacity-100" : ""} group-focus-within:opacity-100 max-lg:opacity-100 max-lg:bg-transparent transition duration-base ease-standard group-hover:scale-105`}
+                      >
+                        {work.projectLink && (
+                          <RoundIconButton
+                            as={motion.a}
+                            size="lg"
+                            href={work.projectLink}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="app__work-hover-link m-4"
+                            label={t(
+                              "a11y.work_live_demo",
+                              "{{title}} – live demo (opens in a new tab)",
+                              { title: localize(work, "title", i18n.language) },
+                            )}
+                            whileInView={{ scale: [0, 1] }}
+                            viewport={{ once: true }}
+                            whileHover={{ scale: [1, 0.9] }}
+                            transition={{ duration: 0.25 }}
+                          >
+                            <HiEye aria-hidden="true" />
+                          </RoundIconButton>
+                        )}
                         <RoundIconButton
                           as={motion.a}
                           size="lg"

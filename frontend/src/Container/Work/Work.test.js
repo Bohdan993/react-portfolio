@@ -23,7 +23,7 @@ vi.mock('react-i18next', () => ({
 
 const mockWorks = [
     { _id: '1', title: 'Work One', description: 'Desc one', tags: ['React JS'], image: 'img1', projectLink: '#', codeLink: '#' },
-    { _id: '2', title: 'Work Two', description: 'Desc two', tags: ['HTML/CSS'], image: 'img2', projectLink: '#', codeLink: '#' },
+    { _id: '2', title: 'Work Two', description: 'Desc two', tags: ['JavaScript'], image: 'img2', projectLink: '#', codeLink: '#' },
 ];
 
 vi.mock('../../Api/sanity', () => ({
@@ -48,7 +48,7 @@ import { client, urlFor } from '../../Api/sanity';
 // eslint-disable-next-line import/first
 import Work from './Work';
 
-const CHIP_LABELS = ['HTML/CSS', 'Emails', 'React JS', 'Opencart', 'All'];
+const CHIP_LABELS = ['React JS', 'Node.js', 'E-commerce', 'JavaScript', 'All'];
 
 async function renderWorkAndWaitForData() {
     render(<Work />);
@@ -70,6 +70,14 @@ beforeEach(() => {
 afterEach(() => {
     vi.clearAllMocks();
     mockTranslations = {};
+});
+
+describe('Work data query', () => {
+    test('requests the works ordered by creation date, oldest first', async () => {
+        await renderWorkAndWaitForData();
+
+        expect(client.fetch).toHaveBeenCalledWith('*[_type == "works"] | order(_createdAt asc)');
+    });
 });
 
 describe('Work filter chips - group wrapper', () => {
@@ -97,10 +105,10 @@ describe('Work filter chips - roles and keyboard reachability', () => {
         await renderWorkAndWaitForData();
 
         expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'HTML/CSS' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Emails' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'JavaScript' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'E-commerce' })).toHaveAttribute('aria-pressed', 'false');
         expect(screen.getByRole('button', { name: 'React JS' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Opencart' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Node.js' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     test('Tab reaches every chip in DOM order', async () => {
@@ -127,34 +135,34 @@ describe('Work filter chips - Enter/Space activation', () => {
 
         expect(reactChip).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'HTML/CSS' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Emails' })).toHaveAttribute('aria-pressed', 'false');
-        expect(screen.getByRole('button', { name: 'Opencart' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'JavaScript' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'E-commerce' })).toHaveAttribute('aria-pressed', 'false');
+        expect(screen.getByRole('button', { name: 'Node.js' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     test('pressing Space on a focused chip activates that filter and calls preventDefault', async () => {
         await renderWorkAndWaitForData();
 
-        const emailsChip = screen.getByRole('button', { name: 'Emails' });
-        emailsChip.focus();
-        expect(emailsChip).toHaveFocus();
+        const ecommerceChip = screen.getByRole('button', { name: 'E-commerce' });
+        ecommerceChip.focus();
+        expect(ecommerceChip).toHaveFocus();
 
-        const notCancelled = fireEvent.keyDown(emailsChip, { key: ' ', code: 'Space' });
+        const notCancelled = fireEvent.keyDown(ecommerceChip, { key: ' ', code: 'Space' });
 
         // dispatchEvent (surfaced via fireEvent's return value) is false when
         // preventDefault() was called on a cancelable event - proves the
         // Space-key handler calls event.preventDefault() as required.
         expect(notCancelled).toBe(false);
-        expect(emailsChip).toHaveAttribute('aria-pressed', 'true');
+        expect(ecommerceChip).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
     });
 
     test('clicking a chip still activates that filter (mouse path unaffected)', async () => {
         await renderWorkAndWaitForData();
 
-        userEvent.click(screen.getByRole('button', { name: 'Opencart' }));
+        userEvent.click(screen.getByRole('button', { name: 'Node.js' }));
 
-        expect(screen.getByRole('button', { name: 'Opencart' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Node.js' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'false');
     });
 });
@@ -173,7 +181,7 @@ describe('Work filter - result count announcement', () => {
     test('announces how many projects match once the active filter changes', async () => {
         await renderWorkAndWaitForData();
 
-        userEvent.click(screen.getByRole('button', { name: 'Opencart' }));
+        userEvent.click(screen.getByRole('button', { name: 'Node.js' }));
         expect(getLiveRegion()).toHaveTextContent('Showing 0 projects');
 
         userEvent.click(screen.getByRole('button', { name: 'All' }));
@@ -186,7 +194,7 @@ describe('Work filter - result count announcement', () => {
         mockTranslations = { 'a11y.works_shown': 'Показано проєкти' };
         await renderWorkAndWaitForData();
 
-        userEvent.click(screen.getByRole('button', { name: 'HTML/CSS' }));
+        userEvent.click(screen.getByRole('button', { name: 'JavaScript' }));
 
         expect(getLiveRegion()).toHaveTextContent('Показано проєкти');
     });
@@ -216,7 +224,7 @@ describe('Work filter - AnimatePresence content transitions', () => {
     test('switching back to "All" restores every work item', async () => {
         await renderWorkAndWaitForData();
 
-        userEvent.click(screen.getByRole('button', { name: 'HTML/CSS' }));
+        userEvent.click(screen.getByRole('button', { name: 'JavaScript' }));
         await waitForElementToBeRemoved(() => screen.queryByText('Work One'));
 
         userEvent.click(screen.getByRole('button', { name: 'All' }));
@@ -257,6 +265,17 @@ describe('Work cards - accessible names and image alt text', () => {
             expect(liveLink).toHaveAccessibleName(expect.stringMatching(/new tab/i));
             expect(codeLink).toHaveAccessibleName(expect.stringMatching(/new tab/i));
         });
+    });
+
+    test('a work without a projectLink renders no live-demo link and no hover dimming, while one with it does', async () => {
+        client.fetch.mockResolvedValue([mockWorks[0], { ...mockWorks[1], projectLink: undefined }]);
+        await renderWorkAndWaitForData();
+
+        const liveLink = screen.getByRole('link', { name: /live demo/i });
+        expect(liveLink).toHaveAccessibleName(expect.stringMatching(/Work One/));
+        expect(liveLink.parentElement).toHaveClass('hover:opacity-100');
+        const codeLink = screen.getByRole('link', { name: /Work Two.*source code/i });
+        expect(codeLink.parentElement).not.toHaveClass('hover:opacity-100');
     });
 
     test('the icons inside the card links are hidden from assistive tech', async () => {
@@ -509,33 +528,33 @@ describe('Work loading placeholders (layout-shift guard)', () => {
 describe('Work - translated UI strings', () => {
     const UK_FILTER_LABELS = {
         'work.filter_all': 'Усі',
-        'work.filter_emails': 'Email-розсилки',
+        'work.filter_ecommerce': 'Електронна комерція',
     };
 
-    test('"All" and "Emails" chips show their translated labels while the tech-name chips stay as-is', async () => {
+    test('"All" and "E-commerce" chips show their translated labels while the tech-name chips stay as-is', async () => {
         mockTranslations = UK_FILTER_LABELS;
         await renderWorkAndWaitForData();
 
         expect(screen.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'true');
-        expect(screen.getByRole('button', { name: 'Email-розсилки' })).toHaveAttribute('aria-pressed', 'false');
-        ['HTML/CSS', 'React JS', 'Opencart'].forEach((label) => {
+        expect(screen.getByRole('button', { name: 'Електронна комерція' })).toHaveAttribute('aria-pressed', 'false');
+        ['React JS', 'Node.js', 'JavaScript'].forEach((label) => {
             expect(screen.getByRole('button', { name: label })).toBeInTheDocument();
         });
         expect(screen.queryByRole('button', { name: 'All' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Emails' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'E-commerce' })).not.toBeInTheDocument();
     });
 
     test('translated chips still filter by the untranslated Sanity tag values', async () => {
         mockTranslations = UK_FILTER_LABELS;
         client.fetch.mockResolvedValue([
             ...mockWorks,
-            { _id: '3', title: 'Work Three', description: 'Desc three', tags: ['Emails'], image: 'img3', projectLink: '#', codeLink: '#' },
+            { _id: '3', title: 'Work Three', description: 'Desc three', tags: ['E-commerce'], image: 'img3', projectLink: '#', codeLink: '#' },
         ]);
         await renderWorkAndWaitForData();
 
-        userEvent.click(screen.getByRole('button', { name: 'Email-розсилки' }));
+        userEvent.click(screen.getByRole('button', { name: 'Електронна комерція' }));
 
-        expect(screen.getByRole('button', { name: 'Email-розсилки' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Електронна комерція' })).toHaveAttribute('aria-pressed', 'true');
         expect(screen.getByRole('button', { name: 'Усі' })).toHaveAttribute('aria-pressed', 'false');
         expect(await screen.findByText('Work Three')).toBeInTheDocument();
         await waitForElementToBeRemoved(() => screen.queryByText('Work One'));

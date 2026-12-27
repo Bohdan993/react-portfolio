@@ -28,8 +28,8 @@ import { client } from '../../Api/sanity';
 import Work from './Work';
 
 const works = [
-    { _id: 'w1', title: 'Shop', titleUk: 'Магазин', description: 'An online store', descriptionUk: 'Інтернет-магазин', tags: ['Opencart'], projectLink: '#', codeLink: '#' },
-    { _id: 'w2', title: 'Landing', description: 'A landing page', tags: ['HTML/CSS'], projectLink: '#', codeLink: '#' },
+    { _id: 'w1', title: 'Shop', titleUk: 'Магазин', description: 'An online store', descriptionUk: 'Інтернет-магазин', tags: ['E-commerce'], projectLink: '#', codeLink: '#' },
+    { _id: 'w2', title: 'Landing', description: 'A landing page', tags: ['JavaScript'], projectLink: '#', codeLink: '#' },
 ];
 
 afterEach(() => {
@@ -46,7 +46,7 @@ describe('Work localization', () => {
         expect(await screen.findByText('Магазин')).toBeInTheDocument();
         expect(screen.getByText('Інтернет-магазин')).toBeInTheDocument();
         expect(screen.getByLabelText(/Магазин – live demo/)).toBeInTheDocument();
-        expect(screen.getAllByText('Opencart').length).toBeGreaterThan(0);
+        expect(screen.getAllByText('E-commerce').length).toBeGreaterThan(0);
         expect(screen.queryByText('An online store')).not.toBeInTheDocument();
     });
 
